@@ -15,10 +15,21 @@
 ## Synthetic test coverage
 - Stable 220 Hz and 440 Hz sine waves.
 - Harmonic-rich 220 Hz signal with second and third harmonics.
-- Silence and deterministic low-level noise must remain unvoiced.
+- Silence and deterministic low-level noise must remain unvoiced, both in unit tests and through the WAV CLI.
 - Ascending 220-to-330 Hz glide and vibrato trajectory checks.
 - Trajectory values must preserve Hz and continuous cents; timestamps must be strictly increasing.
 - Malformed RIFF/WAVE, stereo PCM16, and mono PCM8 inputs are rejected.
+
+## Recorded C++ CLI results
+| Fixture | Median F0 | Error | Voiced frames |
+|---|---:|---:|---:|
+| 220 Hz sine | 220.001055 Hz | 0.008302 cents | 83/83 |
+| 440 Hz sine | 440.018874 Hz | 0.074262 cents | 83/83 |
+| Harmonic-rich 220 Hz | 220.001065 Hz | 0.008384 cents | 83/83 |
+| Silence | — | — | 0/83 |
+| Seeded noise | — | — | 0/83 |
+
+These figures describe only the specified synthetic fixtures and the current experimental configuration.
 - The Python fixture generator is tested for deterministic bytes and SHA-256 manifest output.
 
 **Successful full CI run (Windows + Ubuntu):** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000
