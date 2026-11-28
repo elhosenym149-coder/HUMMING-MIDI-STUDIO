@@ -35,7 +35,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 
 **Last successful full synthetic CI evidence (predates the latest evaluator/UMEM changes):** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
 
-**UMEM semantic review (implemented; not executed):** The draft now requires at least one track, validates provenance input references against source/provenance records, rejects self-reference and dependency cycles, and requires complete confidence metadata; calibrated probabilities are constrained to the 0..1 scale/range in both semantic and JSON Schema validation. New positive/negative tests are present. The full Python suite currently contains 72 test methods by static inventory; this is not a passing test result.
+**UMEM semantic review (implemented; not executed):** The draft now requires at least one track, validates provenance input references against source/provenance records, rejects self-reference and dependency cycles, and requires complete confidence metadata; values declared on a 0..1 scale are range-checked, and calibrated probabilities must use that scale in both semantic and JSON Schema validation. New positive/negative tests are present. The full Python suite currently contains 74 test methods by static inventory; this is not a passing test result.
 
 **YIN configuration hardening (implemented; not compiled/tested):** The experimental estimator now rejects non-finite configuration values and guards calculated lag bounds before integer conversion; regression cases were added for NaN/infinite sample rates and an extreme finite minimum frequency. Fresh C++ build/CTest remains pending.
 
