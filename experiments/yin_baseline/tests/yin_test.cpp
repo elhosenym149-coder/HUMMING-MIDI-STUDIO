@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <initializer_list>
 #include <limits>
 #include <stdexcept>
 #include <random>
