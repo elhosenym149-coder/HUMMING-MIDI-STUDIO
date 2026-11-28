@@ -19,6 +19,26 @@ class UmemDraftValidatorTests(unittest.TestCase):
     def test_reference_example_passes(self):
         self.assertEqual(validate(example_document()), [])
 
+    def test_document_requires_at_least_one_track(self):
+        document = example_document()
+        document["tracks"] = []
+        self.assertTrue(any("at least one track" in error for error in validate(document)))
+
+    def test_provenance_rejects_dangling_input_source_reference(self):
+        document = example_document()
+        document["provenance"][0]["input_refs"] = ["missing-source"]
+        self.assertTrue(any("unknown input source id" in error for error in validate(document)))
+
+    def test_calibrated_confidence_requires_probability_scale_and_range(self):
+        document = example_document()
+        confidence = document["tracks"][0]["events"][0]["confidence"]
+        confidence["calibrated_probability"] = True
+        confidence["scale"] = "arbitrary"
+        confidence["value"] = 1.2
+        errors = validate(document)
+        self.assertTrue(any("must use scale 0..1" in error for error in errors))
+        self.assertTrue(any("must be within 0..1" in error for error in errors))
+
     def test_note_must_have_positive_duration(self):
         document = example_document()
         event = document["tracks"][0]["events"][0]
