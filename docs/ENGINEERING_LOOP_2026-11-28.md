@@ -56,5 +56,5 @@ The expanded Python unit-test files now contain 64 test methods in total across 
 6. Documentation commits produced runs 173–175 with the same zero-runner failure. The push trigger was then removed to avoid creating a new failed run for every subsequent main-branch documentation commit; the final workflow retains `pull_request` and `workflow_dispatch` triggers.
 7. Updated `docs/VERIFICATION.md` so the latest expanded evaluator and UMEM suite is explicitly pending execution rather than implying that the new tests passed.
 
-**Verification boundary:** These latest edits and the newly added pYIN tests have not been executed. The GitHub Actions runner-dispatch blocker remains unresolved and must not be represented as an HMS code failure or a passing test run.
+**Verification boundary:** These latest edits and the newly added pYIN tests have not been executed. A subsequent static test-file audit found that `tests/test_pitch_evaluator.py` used `math.isfinite` without importing `math`; the missing import was added in commit `2b4c459ecccc1cfd9b70a0413655872dfcf5f39a`. This was a statically identified defect and a source-level correction, not a test execution. The complete suite remains unverified. The GitHub Actions runner-dispatch blocker remains unresolved and must not be represented as an HMS code failure or a passing test run.
 
