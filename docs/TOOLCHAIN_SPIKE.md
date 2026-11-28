@@ -49,7 +49,7 @@ The workflow prints:
 The exact runner-provided version output is retained in the GitHub Actions logs for the successful run.
 
 ## Latest expanded-evaluator CI attempt
-- Temporary validation PR #1 produced workflow run 169; retrying failed jobs produced the same result. A second temporary validation PR (#2) produced run 170. Both Windows and Ubuntu jobs were created, but each completed in roughly 1–2 seconds with `steps: []`, `runner_id: 0`, and no runner assignment. Both PRs were closed without merging.
+- Temporary validation PR #1 produced workflow run 169; retrying failed jobs produced the same result. A second temporary validation PR (#2) produced run 170. A third full-suite validation PR (#3), including the hash-pinned schema validator, produced run 171. All three runs created Windows and Ubuntu jobs, but each job completed in roughly 1–2 seconds with `steps: []`, `runner_id: 0`, and no runner assignment. All three PRs were closed without merging.
 - This confirms the jobs failed before any workflow step executed. The available evidence does not identify the underlying cause; do not label this a code/test failure or infer a GitHub outage. The expanded evaluator, UMEM semantic-validator, annotation-metadata, and trajectory changes remain cross-platform-CI-pending.
 
 ## Scope guard
