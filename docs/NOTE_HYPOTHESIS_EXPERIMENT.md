@@ -1,6 +1,6 @@
 # HMS — Experimental Note Hypothesis Segmentation
 
-**Status:** Isolated research prototype; not a production event inference engine and not UMEM/MIDI output.
+**Status:** Isolated research prototype; synthetic integration checks passed on Windows and Ubuntu CI. Not a production event inference engine and not UMEM/MIDI output.
 
 ## Purpose
 Test the next layer after pitch tracking: grouping voiced trajectory frames into provisional note hypotheses while retaining the underlying continuous pitch curve.
@@ -25,4 +25,4 @@ Test the next layer after pitch tracking: grouping voiced trajectory frames into
 - Vibrato → one hypothesis retaining the expressive pitch curve.
 - Silence → zero hypotheses.
 
-Integration tests run through `tools/test_yin_probe.py` after the C++ YIN probe generates trajectory JSON. Passing synthetic tests would validate only this narrow segmentation behavior, not human-humming note transcription.
+Integration tests run through `tools/test_yin_probe.py` after the C++ YIN probe generates trajectory JSON. Successful run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179048094. This validates only the narrow synthetic segmentation behavior, not human-humming note transcription.
