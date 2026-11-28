@@ -32,10 +32,22 @@
 - **Rationale:** HMS needs a DAW-independent representation that preserves continuous pitch, time semantics, expression, uncertainty, and provenance.
 - **Consequences:** This proposal does not authorize production implementation against an unstable schema. Canonical pitch unit, timebase, curve ownership/interpolation, event lifecycle, serialization, and MIDI projection remain open decisions. Resolve them through review and explicit follow-up ADRs before freezing interfaces.
 
+## ADR-0007 — Framework-independent first implementation direction
+- **Status:** Proposed | **Date:** 2026-11-28
+- **Decision proposal:** Keep the HMS domain and analysis core independent of JUCE and any DAW SDK; begin with an offline native C++17 vertical slice. Implement a replaceable F0 estimator interface and evaluate an independently authored YIN-family baseline against offline pYIN/CREPE comparators.
+- **Rationale:** This limits license exposure, keeps the core portable, and permits controlled comparison before committing to a model/runtime.
+- **Consequences:** No plugin framework, pitch library, pretrained model, or audio-capture library is adopted by this ADR. Revisit VST3 SDK 3.8+ for a later thin adapter after core contracts stabilize. JUCE requires a separate AGPL/commercial licensing decision.
+
+## ADR-0008 — UMEM v0.2 semantic contract proposal
+- **Status:** Proposed; not frozen | **Date:** 2026-11-28
+- **Decision proposal:** Canonical pitch in cents relative to A4=440 Hz, retain raw Hz observations, use signed 64-bit nanosecond timeline timestamps with explicit source sample references, nest note-owned curves, separate analysis hypotheses from committed editable events, and use versioned JSON for the first interchange format.
+- **Rationale:** These choices preserve microtonal pitch, sample provenance, deterministic time conversion, clear curve ownership, and a manageable first implementation.
+- **Consequences:** See UMEM_CONTRACT_DECISIONS.md. Contract approval, schema validation, and round-trip tests are still required before freezing production interfaces.
+
 ## Pending decisions
-- UMEM canonical time and pitch representation.
-- Curve ownership/interpolation and event hypothesis lifecycle.
+- Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
+- Exact audio decoder and file-format support.
+- Compiler/CI matrix and supported operating systems.
+- Exact pitch estimator after controlled evaluation.
 - Microtonal MIDI transport: MPE, pitch bend/channel allocation, fallback.
-- Technology stack and plugin framework.
-- Audio analysis algorithms and evaluation corpus.
-- Cross-platform build matrix and supported operating systems.
+- Corpus annotations and quantitative thresholds.
