@@ -36,12 +36,12 @@ For the seeded-noise fixture, pYIN's returned voiced-probability values were 0.0
 This demonstrates that pYIN's F0 output must be interpreted together with its voicing probability; non-NaN F0 alone is not sufficient.
 
 ## Comparison with the HMS C++ YIN experiment
-The C++ YIN CLI produced these CI results on the same deterministic WAV fixture definitions:
+The C++ YIN CLI produced these CI results on the same deterministic WAV fixture definitions (full run 106):
 - 220 Hz: median 220.001055 Hz, absolute error 0.008302 cents, 83/83 voiced frames.
 - 440 Hz: median 440.018874 Hz, absolute error 0.074262 cents, 83/83 voiced frames.
 - Harmonic-rich 220 Hz: median 220.001065 Hz, absolute error 0.008384 cents, 83/83 voiced frames.
 - Silence: 0/83 voiced frames.
-- C++ unit tests also reject deterministic low-level noise; the full WAV CLI noise check is being added to CI.
+- Seeded low-level noise: 0/83 voiced frames.
 
 These synthetic results are not evidence that the current YIN baseline is generally more accurate than pYIN. The estimators use different internal algorithms, voicing policies, and confidence semantics. A meaningful selection requires a broader annotated corpus, identical preprocessing, explicit voicing thresholds, and error reporting by fixture stratum.
 
