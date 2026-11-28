@@ -103,7 +103,7 @@ These are logical boundaries, not a requirement to create ten separate libraries
 ### VS-05 — MIDI projection  
 **Requirement links:** HMS-REQ-020, HMS-REQ-021, HMS-REQ-022
 
-**Current experiment evidence:** a separate Python MIDI 1.0 Type 0 projection from note hypotheses is implemented with nearest-key loss reporting; CI parse-back validation is pending. It is not the production UMEM exporter.
+**Current experiment evidence:** a separate Python MIDI 1.0 Type 0 projection from note hypotheses passes Windows/Ubuntu CI with nearest-key loss reporting and independent parse-back checks. It is not the production UMEM exporter and has not been tested in FL Studio.
 - Write note-on/off and tempo metadata.
 - Produce pitch-approximation error report; do not mutate UMEM.
 - Evidence: parse-back tests and independent MIDI inspection.
