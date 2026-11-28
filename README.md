@@ -4,7 +4,7 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
-> **Current status: Foundation and engineering research.** No production implementation, successful build, latency measurement, or DAW verification is claimed by this repository.
+ > **Current status: Foundation and engineering research.** A minimal C++17/CMake toolchain spike is committed and its CI result is pending. No production audio implementation, latency measurement, or DAW verification is claimed.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
@@ -42,6 +42,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Technology Assessment](docs/TECHNOLOGY_ASSESSMENT.md)
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
+- [C++17 Toolchain Spike](docs/TOOLCHAIN_SPIKE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
