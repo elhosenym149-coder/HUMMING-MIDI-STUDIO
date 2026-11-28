@@ -9,9 +9,10 @@
 1. The UMEM draft schema described tempo points and expression/pitch curves more completely than the semantic validator enforced. The validator now checks tempo-map ordering and BPM validity, provenance record shape, event origin/confidence, pitch-curve frequency/confidence, expression-curve metadata, and signed-int64 constraints.
 2. Python treats `bool` as an `int`; validators now explicitly reject booleans in integer timestamp/sample fields. Extreme integers are handled without leaking `OverflowError`.
 3. A source duration expressed in integer nanoseconds can fall between sample boundaries. The validator now uses a ceiling conversion when deriving the maximum valid exclusive sample index, avoiding false rejection caused by truncating fractional sample boundaries.
-4. The trajectory format previously exposed a single frame timestamp, while synthetic reference pitch was evaluated at the center of the analysis window. The experimental format now distinguishes the window-start grid anchor from the nominal window-center pitch-reference time.
-5. Synthetic annotation sidecars now preserve fixture and annotation hashes, sample rate, frame size/hop, timestamp convention, and pitch-reference convention.
-6. pYIN comparison previously reported mostly summary statistics. It now uses the same frame-level evaluator as HMS, verifies frame-count alignment, records exact runtime/package/fixture provenance, and supports an explicit required librosa version.
+4. The cents evaluator now computes logarithmic pitch differences without forming a potentially overflowing frequency ratio; extreme finite F0 inputs remain representable in the report.
+5. The trajectory format previously exposed a single frame timestamp, while synthetic reference pitch was evaluated at the center of the analysis window. The experimental format now distinguishes the window-start grid anchor from the nominal window-center pitch-reference time.
+6. Synthetic annotation sidecars now preserve fixture and annotation hashes, sample rate, frame size/hop, timestamp convention, and pitch-reference convention.
+7. pYIN comparison previously reported mostly summary statistics. It now uses the same frame-level evaluator as HMS, verifies frame-count alignment, records exact runtime/package/fixture provenance, and supports an explicit required librosa version.
 
 ## 2. Files and tests changed
 
@@ -23,7 +24,7 @@
 - `experiments/yin_baseline/src/yin_probe.cpp` and `tools/test_yin_probe.py`
 - Evaluation, comparator, toolchain, Stage 0, and decision-log documentation.
 
-The newly expanded Python unit-test files contain 52 test methods in total across the UMEM validator, pitch evaluator, schema-reference checks, synthetic annotation metadata, and pYIN alignment tests. This is a test inventory count, **not a passing test result**.
+The newly expanded Python unit-test files contain 53 test methods in total across the UMEM validator, pitch evaluator, schema-reference checks, synthetic annotation metadata, and pYIN alignment tests. This is a test inventory count, **not a passing test result**.
 
 ## 3. Verification state
 
