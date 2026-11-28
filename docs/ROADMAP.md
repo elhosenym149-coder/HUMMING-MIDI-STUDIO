@@ -16,12 +16,13 @@
 - [ ] Confirm measurable acceptance thresholds using a reviewed pilot corpus.
 - [ ] Complete exact-version/transitive-license review for any selected dependencies/models.
 - [ ] Freeze UMEM contract through reviewed ADR and schema tests.
-- [x] Add cross-platform C++17/CMake toolchain spike and CI workflow (execution result pending).
+- [x] Pass cross-platform C++17/CMake toolchain spike and CI workflow on Windows and Ubuntu.
 - [x] Add deterministic synthetic WAV fixture generator and reproducibility test (human-vocal corpus still pending).
 - [x] Add isolated experimental YIN baseline and controlled-signal tests (passed Windows/Ubuntu CI; not production-adopted).
 - [x] Complete end-to-end WAV reader / YIN probe CI, continuous-pitch trajectory checks, and malformed-input rejection tests (Windows/Ubuntu).
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
-- [ ] Record exact compiler/CMake versions from the updated CI logs, then authorize implementation start.
+- [x] Capture compiler identity/version and CMake version in CI logs.
+- [ ] Freeze UMEM contract through reviewed ADR and schema tests, then authorize production implementation.
 
 **Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale and impact.
 
