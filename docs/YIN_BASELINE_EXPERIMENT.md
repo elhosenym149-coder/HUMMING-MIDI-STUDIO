@@ -1,6 +1,6 @@
 # HMS — Experimental YIN Baseline
 
-**Status:** Isolated experimental implementation; not selected as production estimator.
+**Status:** Isolated experimental implementation; compiled and passed controlled synthetic tests on Windows and Ubuntu CI; not selected as production estimator.
 
 ## Implementation
 - Independent C++17 implementation under `experiments/yin_baseline/`.
@@ -10,6 +10,7 @@
 - Returns voicing, frequency in Hz, a method-specific confidence score, RMS, and period in samples.
 
 ## Synthetic tests
+- Successful cross-platform run (includes the YIN target and test): https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177148816
 - Stable 220 Hz and 440 Hz sine waves.
 - Harmonic-rich 220 Hz signal with second and third harmonics.
 - Silence must remain unvoiced.
