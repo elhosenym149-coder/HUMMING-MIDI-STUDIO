@@ -3,7 +3,7 @@
 **Version:** Conceptual proposal 0.1  
 **Status:** Proposed contract for architecture review; not frozen and not implemented.
 
-> A detailed semantics proposal has since been drafted in [UMEM_CONTRACT_DECISIONS.md](UMEM_CONTRACT_DECISIONS.md). That document proposes cents relative to A4, nanosecond timeline coordinates, curve ownership, event lifecycle, confidence/provenance rules, MIDI projection boundaries, and JSON serialization. It remains a review draft pending ADR approval and schema tests.
+ > A detailed semantics proposal has since been drafted in [UMEM_CONTRACT_DECISIONS.md](UMEM_CONTRACT_DECISIONS.md), with a review-only JSON Schema and example in [UMEM_SCHEMA_DRAFT.md](UMEM_SCHEMA_DRAFT.md). That document proposes cents relative to A4, nanosecond timeline coordinates, curve ownership, event lifecycle, confidence/provenance rules, MIDI projection boundaries, and JSON serialization. It remains a review draft pending ADR approval and schema tests.
 
 ## 1. Purpose
 UMEM is the canonical, DAW-independent representation between analysis/interpretation engines and musical output. It preserves what was observed, inferred, and interpreted. MIDI is an output target, not the only internal truth.
