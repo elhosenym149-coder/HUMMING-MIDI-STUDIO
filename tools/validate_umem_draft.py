@@ -65,8 +65,11 @@ def _validate_confidence(value: Any, label: str, errors: list[str]) -> None:
     calibrated = value.get("calibrated_probability")
     if not isinstance(calibrated, bool):
         errors.append(f"{label} calibrated_probability must be boolean")
-    elif calibrated:
-        confidence_value = value.get("value")
+    confidence_value = value.get("value")
+    if value.get("scale") == "0..1":
+        if _finite_number(confidence_value) and not 0.0 <= confidence_value <= 1.0:
+            errors.append(f"{label} value is outside declared 0..1 scale")
+    if calibrated:
         if value.get("scale") != "0..1":
             errors.append(f"{label} calibrated probability must use scale 0..1")
         if _finite_number(confidence_value) and not 0.0 <= confidence_value <= 1.0:
