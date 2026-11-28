@@ -22,7 +22,7 @@
 - [x] Add isolated experimental YIN baseline and controlled-signal tests (passed Windows/Ubuntu CI; not production-adopted).
 - [x] Complete end-to-end WAV reader / YIN probe CI, continuous-pitch trajectory checks, and malformed-input rejection tests (Windows/Ubuntu).
 - [x] Validate experimental gap-based note hypothesis segmentation on two-note, glide, vibrato, and silence fixtures (Windows/Ubuntu CI).
-- [ ] Validate experimental MIDI 1.0 projection, loss report, and parse-back tests on Windows/Ubuntu.
+- [x] Validate experimental MIDI 1.0 projection, loss report, and parse-back tests on Windows/Ubuntu.
 - [x] Inspect exact nlohmann/json v3.12.0 release, tag-specific MIT license, and release checksums as a non-adopted UMEM serialization candidate.
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
 - [x] Capture compiler identity/version and CMake version in CI logs.
