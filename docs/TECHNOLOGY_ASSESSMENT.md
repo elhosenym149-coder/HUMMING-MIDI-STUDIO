@@ -16,12 +16,19 @@
 | Native core | C++17 | Matches historical prototype language level; broad compiler support; suitable for deterministic DSP | Requires disciplined interfaces and tests | Preferred baseline for first native core; confirm toolchain in implementation spike |
 | Plugin framework | JUCE 8/9 | Mature cross-platform audio/plugin framework | JUCE modules are dual-licensed AGPLv3/commercial; commercial distribution may require paid license or AGPL compliance | Do not make JUCE a mandatory core dependency; revisit only with explicit license/business decision |
 | Plugin SDK | Steinberg VST3 SDK 3.8+ | Official VST3 API; current SDK is MIT-licensed | VST3 is only an adapter; track SDK version and trademark/logo guidance | Preferred candidate for later thin VST3 adapter; not needed for offline slice |
+| JSON parse/serialize | nlohmann/json v3.12.0 | Header-only C++ JSON library; MIT; C++17 support; official release includes pinned single-header and include archive checksums | No JSON Schema validator is included; adds a third-party header to the core; exact vendoring/package strategy and security/update policy still needed | Candidate for UMEM serialization adapter; project-owned validators enforce UMEM invariants; not adopted |
 | Audio capture | miniaudio | C library, cross-platform backends, public-domain or MIT No Attribution option | Capture/device layer only; not a transcription engine | Candidate for later capture adapter; not needed for offline file-only slice |
 | Pitch baseline | Independently authored YIN-family estimator | Small footprint; transparent; preserves raw F0 and diagnostics; no third-party runtime dependency | Must be independently implemented/tested; vulnerable to weak fundamentals, octave errors, breathy/noisy humming and transitions | Preferred baseline experiment, not yet accepted as final estimator |
 | Offline reference | librosa YIN/pYIN | pYIN combines YIN candidate probabilities with Viterbi decoding and voicing estimates | Python/NumPy stack heavier than native runtime | Evaluation comparator only initially |
 | Pitch alternative | CREPE | Learned F0 estimator; project packaging states MIT | TensorFlow/model runtime, compute footprint, domain bias, model-weight provenance | Evaluation-only candidate; not selected for first production dependency |
 | Pitch alternative | aubio | Mature library with pitch and onset algorithms | GPL-3.0-or-later may impose copyleft obligations on distributed combined product | Exclude from proprietary-friendly baseline unless licensing strategy accepts GPL |
 | General MIR | Essentia | Broad analysis algorithms and pretrained model ecosystem | AGPLv3 for non-commercial use; commercial license required for commercial applications; models separately licensed | Do not adopt in baseline |
+
+## JSON library candidate evidence
+- nlohmann/json release v3.12.0 (2025-04-11): https://github.com/nlohmann/json/releases/tag/v3.12.0
+- Official MIT license at the same tag: https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT
+- Release SHA-256 values: `json.hpp` = `aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63`; `include.zip` = `b8cb0ef2dd7f57f18933997c9934bb1fa962594f701cd5a8d3c2c80541559372`.
+- Proposed role: parse/serialize only; UMEM invariants remain project-owned validation logic. No package or source file has been added to HMS.
 
 ## Evidence references
 - JUCE licensing: https://github.com/juce-framework/JUCE/blob/master/LICENSE.md
@@ -33,6 +40,7 @@
 - aubio: https://github.com/aubio/aubio
 - Essentia licensing: https://essentia.upf.edu/licensing_information.html
 - CREPE: https://github.com/marl/crepe
+- nlohmann/json v3.12.0: https://github.com/nlohmann/json/releases/tag/v3.12.0
 
 Re-check exact release/tag, bundled files, model weights, transitive dependencies, and notices before adding or distributing any artifact.
 
