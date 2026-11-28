@@ -363,6 +363,26 @@
         {
           "if": {
             "properties": {
+              "scale": {
+                "const": "0..1"
+              }
+            },
+            "required": [
+              "scale"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
               "calibrated_probability": {
                 "const": true
               }
