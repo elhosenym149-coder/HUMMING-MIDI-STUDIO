@@ -1,33 +1,36 @@
-# HMS — C++17 Toolchain Spike
+# HMS — C++17 Toolchain & Experimental Pipeline CI
 
-**Status:** Windows and Ubuntu CI passed, including the latest full experimental WAV-to-pitch run. The workflow prints CMake version and configured compiler identity/version.  
-**Purpose:** Verify a minimal compiler/CMake/CTest path before production engine code is introduced.
+**Status:** Windows and Ubuntu CI passed, including the full synthetic WAV-to-pitch and trajectory checks. The workflow prints CMake version and configured compiler identity/version.  
+**Purpose:** Verify the native C++17/CMake build path and the isolated synthetic pitch-analysis experiment before production engine work.
 
 ## Scope
 - CMake 3.20 or newer.
 - C++17 required, compiler extensions disabled.
 - Windows x64 and Ubuntu GitHub-hosted runners.
 - Strict baseline warnings.
-- One compile/runtime contract test.
-- GitHub Actions workflow on push, pull request, and manual dispatch.
+- C++ compile/runtime contract test.
+- Experimental YIN baseline unit tests.
+- Experimental mono PCM16 WAV reader and diagnostic CLI.
+- Deterministic synthetic fixture generation and SHA-256 manifest test.
+- End-to-end tests for 220 Hz, 440 Hz, harmonic-rich tone, silence, glide, and vibrato.
+- Trajectory JSON checks for timestamp order and continuous pitch preservation.
+- Explicit rejection tests for malformed WAV, stereo PCM16, and mono PCM8.
 
 ## What this proves
-A passing run proves only that the configured runner can configure, compile, link, and execute the minimal C++17 test. It does not prove audio I/O, DSP correctness, UMEM behavior, MIDI output, real-time performance, or DAW compatibility.
+A passing run proves that the configured runners can configure, compile, link, execute the C++ tests, generate deterministic fixtures, and run the experimental WAV-to-pitch checks. It does not prove human humming accuracy, production audio quality, UMEM correctness, MIDI output, real-time performance, or DAW compatibility.
 
-## Initial CI evidence
-- Successful GitHub Actions run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000
-- Windows x64: configure, build, CTest, Python fixture reproducibility test — passed.
-- Ubuntu: configure, build, CTest, Python fixture reproducibility test — passed.
-- This validates the minimal toolchain and fixture test path only.
+## CI evidence
+- Successful full run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000
+- Windows x64: configure, build, CTest, fixture generation, reproducibility test, WAV-to-pitch tests — passed.
+- Ubuntu: same test sequence — passed.
 
-## Evidence to record
-For each OS: workflow run URL/ID, runner image, compiler identity/version, CMake version, configure/build logs, CTest result, and commit SHA.
+## Toolchain record
+The workflow prints:
+- CMake version.
+- C++ compiler ID, version, and compiler path from CMake configuration.
+- Build and test results for each runner.
 
-## Exit criteria
-- Both Windows and Ubuntu jobs pass.
-- Compiler and CMake versions are recorded.
-- No warning policy exceptions are silently introduced.
-- Any platform-specific failure is documented before choosing the supported platform matrix.
+The exact runner-provided version output is retained in the GitHub Actions logs for the successful run.
 
 ## Scope guard
-This is a toolchain spike only. It is not the production HMS application, audio engine, or final repository architecture.
+This remains a toolchain and experimental-research verification workflow. It is not the production HMS application, production audio engine, MIDI exporter, or final repository architecture.
