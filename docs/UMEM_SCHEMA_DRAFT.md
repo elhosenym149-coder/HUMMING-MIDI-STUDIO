@@ -21,7 +21,7 @@
 A domain validator must additionally check:
 1. `start_ns < end_ns` for every note.
 2. Source and provenance references resolve to existing IDs.
-3. Source sample spans have `start_sample < end_sample` and fit the referenced source.
+3. Source sample spans have `start_sample < end_sample` and fit the referenced source; the current proposal uses floor-truncated nanosecond source duration and a ceiling conversion back to the maximum exclusive sample index.
 4. Curve point times are strictly increasing and lie within the owning event.
 5. Track/event IDs are unique in their defined scopes.
 6. Confidence values conform to the declared scale; they are not treated as probabilities unless calibrated.
