@@ -4,7 +4,7 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Foundation, engineering research, and isolated synthetic pitch-analysis experiments.** The C++17/CMake toolchain and isolated synthetic WAV-to-pitch experiment pass CI on Windows and Ubuntu. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
+ > **Current status: Foundation, engineering research, and isolated synthetic pitch-analysis experiments.** The earlier C++17/CMake and WAV-to-pitch baseline passed CI on Windows and Ubuntu. Expanded evaluator, UMEM semantic/schema validation, and trajectory-provenance changes are committed but awaiting a fresh run; three recent Actions attempts ended before runner assignment, with no workflow steps executed. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
@@ -40,6 +40,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [UMEM v0 Proposal](docs/UMEM_SPEC.md)
 - [UMEM v0.2 Contract Decisions](docs/UMEM_CONTRACT_DECISIONS.md)
 - [UMEM Draft Schema](docs/UMEM_SCHEMA_DRAFT.md)
+- [Schema Validator Dependency Review](docs/SCHEMA_VALIDATOR_DEPENDENCIES.md)
+- [Engineering Loop Report — 2026-11-28](docs/ENGINEERING_LOOP_2026-11-28.md)
 - [Technology Assessment](docs/TECHNOLOGY_ASSESSMENT.md)
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
@@ -47,6 +49,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Synthetic Audio Fixtures](docs/SYNTHETIC_FIXTURES.md)
 - [Experimental YIN Baseline](docs/YIN_BASELINE_EXPERIMENT.md)
 - [Exploratory pYIN Comparison](docs/PYIN_EXPLORATORY_COMPARISON.md)
+- [Pitch Comparator Research](docs/COMPARATOR_RESEARCH_2026-11-28.md)
+- [Human Humming Pilot Protocol](docs/HUMAN_HUMMING_PILOT_PROTOCOL.md)
 - [Note Hypothesis Experiment](docs/NOTE_HYPOTHESIS_EXPERIMENT.md)
 - [MIDI Projection Experiment](docs/MIDI_PROJECTION_EXPERIMENT.md)
 - [Experimental Pipeline Report](docs/EXPERIMENTAL_PIPELINE_REPORT.md)
