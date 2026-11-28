@@ -19,7 +19,8 @@
 
 - `tools/validate_umem_draft.py` and `tests/test_umem_validator.py`
 - `tools/evaluate_pitch_trajectory.py` and `tests/test_pitch_evaluator.py`
-- `schemas/umem-v0.2-draft.schema.json` and `tests/test_umem_draft.py`
+- `schemas/umem-v0.2-draft.schema.json`, `tests/test_umem_draft.py`, and `tests/test_umem_json_schema.py`
+- `requirements-ci-schema.txt` and `docs/SCHEMA_VALIDATOR_DEPENDENCIES.md`
 - `tools/generate_synthetic_annotations.py` and `tests/test_synthetic_annotations.py`
 - `tools/compare_pyin.py` and `tests/test_pyin_comparator.py`
 - `experiments/yin_baseline/src/yin_probe.cpp` and `tools/test_yin_probe.py`
@@ -31,7 +32,7 @@ The newly expanded Python unit-test files contain 60 test methods in total acros
 
 - Earlier successful cross-platform run: [Actions run 46179218283](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283). It predates the changes listed in this loop.
 - Later validation runs 169 and 170 created Windows and Ubuntu jobs, but both jobs ended before runner assignment with empty step lists and `runner_id: 0`. The evidence does not identify a root cause.
-- Therefore the latest evaluator, UMEM, trajectory metadata, and comparator changes have **not** been verified by a fresh Windows/Ubuntu CI run.
+- Therefore the latest evaluator, UMEM, full-schema validator, trajectory metadata, and comparator changes have **not** been verified by a fresh Windows/Ubuntu CI run.
 - librosa 1.0.1 and CREPE have not been executed in this environment. No comparator dependency is adopted.
 - No human recordings, human annotations, production UMEM contract, real-time latency result, or FL Studio compatibility result is claimed.
 
