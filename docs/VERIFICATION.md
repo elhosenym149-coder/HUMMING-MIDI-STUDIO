@@ -35,6 +35,9 @@ Never infer one status from another. Verification is always scoped to the exact 
 
 **Last successful full synthetic CI evidence (predates the latest evaluator/UMEM changes):** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
 
+**YIN configuration hardening (implemented; not compiled/tested):** The experimental estimator now rejects non-finite configuration values and guards calculated lag bounds before integer conversion; regression cases were added for NaN/infinite sample rates and an extreme finite minimum frequency. Fresh C++ build/CTest remains pending.
+
+**Static review correction (not execution evidence):**
 **Static review correction (not execution evidence):** `tests/test_pitch_evaluator.py` was missing `import math` for an extreme-frequency assertion; fixed on `main` in commit `2b4c459ecccc1cfd9b70a0413655872dfcf5f39a`. All expanded tests remain pending actual execution.
 
 **Latest CI dispatch incident:** Runs 169–175 created Windows and Ubuntu jobs but failed before runner assignment (`runner_id=0`, `steps=[]`). Run 172 was triggered by a direct push to `main`, confirming the issue is not limited to pull-request events. Runs 173–175 repeated the same failure; the temporary push trigger has since been removed to avoid repeated noise. See [CI runner dispatch incident record](CI_RUNNER_DISPATCH_INCIDENT_2026-11-28.md). The expanded evaluator, synthetic annotation, UMEM semantic/schema, and pYIN comparator tests remain implemented but not verified by a fresh CI execution.
