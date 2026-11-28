@@ -24,7 +24,9 @@ def require_timestamp(value: Any, context: str) -> int:
     return value
 
 
-def parse_bool(value: str) -> bool:
+def parse_bool(value: Any) -> bool:
+    if not isinstance(value, str):
+        raise ValueError("Voiced value must be a non-empty string")
     normalized = value.strip().lower()
     if normalized in ("1", "true", "yes", "voiced"):
         return True
@@ -54,14 +56,24 @@ def load_ground_truth(path: Path) -> dict[int, dict[str, Any]]:
         if not required.issubset(set(reader.fieldnames or [])):
             raise ValueError("Ground-truth CSV requires time_ns,voiced,f0_hz columns")
         for row in reader:
-            time_ns = require_timestamp(int(row["time_ns"]), "Ground-truth")
+            raw_time = row.get("time_ns")
+            if not isinstance(raw_time, str) or not raw_time.strip():
+                raise ValueError("Ground-truth time_ns must be a non-empty integer string")
+            try:
+                parsed_time = int(raw_time)
+            except ValueError as error:
+                raise ValueError(f"Invalid ground-truth time_ns: {raw_time}") from error
+            time_ns = require_timestamp(parsed_time, "Ground-truth")
             if time_ns in records:
                 raise ValueError(f"Duplicate ground-truth timestamp: {time_ns}")
             if previous_timestamp is not None and time_ns <= previous_timestamp:
                 raise ValueError("Ground-truth timestamps must be strictly increasing")
             previous_timestamp = time_ns
             voiced = parse_bool(row["voiced"])
-            raw_frequency = row["f0_hz"].strip()
+            raw_frequency = row.get("f0_hz")
+            if raw_frequency is None:
+                raise ValueError(f"Ground-truth frame at {time_ns} is missing f0_hz")
+            raw_frequency = raw_frequency.strip()
             f0_hz = require_frequency(raw_frequency, f"Ground-truth frame at {time_ns}") if raw_frequency else None
             if voiced and f0_hz is None:
                 raise ValueError(f"Voiced ground-truth frame at {time_ns} requires positive finite f0_hz")
