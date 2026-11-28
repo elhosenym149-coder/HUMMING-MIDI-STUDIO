@@ -17,6 +17,8 @@ For each source record stable fixture ID, SHA-256, provenance/consent reference,
 
 Do not scrape commercial recordings or use copyrighted music without a documented lawful basis and permission appropriate to the intended use. Do not put private voice recordings or personal identifiers in the public repository. Restricted audio stays in controlled storage.
 
+Human capture, consent, privacy, and double-annotation procedure: [HUMAN_HUMMING_PILOT_PROTOCOL.md](HUMAN_HUMMING_PILOT_PROTOCOL.md). This is a preparation protocol only; no human corpus is claimed to exist.
+
 ## 3. Initial corpus strata
 1. Stable held notes across low/mid/high comfortable ranges.
 2. Ascending/descending intervals, semitone and microtonal slides.
