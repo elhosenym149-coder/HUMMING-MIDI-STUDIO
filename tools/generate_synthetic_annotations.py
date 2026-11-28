@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -34,6 +35,8 @@ def write_annotations(fixture: dict, output_dir: Path, frame_size: int, hop_size
     fixture_id = fixture["fixture_id"]
     sample_rate = int(fixture["sample_rate_hz"])
     sample_count = int(fixture["sample_count"])
+    if sample_rate <= 0 or sample_count < frame_size:
+        raise ValueError(f"Fixture {fixture_id} is too short or has an invalid sample rate")
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f"{fixture_id}.frames.csv"
 
@@ -49,6 +52,23 @@ def write_annotations(fixture: dict, output_dir: Path, frame_size: int, hop_size
                 "true" if frequency is not None else "false",
                 f"{frequency:.9f}" if frequency is not None else "",
             ))
+    metadata = {
+        "annotation_version": "0.1.0",
+        "fixture_id": fixture_id,
+        "fixture_sha256": fixture["sha256"],
+        "annotation_file": path.name,
+        "annotation_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "sample_rate_hz": sample_rate,
+        "sample_count": sample_count,
+        "frame_size_samples": frame_size,
+        "hop_size_samples": hop_size,
+        "timestamp_reference": "analysis_window_start",
+        "pitch_reference": "analysis_window_center",
+        "timebase": "integer_nanoseconds_from_source_start",
+        "purpose": "synthetic_frame_aligned_ground_truth_only",
+    }
+    metadata_path = output_dir / f"{fixture_id}.frames.metadata.json"
+    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
     return path
 
 
