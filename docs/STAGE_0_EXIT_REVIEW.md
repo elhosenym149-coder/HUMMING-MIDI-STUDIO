@@ -13,6 +13,7 @@
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
 - UMEM v0.2 contract-semantics proposal.
 - Minimal C++17/CMake toolchain probe, CTest contract test, and Windows/Ubuntu GitHub Actions workflow.
+- Deterministic synthetic WAV fixture generator for silence, stable tones, harmonics, glide, vibrato, and seeded noise; SHA-256 manifest and reproducibility test.
 
 ## 2. Gate status
 | Gate | Required evidence | Current status |
@@ -21,7 +22,7 @@
 | G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Detailed proposal exists; ADR approval and schema tests pending |
 | G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Initial desk research recorded; controlled benchmark and toolchain spike pending |
 | G0-04 License review | Exact license/provenance review for dependencies, models, datasets | Major candidate license constraints identified; exact-version/transitive review pending; no dependencies adopted |
-| G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; pilot corpus, annotations, and thresholds pending |
+| G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; synthetic fixture generator added; consented pilot corpus, human annotations, and thresholds pending |
 | G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
 | G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed boundaries documented; formal ADR confirmation pending |
 | G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; toolchain spike committed and CI execution pending; production implementation not authorized yet |
