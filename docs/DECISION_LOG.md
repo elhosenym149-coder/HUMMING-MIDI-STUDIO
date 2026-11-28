@@ -57,6 +57,12 @@
 - **Rationale:** The estimator consumes a finite analysis window, so a single timestamp ambiguously conflates the frame's grid anchor with the nominal instant represented by the pitch estimate. Separate fields prevent silent alignment shifts in offline comparisons.
 - **Consequences:** Evaluators continue to join on the exact window-start grid key. Reports and human annotation adapters must preserve the center-reference semantics. This is experimental metadata only; UMEM time semantics remain under ADR-0008 review.
 
+## ADR-0011 — Full JSON Schema validation in CI (test-only)
+- **Status:** Accepted for CI/test tooling only; not a product dependency | **Date:** 2026-11-28
+- **Decision:** Use a hash-pinned Python `jsonschema` Draft 2020-12 validator in CI to validate the UMEM draft schema and example, alongside HMS-owned semantic validation. The exact direct/transitive versions and licenses are recorded in `SCHEMA_VALIDATOR_DEPENDENCIES.md` and `requirements-ci-schema.txt`.
+- **Rationale:** JSON parsing and local-reference checks do not prove that the schema itself is valid or that documents conform to its declared constraints. A standards-based validator catches schema and structural failures without introducing a runtime dependency.
+- **Consequences:** The packages are installed only in the CI test job; they are excluded from the native core, application runtime, and end-user packaging. Changing this set requires a version/license/hash review. UMEM remains a draft and this ADR does not freeze its contract.
+
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
 - Exact audio decoder and file-format support.
