@@ -19,7 +19,7 @@ The following checks were performed against the current GitHub file contents:
 - All local JSON Schema `$defs` references resolve.
 - Schema version and example version agree (`0.2-draft`).
 - The schema requires at least one track.
-- The calibrated-confidence conditional enforces scale `0..1` and numeric bounds 0 through 1.
+- The schema enforces numeric bounds for any declared `0..1` confidence scale and requires calibrated probabilities to use that scale.
 - The example remains compatible with the revised confidence rule.
 - The semantic validator contains provenance cycle and calibrated-confidence checks.
 
