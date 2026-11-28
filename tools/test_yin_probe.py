@@ -48,6 +48,7 @@ def main() -> int:
         ("tone_440.wav", ("--expected-hz", "440", "--tolerance-cents", "5")),
         ("harmonic_220.wav", ("--expected-hz", "220", "--tolerance-cents", "8")),
         ("silence.wav", ("--expect-unvoiced",)),
+        ("seeded_noise.wav", ("--expect-unvoiced",)),
     )
     for filename, options in checks:
         report = run_probe(probe, fixture_dir / filename, *options)
