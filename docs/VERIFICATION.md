@@ -1,6 +1,6 @@
 # HMS — Verification & QA Policy
 
-**Current state:** documentation foundation only. No production implementation or test suite is claimed.
+**Current state:** An isolated experimental YIN + PCM16 WAV-to-pitch pipeline exists and passes synthetic CI tests on Windows and Ubuntu. The production HMS engine is not implemented.
 
 ## Status vocabulary
 - **Proposed:** described, not sufficiently researched.
@@ -10,7 +10,26 @@
 - **Tested:** defined procedure ran and results were recorded.
 - **Verified:** acceptance criteria passed with sufficient evidence for the stated scope.
 
-Never infer one status from another.
+Never infer one status from another. Verification is always scoped to the exact artifact, test, and environment.
+
+## Current evidence matrix
+
+| Area | Status | Evidence / boundary |
+|---|---|---|
+| C++17 / CMake toolchain | Built + tested | Windows and Ubuntu CI pass |
+| C++17 runtime contract | Tested | CTest contract passes on both CI platforms |
+| Synthetic WAV generator | Tested | Repeated generation produces identical files and SHA-256 manifest |
+| Experimental YIN estimator | Built + tested | 220 Hz, 440 Hz, harmonic-rich 220 Hz, silence, and noise fixtures |
+| Experimental WAV reader | Tested | Mono PCM16 WAV accepted; malformed RIFF/WAVE, stereo PCM16, and mono PCM8 rejected |
+| Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents |
+| Real human humming | Not tested | No consented/annotated human corpus available |
+| pYIN / CREPE comparison | Not tested | Candidates only; no identical-fixture comparator run recorded |
+| UMEM production contract | Proposed | v0.2 semantics draft; not frozen or implemented |
+| Note segmentation / MIDI export | Not implemented | No production event inference or MIDI writer |
+| Live performance / latency | Not implemented or measured | No live capture path |
+| FL Studio integration | Not tested | No plugin/DAW adapter exists |
+
+**Latest full synthetic CI evidence:** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000
 
 ## Test layers
 1. Unit tests: pitch conversion, time mapping, event construction, maqam interval logic.
@@ -32,5 +51,5 @@ Set thresholds from requirements and baseline experiments; do not invent them be
 
 Synthetic signals do not replace real humming across voices, registers, articulation styles, rooms, microphones, and noise conditions. CI success alone does not establish DAW compatibility.
 
-## Current verification statement
-At initialization this repository contains project documentation only. No production source implementation, successful build, automated test result, latency measurement, or FL Studio verification is asserted.
+## Verification statement
+The experimental pipeline is a research baseline, not a production feature. No real-humming transcription accuracy, MIDI export, latency, audio quality, or FL Studio compatibility is claimed.
