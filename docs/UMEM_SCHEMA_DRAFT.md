@@ -1,0 +1,37 @@
+# HMS — UMEM v0.2 Draft Schema
+
+**Status:** Review artifact only. The schema is not frozen, adopted, or connected to production code.
+
+## Files
+- JSON Schema: `schemas/umem-v0.2-draft.schema.json`
+- Illustrative document: `examples/umem-v0.2-draft.example.json`
+- Semantic design rationale: `UMEM_CONTRACT_DECISIONS.md`
+
+## What the draft encodes
+- Versioned document envelope and integer nanosecond timebase.
+- Source metadata and audio sample-rate/channel information.
+- Tracks and committed monophonic note events.
+- Continuous cents relative to A4, optional raw Hz and MIDI key hint.
+- Confidence metadata that distinguishes method score from calibrated probability.
+- Source sample spans for audio-derived events.
+- Note-owned pitch curves and expression curves with linear interpolation.
+- Provenance records and optional maqam/tuning interpretation metadata.
+
+## Semantic checks not expressible by this JSON Schema alone
+A domain validator must additionally check:
+1. `start_ns < end_ns` for every note.
+2. Source and provenance references resolve to existing IDs.
+3. Source sample spans have `start_sample < end_sample` and fit the referenced source.
+4. Curve point times are strictly increasing and lie within the owning event.
+5. Track/event IDs are unique in their defined scopes.
+6. Confidence values conform to the declared scale; they are not treated as probabilities unless calibrated.
+7. Pitch values and optional frequency observations are finite and physically valid.
+8. Unknown optional extensions are preserved safely, while unknown required schema versions are rejected.
+
+## Deliberate omissions
+- Analysis hypotheses/candidate graphs are outside the committed editable UMEM document.
+- Polyphonic voice graphs, MPE routing, MIDI projection, drawing gestures, and full maqam modulation graphs are deferred extensions.
+- The schema does not dictate a DAW or plugin SDK.
+
+## Review gate
+The schema must be reviewed against the requirements and the first audio-derived trajectory. Any changes require an ADR update and corresponding positive/negative tests. Do not freeze application interfaces against this draft.
