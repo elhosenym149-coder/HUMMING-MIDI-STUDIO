@@ -55,6 +55,19 @@ def build_aligned_metrics(
 ) -> dict:
     if len(f0_values) != len(voiced_probabilities):
         raise ValueError("pYIN F0 and voiced-probability arrays have different lengths")
+    if isinstance(sample_rate, bool) or not isinstance(sample_rate, int) or sample_rate <= 0:
+        raise ValueError("sample_rate must be a positive integer")
+    if isinstance(frame_length, bool) or not isinstance(frame_length, int) or frame_length < 2:
+        raise ValueError("frame_length must be an integer >= 2")
+    if isinstance(hop_length, bool) or not isinstance(hop_length, int) or hop_length < 1:
+        raise ValueError("hop_length must be a positive integer")
+    if (
+        isinstance(minimum_voiced_probability, bool)
+        or not isinstance(minimum_voiced_probability, (int, float))
+        or not math.isfinite(minimum_voiced_probability)
+        or not 0.0 <= minimum_voiced_probability <= 1.0
+    ):
+        raise ValueError("minimum_voiced_probability must be finite and in 0..1")
 
     frames = []
     ground_truth = {}
@@ -70,6 +83,10 @@ def build_aligned_metrics(
 
         f0_hz = float(raw_f0)
         probability = float(raw_probability)
+        if math.isinf(f0_hz) or (math.isfinite(f0_hz) and f0_hz <= 0.0):
+            raise ValueError(f"pYIN returned an invalid finite/infinite F0 value at frame {index}")
+        if math.isinf(probability) or (math.isfinite(probability) and not 0.0 <= probability <= 1.0):
+            raise ValueError(f"pYIN returned an invalid voiced probability at frame {index}")
         voiced = math.isfinite(f0_hz) and math.isfinite(probability) and probability >= minimum_voiced_probability
         frames.append({
             "time_ns": time_ns,
