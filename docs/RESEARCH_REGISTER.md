@@ -12,7 +12,7 @@
 - **State:** Inspected historical artifact.
 - **Reported contents:** JUCE 8.0.4 / C++17, audio input and MIDI output, YIN-style pitch estimation, 2048-sample window and 512-sample hop, monophonic frequency-to-MIDI, eight fixed maqam options, Strict / Expressive / Raw modes, gate threshold, and pitch-bend RPN configuration.
 - **Evidence boundary:** archive documentation indicated build and tests had not occurred. Latency was not independently measured. This is not the production architecture and no capability is considered verified.
-- **Use:** requirements and prototype study only.
+- **Use:** requirements and prototype study only. Original archive/hash still needs reacquisition and verification.
 
 ### MAQAM MIDI AI (MAI)
 - Repository: https://github.com/elhosenym149-coder/MAQAM-MIDI-AI-VST3
@@ -27,6 +27,14 @@
 - **Research value:** audio inspection, metadata, signal metrics, hashing, and report generation.
 - **Limitations:** inspected MVP did not establish advanced instrument recognition, note transcription, or professional virtual-instrument reconstruction.
 - **Rule:** research reference only; not an HMS dependency.
+
+## Technology research
+- Comparative desk research and initial recommendations: [TECHNOLOGY_ASSESSMENT.md](TECHNOLOGY_ASSESSMENT.md).
+- Initial offline evaluation protocol and corpus governance: [EVALUATION_PLAN.md](EVALUATION_PLAN.md).
+- Proposed detailed UMEM contract semantics: [UMEM_CONTRACT_DECISIONS.md](UMEM_CONTRACT_DECISIONS.md).
+- Current candidates include native C++17 core, independently authored YIN-family estimator, librosa pYIN/CREPE evaluation comparators, miniaudio for future capture, and VST3 SDK 3.8+ for a later adapter.
+- JUCE, aubio, and Essentia have license constraints that make them unsuitable as unreviewed default dependencies.
+- **No third-party dependency, pretrained model, or dataset has been adopted.** Exact versions, transitive dependencies, model weights, and distribution terms require review before adoption.
 
 ## Research questions
 | Area | Questions | Adoption gate |
