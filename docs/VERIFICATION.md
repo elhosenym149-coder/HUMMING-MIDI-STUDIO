@@ -24,6 +24,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents |
 | Real human humming | Not tested | No consented/annotated human corpus available |
 | pYIN / CREPE comparison | Not tested | Candidates only; no identical-fixture comparator run recorded |
+| UMEM v0.2 draft schema/reference validator | Implemented + tested as research tooling | Example and negative semantic cases pass; not a production C++ validator or full JSON Schema validator |
 | UMEM production contract | Proposed | v0.2 semantics draft; not frozen or implemented |
 | Note segmentation / MIDI export | Not implemented | No production event inference or MIDI writer |
 | Live performance / latency | Not implemented or measured | No live capture path |
