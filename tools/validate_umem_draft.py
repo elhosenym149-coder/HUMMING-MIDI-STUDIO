@@ -30,6 +30,14 @@ def _finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+def _int64(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and -(2**63) <= value <= 2**63 - 1
+
+
+def _positive_integer(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
 def validate(document: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     if not isinstance(document, dict):
@@ -60,15 +68,15 @@ def validate(document: dict[str, Any]) -> list[str]:
     provenance_ids = _unique_ids(provenance, "provenance", errors)
     track_ids = _unique_ids(tracks, "track", errors)
 
-    source_by_id = {source.get("id"): source for source in sources if isinstance(source, dict)}
+    source_by_id = {source["id"]: source for source in sources if isinstance(source, dict) and isinstance(source.get("id"), str)}
     for source in sources:
         if not isinstance(source, dict):
             errors.append("source entries must be objects")
             continue
         if source.get("type") == "audio":
-            if not isinstance(source.get("sample_rate_hz"), int) or source["sample_rate_hz"] <= 0:
+            if not _positive_integer(source.get("sample_rate_hz")):
                 errors.append(f"audio source {source.get('id')} requires positive sample_rate_hz")
-            if not isinstance(source.get("channels"), int) or source["channels"] <= 0:
+            if not _positive_integer(source.get("channels")):
                 errors.append(f"audio source {source.get('id')} requires positive channels")
 
     event_ids: set[str] = set()
@@ -98,7 +106,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                 errors.append(f"event {event_id} has unsupported type")
             start = event.get("start_ns")
             end = event.get("end_ns")
-            if not isinstance(start, int) or not isinstance(end, int) or start >= end:
+            if not _int64(start) or not _int64(end) or start >= end:
                 errors.append(f"event {event_id} must satisfy integer start_ns < end_ns")
 
             pitch = event.get("pitch_cents_a4")
@@ -121,7 +129,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                 errors.append(f"event {event_id} requires provenance_refs")
             else:
                 for ref in refs:
-                    if ref not in provenance_ids:
+                    if not isinstance(ref, str) or ref not in provenance_ids:
                         errors.append(f"event {event_id} references unknown provenance id: {ref}")
 
             source_refs = event.get("source_refs", [])
@@ -135,6 +143,9 @@ def validate(document: dict[str, Any]) -> list[str]:
                     errors.append(f"event {event_id} source reference must be an object")
                     continue
                 source_id = source_ref.get("source_id")
+                if not isinstance(source_id, str):
+                    errors.append(f"event {event_id} source reference requires a string source_id")
+                    continue
                 source = source_by_id.get(source_id)
                 if source is None:
                     errors.append(f"event {event_id} references unknown source id: {source_id}")
@@ -144,12 +155,14 @@ def validate(document: dict[str, Any]) -> list[str]:
                 sample_start = source_ref.get("start_sample")
                 sample_end = source_ref.get("end_sample")
                 sample_rate = source_ref.get("sample_rate_hz")
-                if not isinstance(sample_start, int) or not isinstance(sample_end, int) or sample_start >= sample_end:
+                if not _positive_integer(sample_rate):
+                    errors.append(f"event {event_id} source span sample_rate_hz must be a positive integer")
+                if not isinstance(sample_start, int) or isinstance(sample_start, bool) or not isinstance(sample_end, int) or isinstance(sample_end, bool) or sample_start < 0 or sample_end <= sample_start:
                     errors.append(f"event {event_id} source span must satisfy start_sample < end_sample")
                 if sample_rate != source.get("sample_rate_hz"):
                     errors.append(f"event {event_id} source span sample rate does not match source")
                 duration_ns = source.get("duration_ns")
-                if isinstance(duration_ns, int) and isinstance(sample_end, int) and isinstance(sample_rate, int) and sample_rate > 0:
+                if _int64(duration_ns) and duration_ns >= 0 and isinstance(sample_end, int) and not isinstance(sample_end, bool) and _positive_integer(sample_rate):
                     maximum_samples = duration_ns * sample_rate // 1_000_000_000
                     if sample_end > maximum_samples:
                         errors.append(f"event {event_id} source span exceeds source duration")
@@ -164,7 +177,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                         errors.append(f"event {event_id} pitch_curve requires at least two points")
                     else:
                         times = [point.get("time_ns") for point in points if isinstance(point, dict)]
-                        if len(times) != len(points) or any(not isinstance(t, int) for t in times):
+                        if len(times) != len(points) or any(not _int64(t) for t in times):
                             errors.append(f"event {event_id} pitch_curve times must be integer nanoseconds")
                         elif times != sorted(set(times)):
                             errors.append(f"event {event_id} pitch_curve times must be strictly increasing")
@@ -188,7 +201,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                     continue
                 times = [point.get("time_ns") for point in points if isinstance(point, dict)]
                 valid_times = len(times) == len(points) and all(
-                    isinstance(t, int) and not isinstance(t, bool) for t in times
+                    _int64(t) for t in times
                 )
                 if not valid_times:
                     errors.append(f"event {event_id} expression curve times must be integer nanoseconds")
