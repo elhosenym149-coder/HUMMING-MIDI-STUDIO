@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(HummingMidiStudioToolchainSpike
+project(HummingMidiStudioExperimental
     VERSION 0.1.0
-    DESCRIPTION "HMS C++17 toolchain feasibility spike"
+    DESCRIPTION "HMS experimental offline pitch analysis and toolchain verification"
     LANGUAGES CXX
 )
 
