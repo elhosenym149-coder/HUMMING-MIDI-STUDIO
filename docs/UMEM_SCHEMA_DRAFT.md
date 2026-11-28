@@ -24,7 +24,7 @@ A domain validator must additionally check:
 3. Source sample spans have `start_sample < end_sample` and fit the referenced source; the current proposal uses floor-truncated nanosecond source duration and a ceiling conversion back to the maximum exclusive sample index.
 4. Curve point times are strictly increasing and lie within the owning event.
 5. Track/event IDs are unique in their defined scopes.
-6. Confidence values conform to the declared scale; they are not treated as probabilities unless calibrated.
+6. Confidence values declare kind, scale, method, method version, and calibration state; calibrated probabilities must use the 0..1 scale and lie within [0, 1].
 7. Pitch values and optional frequency observations are finite and physically valid.
 8. Unknown optional extensions are preserved safely, while unknown required schema versions are rejected.
 
@@ -35,6 +35,7 @@ A domain validator must additionally check:
 
 ## Current smoke-test coverage
 - `tools/validate_umem_draft.py` provides a dependency-free reference semantic validator for the draft document.
+- The reference validator now requires at least one track, resolves provenance inputs against source or provenance IDs, rejects provenance self-reference/cycles, and validates complete confidence metadata including calibrated probability bounds.
 - `tests/test_umem_validator.py` covers the example and negative cases for invalid note duration, missing audio source spans, dangling provenance, out-of-range pitch curves, invalid confidence values, malformed IDs/types, signed-int64 boundaries, tempo-map ordering/BPM, provenance metadata, and numeric overflow.
 - `tests/test_umem_draft.py` parses the schema/example and checks local `$defs` reference integrity. `tests/test_umem_json_schema.py` uses a pinned, hash-verified Draft 2020-12 validator in CI to check the schema itself, the example document, and representative invalid documents.
 - It checks the schema identifier/version, required document envelope fields, source/provenance reference resolution, event time ordering, source sample-span ordering, and pitch-curve time ordering.
