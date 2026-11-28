@@ -18,7 +18,8 @@
 - [ ] Freeze UMEM contract through reviewed ADR and schema tests.
 - [x] Add cross-platform C++17/CMake toolchain spike and CI workflow (execution result pending).
 - [x] Add deterministic synthetic WAV fixture generator and reproducibility test (human-vocal corpus still pending).
-- [ ] Pass Windows and Ubuntu CI jobs, record toolchain versions, then authorize implementation start.
+- [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
+- [ ] Record exact compiler/CMake versions from the updated CI logs, then authorize implementation start.
 
 **Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale and impact.
 
