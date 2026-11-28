@@ -42,11 +42,10 @@
 
 ## 4. Next execution sequence
 1. Reacquire the original prototype archive and record SHA-256, size, source, and exact contents.
-2. Review and resolve the remaining UMEM contract points; freeze only through an explicit ADR and schema tests.
+2. Review and resolve the remaining UMEM contract points; freeze only through an explicit ADR and full schema/semantic tests.
 3. Compare YIN baseline, pYIN, and CREPE on identical synthetic fixtures.
 4. Acquire consented human humming fixtures and prepare reviewed annotations.
-5. Reacquire the historical prototype archive and record SHA-256.
-6. Finalize the vertical-slice task plan linked to HMS-REQ IDs and authorize production implementation.
+5. Finalize the vertical-slice task plan linked to HMS-REQ IDs and authorize production implementation.
 
 ## 5. Explicit non-claims
 - Documentation does not mean the product is implemented.
