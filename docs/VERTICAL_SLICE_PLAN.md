@@ -2,14 +2,14 @@
 
 **Slice:** Offline Monophonic Voice-to-MIDI  
 **Plan version:** 0.1  
-**Status:** Proposed execution baseline; implementation not started.  
+**Status:** Proposed execution baseline; production slice not started. Isolated synthetic YIN/WAV experiments exist and are explicitly not production implementation.  
 **Target:** A reproducible offline pipeline that imports a documented WAV input, estimates continuous monophonic pitch with uncertainty, infers editable note events, stores them in UMEM, exports MIDI, and emits an evaluation report.
 
 ## 1. Scope boundary
 
 ### Included
 - WAV PCM import for the initial controlled format set.
-- Mono analysis path; stereo inputs are downmixed by a documented policy.
+- Mono analysis path; initial supported input is mono PCM16 WAV. Stereo inputs are rejected in the first adapter; any later downmix policy requires separate tests.
 - Source metadata and content hash.
 - Replaceable F0 estimator interface.
 - Independently authored YIN-family baseline experiment.
@@ -64,37 +64,48 @@ These are logical boundaries, not a requirement to create ten separate libraries
 
 ## 5. Task sequence and evidence
 
-### VS-00 — Toolchain spike
+### VS-00 — Toolchain spike  
+**Requirement links:** HMS-REQ-050, HMS-REQ-054, HMS-REQ-055
 - Establish compiler version, CMake version, CI runner, warning policy.
 - Build a trivial C++17 executable and unit-test target.
 - Evidence: CI run URL, compiler/build logs, platform matrix.
 
-### VS-01 — Audio fixture and WAV reader
+### VS-01 — Audio fixture and WAV reader  
+**Requirement links:** HMS-REQ-001, HMS-REQ-002, HMS-REQ-054
+
+**Current experiment evidence:** deterministic synthetic fixtures and a strict mono PCM16 WAV reader/CLI exist and pass synthetic CI. The production audio-source adapter and broader supported-format policy remain pending.
 - Add deterministic generated WAV fixtures (tones, harmonics, silence, slides, vibrato, noise).
 - Implement strict WAV header/format validation and sample conversion.
 - Evidence: fixture hashes, parser tests, malformed-file tests.
 
-### VS-02 — UMEM contract core
+### VS-02 — UMEM contract core  
+**Requirement links:** HMS-REQ-010, HMS-REQ-050, HMS-REQ-051, HMS-REQ-052
 - Implement time/pitch primitives and note/curve/provenance structures.
 - Implement validation and versioned JSON serialization only after schema is reviewed.
 - Evidence: unit tests, round-trip tests, invalid-value rejection.
 
-### VS-03 — F0 estimator baseline
+### VS-03 — F0 estimator baseline  
+**Requirement links:** HMS-REQ-003, HMS-REQ-005
+
+**Current experiment evidence:** isolated YIN baseline produces synthetic frame-level pitch and trajectory JSON. Human-humming accuracy and pYIN/CREPE comparisons remain untested.
 - Implement YIN-family estimator independently from published algorithm description.
 - Keep raw candidate/periodicity diagnostics; do not claim confidence calibration.
 - Evidence: synthetic frequency sweep, octave-error report, benchmark comparison.
 
-### VS-04 — Note inference
+### VS-04 — Note inference  
+**Requirement links:** HMS-REQ-004, HMS-REQ-006, HMS-REQ-007
 - Add hysteresis/continuity logic and explicit gap/transition handling.
 - Preserve uncertainty and candidate-to-committed mapping in analysis report.
 - Evidence: event boundary tests, fragmentation/merging metrics.
 
-### VS-05 — MIDI projection
+### VS-05 — MIDI projection  
+**Requirement links:** HMS-REQ-020, HMS-REQ-021, HMS-REQ-022
 - Write note-on/off and tempo metadata.
 - Produce pitch-approximation error report; do not mutate UMEM.
 - Evidence: parse-back tests and independent MIDI inspection.
 
-### VS-06 — End-to-end evaluation
+### VS-06 — End-to-end evaluation  
+**Requirement links:** HMS-REQ-003, HMS-REQ-004, HMS-REQ-005, HMS-REQ-006, HMS-REQ-020, HMS-REQ-051, HMS-REQ-052, HMS-REQ-055
 - Run all synthetic fixtures and approved consented recordings.
 - Compare YIN baseline with pYIN/CREPE where environment permits.
 - Evidence: versioned manifest, metrics by stratum, failure catalog, reproducible run record.
