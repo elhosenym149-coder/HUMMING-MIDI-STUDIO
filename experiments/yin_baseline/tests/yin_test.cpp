@@ -82,6 +82,35 @@ int main() {
         passed = false;
     }
 
+    // Reject non-finite configuration values before any lag conversion.
+    for (const double invalid_value : {
+             std::numeric_limits<double>::quiet_NaN(),
+             std::numeric_limits<double>::infinity()}) {
+        hms::experimental::YinConfig invalid_config;
+        invalid_config.sample_rate_hz = invalid_value;
+        bool rejected = false;
+        try {
+            (void)hms::experimental::estimate_yin(sine(220.0), invalid_config);
+        } catch (const std::invalid_argument&) {
+            rejected = true;
+        }
+        if (!rejected) {
+            std::cerr << "YIN config: non-finite sample rate must be rejected\n";
+            passed = false;
+        }
+    }
+
+    // A finite but implausibly small minimum frequency must not overflow
+    // when the maximum lag is converted to an integer sample count.
+    hms::experimental::YinConfig extreme_frequency_config;
+    extreme_frequency_config.minimum_frequency_hz = 1.0e-300;
+    const auto extreme_frequency_estimate =
+        hms::experimental::estimate_yin(sine(220.0), extreme_frequency_config);
+    if (extreme_frequency_estimate.voiced) {
+        std::cerr << "YIN config: out-of-frame lag range must remain unvoiced\n";
+        passed = false;
+    }
+
     if (passed) {
         std::cout << "YIN synthetic baseline tests passed\n";
         return 0;
