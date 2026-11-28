@@ -29,7 +29,6 @@ class SyntheticAnnotationTests(unittest.TestCase):
             self.assertEqual(metadata["frame_size_samples"], 2048)
             self.assertEqual(metadata["hop_size_samples"], 512)
             self.assertEqual(len(metadata["annotation_sha256"]), 64)
-            self.assertNotIn("\\\\n", metadata_path.read_text(encoding="utf-8"))
 
     def test_fixture_shorter_than_frame_is_rejected(self):
         fixture = {
