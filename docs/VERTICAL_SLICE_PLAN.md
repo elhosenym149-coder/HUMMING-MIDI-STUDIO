@@ -87,7 +87,7 @@ These are logical boundaries, not a requirement to create ten separate libraries
 ### VS-03 — F0 estimator baseline  
 **Requirement links:** HMS-REQ-003, HMS-REQ-005
 
-**Current experiment evidence:** isolated YIN baseline produces synthetic frame-level pitch and trajectory JSON. An exploratory pYIN 0.11.0 comparison is documented; repeat on current 1.0.1 and human-humming fixtures, and compare CREPE, before estimator selection.
+**Current experiment evidence:** isolated YIN baseline produces synthetic frame-level pitch and trajectory JSON. A separate Python gap-based segmenter creates uncommitted note hypotheses for separated notes and preserves glide/vibrato curves; legato note splitting and precise boundaries remain unsolved. An exploratory pYIN 0.11.0 comparison is documented; repeat on current 1.0.1 and human-humming fixtures, and compare CREPE, before estimator selection.
 - Implement YIN-family estimator independently from published algorithm description.
 - Keep raw candidate/periodicity diagnostics; do not claim confidence calibration.
 - Evidence: synthetic frequency sweep, octave-error report, benchmark comparison.
