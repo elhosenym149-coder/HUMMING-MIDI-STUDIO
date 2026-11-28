@@ -15,7 +15,7 @@
 - Isolated YIN baseline, PCM16 WAV reader, diagnostic CLI, continuous pitch trajectory JSON, and malformed-input rejection passed CI on both platforms.
 - Successful end-to-end run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
-- UMEM v0.2 contract-semantics proposal, review-only JSON Schema/example, and smoke tests for core example invariants; explicit proposals cover audio source spans, signed nanosecond time, linear-only v0 curves, and JSON validation boundaries.
+- UMEM v0.2 contract-semantics proposal, review-only JSON Schema/example, dependency-free reference semantic validator, and positive/negative smoke tests; explicit proposals cover audio source spans, signed nanosecond time, linear-only v0 curves, and JSON validation boundaries.
 - nlohmann/json v3.12.0 official release, tag-specific MIT license, and published artifact checksums reviewed as a candidate only.
 - Minimal C++17/CMake toolchain probe, CTest contract test, and Windows/Ubuntu GitHub Actions workflow.
 - Deterministic synthetic WAV fixture generator for silence, stable tones, harmonics, glide, vibrato, and seeded noise; SHA-256 manifest and reproducibility test.
@@ -24,7 +24,7 @@
 | Gate | Required evidence | Current status |
 |---|---|---|
 | G0-01 Requirements baseline | Requirements reviewed and priorities confirmed | Draft exists; user/product review and numeric acceptance targets pending |
-| G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Detailed proposal and draft JSON Schema exist; formal review, full schema validation, expanded semantic tests, and ADR approval pending |
+| G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Detailed proposal and draft JSON Schema exist; formal review, full JSON Schema validation, production C++ validator strategy, and ADR approval pending |
 | G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Desk research recorded; isolated YIN + PCM16 WAV probe passes tone, harmonic, silence, glide, vibrato, trajectory, and invalid-input checks on Windows/Ubuntu; pYIN/CREPE comparison and real-humming benchmark pending |
 | G0-04 License review | Exact license/provenance review for dependencies, models, datasets | Major candidate license constraints identified; nlohmann/json v3.12.0 tag/license/checksum reviewed as a candidate; other exact-version/transitive reviews pending; no dependencies adopted |
 | G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; synthetic fixture generator added; consented pilot corpus, human annotations, and thresholds pending |
