@@ -39,6 +39,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Data Flow](docs/DATA_FLOW.md)
 - [UMEM v0 Proposal](docs/UMEM_SPEC.md)
 - [UMEM v0.2 Contract Decisions](docs/UMEM_CONTRACT_DECISIONS.md)
+- [UMEM Draft Schema](docs/UMEM_SCHEMA_DRAFT.md)
 - [Technology Assessment](docs/TECHNOLOGY_ASSESSMENT.md)
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
