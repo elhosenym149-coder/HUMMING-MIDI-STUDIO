@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Reference semantic validator for the review-only UMEM v0.2 draft."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+
+def _unique_ids(items: list[dict[str, Any]], label: str, errors: list[str]) -> set[str]:
+    ids: set[str] = set()
+    for index, item in enumerate(items):
+        item_id = item.get("id")
+        if not isinstance(item_id, str) or not item_id:
+            errors.append(f"{label}[{index}] has no non-empty id")
+            continue
+        if item_id in ids:
+            errors.append(f"duplicate {label} id: {item_id}")
+        ids.add(item_id)
+    return ids
+
+
+def _finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def validate(document: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(document, dict):
+        return ["document must be an object"]
+
+    for key in ("schema_version", "document_id", "timebase", "sources", "tracks", "provenance"):
+        if key not in document:
+            errors.append(f"missing top-level field: {key}")
+    if errors:
+        return errors
+
+    if document["schema_version"] != "0.2-draft":
+        errors.append("unsupported schema_version; expected 0.2-draft")
+    if not isinstance(document["document_id"], str) or not document["document_id"]:
+        errors.append("document_id must be a non-empty string")
+
+    timebase = document["timebase"]
+    if not isinstance(timebase, dict) or timebase.get("kind") != "integer" or timebase.get("unit") != "nanoseconds":
+        errors.append("timebase must use integer nanoseconds")
+
+    sources = document["sources"]
+    tracks = document["tracks"]
+    provenance = document["provenance"]
+    if not all(isinstance(items, list) for items in (sources, tracks, provenance)):
+        return errors + ["sources, tracks, and provenance must be arrays"]
+
+    source_ids = _unique_ids(sources, "source", errors)
+    provenance_ids = _unique_ids(provenance, "provenance", errors)
+    track_ids = _unique_ids(tracks, "track", errors)
+
+    source_by_id = {source.get("id"): source for source in sources if isinstance(source, dict)}
+    for source in sources:
+        if not isinstance(source, dict):
+            errors.append("source entries must be objects")
+            continue
+        if source.get("type") == "audio":
+            if not isinstance(source.get("sample_rate_hz"), int) or source["sample_rate_hz"] <= 0:
+                errors.append(f"audio source {source.get('id')} requires positive sample_rate_hz")
+            if not isinstance(source.get("channels"), int) or source["channels"] <= 0:
+                errors.append(f"audio source {source.get('id')} requires positive channels")
+
+    event_ids: set[str] = set()
+    for track in tracks:
+        if not isinstance(track, dict):
+            errors.append("track entries must be objects")
+            continue
+        if track.get("id") not in track_ids:
+            continue
+        events = track.get("events")
+        if not isinstance(events, list):
+            errors.append(f"track {track.get('id')} events must be an array")
+            continue
+        for event in events:
+            if not isinstance(event, dict):
+                errors.append(f"track {track.get('id')} contains a non-object event")
+                continue
+            event_id = event.get("id")
+            if not isinstance(event_id, str) or not event_id:
+                errors.append("note event has no non-empty id")
+            elif event_id in event_ids:
+                errors.append(f"duplicate event id: {event_id}")
+            else:
+                event_ids.add(event_id)
+
+            if event.get("type") != "note":
+                errors.append(f"event {event_id} has unsupported type")
+            start = event.get("start_ns")
+            end = event.get("end_ns")
+            if not isinstance(start, int) or not isinstance(end, int) or start >= end:
+                errors.append(f"event {event_id} must satisfy integer start_ns < end_ns")
+
+            pitch = event.get("pitch_cents_a4")
+            if not _finite_number(pitch):
+                errors.append(f"event {event_id} pitch_cents_a4 must be finite")
+            frequency = event.get("frequency_hz")
+            if frequency is not None and (not _finite_number(frequency) or frequency <= 0):
+                errors.append(f"event {event_id} frequency_hz must be finite and positive")
+
+            confidence = event.get("confidence")
+            if isinstance(confidence, dict):
+                value = confidence.get("value")
+                if not _finite_number(value):
+                    errors.append(f"event {event_id} confidence value must be finite")
+                elif confidence.get("scale") == "0..1" and not 0.0 <= value <= 1.0:
+                    errors.append(f"event {event_id} confidence value is outside 0..1")
+
+            refs = event.get("provenance_refs", [])
+            if not isinstance(refs, list) or not refs:
+                errors.append(f"event {event_id} requires provenance_refs")
+            else:
+                for ref in refs:
+                    if ref not in provenance_ids:
+                        errors.append(f"event {event_id} references unknown provenance id: {ref}")
+
+            source_refs = event.get("source_refs", [])
+            if event.get("origin") == "audio_analysis" and not source_refs:
+                errors.append(f"audio-derived event {event_id} requires source_refs")
+            if not isinstance(source_refs, list):
+                errors.append(f"event {event_id} source_refs must be an array")
+                source_refs = []
+            for source_ref in source_refs:
+                if not isinstance(source_ref, dict):
+                    errors.append(f"event {event_id} source reference must be an object")
+                    continue
+                source_id = source_ref.get("source_id")
+                source = source_by_id.get(source_id)
+                if source is None:
+                    errors.append(f"event {event_id} references unknown source id: {source_id}")
+                    continue
+                if source.get("type") != "audio":
+                    errors.append(f"event {event_id} audio source span must reference an audio source")
+                sample_start = source_ref.get("start_sample")
+                sample_end = source_ref.get("end_sample")
+                sample_rate = source_ref.get("sample_rate_hz")
+                if not isinstance(sample_start, int) or not isinstance(sample_end, int) or sample_start >= sample_end:
+                    errors.append(f"event {event_id} source span must satisfy start_sample < end_sample")
+                if sample_rate != source.get("sample_rate_hz"):
+                    errors.append(f"event {event_id} source span sample rate does not match source")
+                duration_ns = source.get("duration_ns")
+                if isinstance(duration_ns, int) and isinstance(sample_end, int) and isinstance(sample_rate, int) and sample_rate > 0:
+                    maximum_samples = duration_ns * sample_rate // 1_000_000_000
+                    if sample_end > maximum_samples:
+                        errors.append(f"event {event_id} source span exceeds source duration")
+
+            curve = event.get("pitch_curve")
+            if curve is not None:
+                if not isinstance(curve, dict) or curve.get("interpolation") != "linear":
+                    errors.append(f"event {event_id} pitch_curve must use linear interpolation")
+                else:
+                    points = curve.get("points")
+                    if not isinstance(points, list) or len(points) < 2:
+                        errors.append(f"event {event_id} pitch_curve requires at least two points")
+                    else:
+                        times = [point.get("time_ns") for point in points if isinstance(point, dict)]
+                        if len(times) != len(points) or any(not isinstance(t, int) for t in times):
+                            errors.append(f"event {event_id} pitch_curve times must be integer nanoseconds")
+                        elif times != sorted(set(times)):
+                            errors.append(f"event {event_id} pitch_curve times must be strictly increasing")
+                        elif isinstance(start, int) and isinstance(end, int) and (times[0] < start or times[-1] > end):
+                            errors.append(f"event {event_id} pitch_curve points must lie within the event")
+                        for point in points:
+                            if isinstance(point, dict) and not _finite_number(point.get("pitch_cents_a4")):
+                                errors.append(f"event {event_id} pitch_curve contains non-finite pitch")
+
+            for expression in event.get("expression_curves", []):
+                if not isinstance(expression, dict) or expression.get("interpolation") != "linear":
+                    errors.append(f"event {event_id} expression curves must use linear interpolation")
+                    continue
+                points = expression.get("points")
+                if not isinstance(points, list) or len(points) < 2:
+                    errors.append(f"event {event_id} expression curve requires at least two points")
+                    continue
+                times = [point.get("time_ns") for point in points if isinstance(point, dict)]
+                if len(times) != len(points) or any(not isinstance(t, int) for t in times) or times != sorted(set(times)):
+                    errors.append(f"event {event_id} expression curve times must be strictly increasing integer nanoseconds")
+                for point in points:
+                    if isinstance(point, dict) and not _finite_number(point.get("value")):
+                        errors.append(f"event {event_id} expression curve contains non-finite value")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document", type=Path)
+    args = parser.parse_args()
+    try:
+        document = json.loads(args.document.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"UMEM read error: {error}")
+        return 2
+    errors = validate(document)
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}")
+        return 1
+    print("UMEM v0.2 draft semantic checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
