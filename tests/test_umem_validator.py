@@ -117,6 +117,50 @@ class UmemDraftValidatorTests(unittest.TestCase):
         errors = validate(document)
         self.assertTrue(any("sample_rate_hz must be a positive integer" in error for error in errors))
 
+    def test_tempo_map_requires_positive_finite_bpm(self):
+        document = example_document()
+        document["tempo_map"] = [{"time_ns": 0, "bpm": 0}]
+        self.assertTrue(any("bpm must be finite and positive" in error for error in validate(document)))
+
+    def test_tempo_map_timestamps_must_be_strictly_increasing(self):
+        document = example_document()
+        document["tempo_map"] = [
+            {"time_ns": 1_000_000, "bpm": 120},
+            {"time_ns": 500_000, "bpm": 130},
+        ]
+        self.assertTrue(any("tempo_map timestamps must be strictly increasing" in error for error in validate(document)))
+
+    def test_tempo_map_rejects_boolean_and_overflow_timestamps(self):
+        document = example_document()
+        document["tempo_map"] = [
+            {"time_ns": True, "bpm": 120},
+            {"time_ns": 2**63, "bpm": 120},
+        ]
+        self.assertTrue(any("time_ns must be signed int64" in error for error in validate(document)))
+
+    def test_provenance_requires_method_version_and_parameters(self):
+        document = example_document()
+        document["provenance"][0]["method_version"] = ""
+        document["provenance"][0]["parameters"] = []
+        errors = validate(document)
+        self.assertTrue(any("method_version" in error for error in errors))
+        self.assertTrue(any("parameters must be an object" in error for error in errors))
+
+    def test_non_object_event_confidence_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["confidence"] = "high"
+        self.assertTrue(any("confidence must be an object or null" in error for error in validate(document)))
+
+    def test_pitch_curve_frequency_must_be_positive_and_finite(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["pitch_curve"]["points"][0]["frequency_hz"] = 0
+        self.assertTrue(any("pitch_curve frequency_hz must be finite and positive" in error for error in validate(document)))
+
+    def test_extremely_large_numeric_pitch_is_rejected_without_crashing(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["pitch_cents_a4"] = 10**1000
+        self.assertTrue(any("pitch_cents_a4 must be finite" in error for error in validate(document)))
+
     def test_confidence_outside_declared_zero_to_one_scale_is_rejected(self):
         document = example_document()
         document["tracks"][0]["events"][0]["confidence"]["value"] = 1.5
