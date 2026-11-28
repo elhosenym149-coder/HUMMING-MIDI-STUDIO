@@ -199,7 +199,7 @@
       "additionalProperties": false,
       "required": ["time_ns", "value"],
       "properties": {
-        "time_ns": { "type": "integer" },
+        "time_ns": { "$ref": "#/$defs/timestampNs" },
         "value": { "type": "number" }
       }
     },
@@ -208,7 +208,7 @@
       "additionalProperties": false,
       "required": ["time_ns", "bpm"],
       "properties": {
-        "time_ns": { "type": "integer" },
+        "time_ns": { "$ref": "#/$defs/timestampNs" },
         "bpm": { "type": "number", "exclusiveMinimum": 0 }
       }
     },
