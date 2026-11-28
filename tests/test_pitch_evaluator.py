@@ -84,6 +84,26 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
                 {},
             )
 
+    def test_prediction_timestamps_must_be_strictly_increasing(self):
+        with self.assertRaises(ValueError):
+            evaluate(
+                {"frames": [
+                    {"time_ns": 10, "voiced": False, "f0_hz": None},
+                    {"time_ns": 5, "voiced": False, "f0_hz": None},
+                ]},
+                {},
+            )
+
+    def test_ground_truth_timestamps_must_be_strictly_increasing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "ground_truth.csv"
+            path.write_text(
+                "time_ns,voiced,f0_hz\\n10,false,\\n5,false,\\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_ground_truth(path)
+
     def test_invalid_frequency_is_rejected_even_on_unvoiced_csv_row(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "ground_truth.csv"
