@@ -43,6 +43,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
 - [C++17 Toolchain Spike](docs/TOOLCHAIN_SPIKE.md)
+- [Synthetic Audio Fixtures](docs/SYNTHETIC_FIXTURES.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
