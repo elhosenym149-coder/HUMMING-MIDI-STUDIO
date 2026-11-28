@@ -1,0 +1,49 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_PATH = ROOT / "schemas" / "umem-v0.2-draft.schema.json"
+EXAMPLE_PATH = ROOT / "examples" / "umem-v0.2-draft.example.json"
+
+
+class UmemJsonSchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.example = json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(cls.schema)
+        cls.validator = Draft202012Validator(cls.schema)
+
+    def test_schema_is_valid_draft_2020_12(self):
+        self.assertEqual(self.schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+
+    def test_reference_example_passes_full_json_schema(self):
+        self.assertEqual(list(self.validator.iter_errors(self.example)), [])
+
+    def test_signed_int64_timestamp_overflow_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"][0]["events"][0]["end_ns"] = 2**63
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+    def test_negative_source_sample_index_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"][0]["events"][0]["source_refs"][0]["start_sample"] = -1
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+    def test_unknown_event_property_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"][0]["events"][0]["unrecognized_field"] = "not allowed"
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+    def test_audio_analysis_requires_nonempty_source_refs(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"][0]["events"][0]["source_refs"] = []
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+
+if __name__ == "__main__":
+    unittest.main()
