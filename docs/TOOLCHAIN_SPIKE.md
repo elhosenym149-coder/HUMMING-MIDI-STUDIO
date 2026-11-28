@@ -1,6 +1,6 @@
 # HMS — C++17 Toolchain Spike
 
-**Status:** Windows and Ubuntu CI passed on run 14; compiler/CMake version logging is being added for a fully recorded toolchain baseline.  
+**Status:** Windows and Ubuntu CI passed on runs 14 and 29. The workflow prints CMake version and configured compiler identity/version.  
 **Purpose:** Verify a minimal compiler/CMake/CTest path before production engine code is introduced.
 
 ## Scope
@@ -15,7 +15,7 @@
 A passing run proves only that the configured runner can configure, compile, link, and execute the minimal C++17 test. It does not prove audio I/O, DSP correctness, UMEM behavior, MIDI output, real-time performance, or DAW compatibility.
 
 ## Initial CI evidence
-- Successful GitHub Actions run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46176901992
+- Successful GitHub Actions run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177148816
 - Windows x64: configure, build, CTest, Python fixture reproducibility test — passed.
 - Ubuntu: configure, build, CTest, Python fixture reproducibility test — passed.
 - This validates the minimal toolchain and fixture test path only.
