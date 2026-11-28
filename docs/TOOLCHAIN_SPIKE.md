@@ -20,7 +20,7 @@
 A passing run proves that the configured runners can configure, compile, link, execute the C++ tests, generate deterministic fixtures, and run the experimental WAV-to-pitch checks. It does not prove human humming accuracy, production audio quality, UMEM correctness, MIDI output, real-time performance, or DAW compatibility.
 
 ## CI evidence
-- Successful full run, including seeded-noise WAV rejection and UMEM draft tests: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46178734684
+- Successful full run, including seeded-noise WAV rejection, note hypothesis segmentation, MIDI projection, and UMEM draft tests: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
 - Windows x64: configure, build, CTest, fixture generation, reproducibility test, WAV-to-pitch tests — passed.
 - Ubuntu: same test sequence — passed.
 
