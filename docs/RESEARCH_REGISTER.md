@@ -49,7 +49,7 @@
 | Plugin framework | Best support for audio/MIDI/host workflows? | Build, license, host review |
 
 ## pYIN comparator experiment
-- Optional reproducible comparator script: `tools/compare_pyin.py`; outputs a version-stamped JSON report and remains outside the normal native build.
+- Optional reproducible comparator script: `tools/compare_pyin.py`; outputs a version-stamped JSON report using the shared HMS frame evaluator, verifies frame alignment and fixture hashes, records frame-anchor/window-center conventions, and remains outside the normal native build. Use `--require-librosa-version 1.0.1` for the pending current-version run.
 - Exploratory synthetic comparison completed with librosa 0.11.0 (ISC) in a local Python 3.13.5 / NumPy 2.3.5 environment: [PYIN_EXPLORATORY_COMPARISON.md](PYIN_EXPLORATORY_COMPARISON.md).
 - Current upstream librosa 1.0.1 was identified and its release/license/API inspected (released 2026-11-12; ISC; Python >=3.12). Its documented pYIN default resolution is 0.1 semitone, while the HMS comparison script explicitly uses 0.05; the script's explicit setting must remain recorded in every comparison. Version 1.0.1 has not been run in this environment. See [COMPARATOR_RESEARCH_2026-11-28.md](COMPARATOR_RESEARCH_2026-11-28.md). pYIN remains evaluation-only; no package is adopted.
 - CREPE's original repository describes a monophonic time-domain CNN pitch tracker and advertises MIT licensing for the package. This is not sufficient to approve pretrained weights: weight provenance, exact artifact/license terms, TensorFlow/runtime compatibility, and reproducibility remain unresolved. CREPE has not been run; see [COMPARATOR_RESEARCH_2026-11-28.md](COMPARATOR_RESEARCH_2026-11-28.md).
