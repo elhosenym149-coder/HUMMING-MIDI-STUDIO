@@ -73,6 +73,9 @@ def validate(document: dict[str, Any]) -> list[str]:
         if not isinstance(source, dict):
             errors.append("source entries must be objects")
             continue
+        duration_ns = source.get("duration_ns")
+        if duration_ns is not None and (not _int64(duration_ns) or duration_ns < 0):
+            errors.append(f"source {source.get('id')} duration_ns must be a non-negative signed int64")
         if source.get("type") == "audio":
             if not _positive_integer(source.get("sample_rate_hz")):
                 errors.append(f"audio source {source.get('id')} requires positive sample_rate_hz")
