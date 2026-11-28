@@ -40,8 +40,8 @@ def samples_for(name: str, count: int) -> list[float]:
             phase = 2.0 * math.pi * (220.0 * t + 0.5 * 110.0 * t * t / duration)
             value = math.sin(phase)
         elif name == "vibrato_220":
-            frequency = 220.0 + 5.0 * math.sin(2.0 * math.pi * 5.0 * t)
-            value = math.sin(2.0 * math.pi * frequency * t)
+            phase_cycles = 220.0 * t + 5.0 * (1.0 - math.cos(2.0 * math.pi * 5.0 * t)) / (2.0 * math.pi * 5.0)
+            value = math.sin(2.0 * math.pi * phase_cycles)
         elif name == "seeded_noise":
             value = rng.uniform(-1.0, 1.0) * 0.02
         else:
