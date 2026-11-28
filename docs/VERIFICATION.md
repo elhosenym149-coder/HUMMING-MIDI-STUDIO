@@ -25,14 +25,15 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Experimental note hypotheses | Tested | Two-note separated phrase yields two hypotheses; glide/vibrato remain one expressive hypothesis; silence yields none |
 | Experimental MIDI projection | Tested | Two-note synthetic phrase exported to MIDI 1.0 Type 0; independent parser verifies keys, timing, note pairs, and projection-loss report on Windows/Ubuntu |
 | Real human humming | Not tested | No consented/annotated human corpus available |
-| pYIN / CREPE comparison | Not tested | Candidates only; no identical-fixture comparator run recorded |
+| pYIN / CREPE comparison | Exploratory pYIN tested | librosa 0.11.0 synthetic comparison documented; repeat with current 1.0.1 and evaluate CREPE on annotated corpus |
+
 | UMEM v0.2 draft schema/reference validator | Implemented + tested as research tooling | Example and negative semantic cases pass; not a production C++ validator or full JSON Schema validator |
 | UMEM production contract | Proposed | v0.2 semantics draft; not frozen or implemented |
 | Note segmentation / MIDI export | Not implemented | No production event inference or MIDI writer |
 | Live performance / latency | Not implemented or measured | No live capture path |
 | FL Studio integration | Not tested | No plugin/DAW adapter exists |
 
-**Latest full synthetic CI evidence:** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000
+**Latest full synthetic CI evidence:** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
 
 ## Test layers
 1. Unit tests: pitch conversion, time mapping, event construction, maqam interval logic.
@@ -55,4 +56,4 @@ Set thresholds from requirements and baseline experiments; do not invent them be
 Synthetic signals do not replace real humming across voices, registers, articulation styles, rooms, microphones, and noise conditions. CI success alone does not establish DAW compatibility.
 
 ## Verification statement
-The experimental pipeline is a research baseline, not a production feature. No real-humming transcription accuracy, MIDI export, latency, audio quality, or FL Studio compatibility is claimed.
+The experimental pipeline is a research baseline, not a production feature. No real-humming transcription accuracy, production MIDI export, latency, audio quality, or FL Studio compatibility is claimed.
