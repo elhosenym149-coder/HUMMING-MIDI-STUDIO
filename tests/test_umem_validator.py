@@ -1,0 +1,51 @@
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.validate_umem_draft import validate  # noqa: E402
+
+EXAMPLE_PATH = ROOT / "examples" / "umem-v0.2-draft.example.json"
+
+
+def example_document():
+    return json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
+
+
+class UmemDraftValidatorTests(unittest.TestCase):
+    def test_reference_example_passes(self):
+        self.assertEqual(validate(example_document()), [])
+
+    def test_note_must_have_positive_duration(self):
+        document = example_document()
+        event = document["tracks"][0]["events"][0]
+        event["end_ns"] = event["start_ns"]
+        self.assertTrue(any("start_ns < end_ns" in error for error in validate(document)))
+
+    def test_audio_derived_event_requires_source_reference(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["source_refs"] = []
+        self.assertTrue(any("requires source_refs" in error for error in validate(document)))
+
+    def test_dangling_provenance_reference_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["provenance_refs"] = ["missing"]
+        self.assertTrue(any("unknown provenance id" in error for error in validate(document)))
+
+    def test_pitch_curve_must_remain_inside_note(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["pitch_curve"]["points"][1]["time_ns"] = 2_000_000_000
+        self.assertTrue(any("within the event" in error for error in validate(document)))
+
+    def test_confidence_outside_declared_zero_to_one_scale_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["confidence"]["value"] = 1.5
+        self.assertTrue(any("outside 0..1" in error for error in validate(document)))
+
+
+if __name__ == "__main__":
+    unittest.main()
