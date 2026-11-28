@@ -49,6 +49,7 @@
 | Plugin framework | Best support for audio/MIDI/host workflows? | Build, license, host review |
 
 ## pYIN comparator experiment
+- Optional reproducible comparator script: `tools/compare_pyin.py`; outputs a version-stamped JSON report and remains outside the normal native build.
 - Exploratory synthetic comparison completed with librosa 0.11.0 (ISC) in a local Python 3.13.5 / NumPy 2.3.5 environment: [PYIN_EXPLORATORY_COMPARISON.md](PYIN_EXPLORATORY_COMPARISON.md).
 - Current upstream librosa 1.0.1 was identified and its release/license inspected, but was not run in this experiment. pYIN remains evaluation-only; no package is adopted.
 
