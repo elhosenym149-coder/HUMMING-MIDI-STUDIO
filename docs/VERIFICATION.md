@@ -21,7 +21,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Synthetic WAV generator | Tested | Repeated generation produces identical files and SHA-256 manifest |
 | Experimental YIN estimator | Built + tested | 220 Hz, 440 Hz, harmonic-rich 220 Hz, silence, and noise fixtures |
 | Experimental WAV reader | Tested | Mono PCM16 WAV accepted; malformed RIFF/WAVE, stereo PCM16, and mono PCM8 rejected |
-| Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents |
+| Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents; silence/noise remain unvoiced |
 | Real human humming | Not tested | No consented/annotated human corpus available |
 | pYIN / CREPE comparison | Not tested | Candidates only; no identical-fixture comparator run recorded |
 | UMEM v0.2 draft schema/reference validator | Implemented + tested as research tooling | Example and negative semantic cases pass; not a production C++ validator or full JSON Schema validator |
