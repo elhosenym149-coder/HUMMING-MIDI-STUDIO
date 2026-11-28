@@ -48,6 +48,33 @@ class PyinComparatorAlignmentTests(unittest.TestCase):
         )
         self.assertLess(report["pitch"]["median_absolute_error_cents"], 0.001)
 
+
+    def test_non_positive_or_infinite_f0_is_rejected(self):
+        for invalid_f0 in (0.0, -220.0, float("inf"), float("-inf")):
+            with self.subTest(f0=invalid_f0):
+                with self.assertRaises(ValueError):
+                    build_aligned_metrics(
+                        [invalid_f0], [0.99], 44_100, 2048, 512, "tone_220", 0.5
+                    )
+
+    def test_out_of_range_voiced_probability_is_rejected(self):
+        for invalid_probability in (-0.01, 1.01, float("inf"), float("-inf")):
+            with self.subTest(probability=invalid_probability):
+                with self.assertRaises(ValueError):
+                    build_aligned_metrics(
+                        [220.0], [invalid_probability], 44_100, 2048, 512, "tone_220", 0.5
+                    )
+
+    def test_invalid_frame_configuration_and_threshold_are_rejected(self):
+        with self.assertRaises(ValueError):
+            build_aligned_metrics([220.0], [0.99], 0, 2048, 512, "tone_220", 0.5)
+        with self.assertRaises(ValueError):
+            build_aligned_metrics([220.0], [0.99], 44_100, 1, 512, "tone_220", 0.5)
+        with self.assertRaises(ValueError):
+            build_aligned_metrics([220.0], [0.99], 44_100, 2048, 0, "tone_220", 0.5)
+        with self.assertRaises(ValueError):
+            build_aligned_metrics([220.0], [0.99], 44_100, 2048, 512, "tone_220", 1.1)
+
     def test_mismatched_estimator_arrays_are_rejected(self):
         with self.assertRaises(ValueError):
             build_aligned_metrics(
