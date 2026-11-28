@@ -98,14 +98,14 @@ def main() -> int:
             wav.setnchannels(2)
             wav.setsampwidth(2)
             wav.setframerate(44_100)
-            wav.writeframes(b"\\x00\\x00\\x00\\x00" * 2048)
+            wav.writeframes(b"\x00\x00\x00\x00" * 2048)
 
         pcm8_path = temporary_dir / "unsupported_pcm8.wav"
         with wave.open(str(pcm8_path), "wb") as wav:
             wav.setnchannels(1)
             wav.setsampwidth(1)
             wav.setframerate(44_100)
-            wav.writeframes(b"\\x80" * 2048)
+            wav.writeframes(b"\x80" * 2048)
 
         malformed_path = temporary_dir / "malformed.wav"
         malformed_path.write_bytes(b"not a RIFF/WAVE file")
