@@ -27,7 +27,12 @@ def _unique_ids(items: list[dict[str, Any]], label: str, errors: list[str]) -> s
 
 
 def _finite_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
 
 
 def _int64(value: Any) -> bool:
@@ -69,6 +74,38 @@ def validate(document: dict[str, Any]) -> list[str]:
     track_ids = _unique_ids(tracks, "track", errors)
 
     source_by_id = {source["id"]: source for source in sources if isinstance(source, dict) and isinstance(source.get("id"), str)}
+
+    for record in provenance:
+        if not isinstance(record, dict):
+            continue
+        for field in ("method", "method_version"):
+            if not isinstance(record.get(field), str) or not record[field]:
+                errors.append(f"provenance {record.get('id')} requires non-empty {field}")
+        if not isinstance(record.get("parameters"), dict):
+            errors.append(f"provenance {record.get('id')} parameters must be an object")
+        input_refs = record.get("input_refs", [])
+        if not isinstance(input_refs, list) or any(not isinstance(ref, str) or not ref for ref in input_refs):
+            errors.append(f"provenance {record.get('id')} input_refs must be an array of non-empty strings")
+
+    tempo_map = document.get("tempo_map", [])
+    if not isinstance(tempo_map, list):
+        errors.append("tempo_map must be an array")
+    else:
+        tempo_times: list[int] = []
+        for index, point in enumerate(tempo_map):
+            if not isinstance(point, dict):
+                errors.append(f"tempo_map[{index}] must be an object")
+                continue
+            time_ns = point.get("time_ns")
+            bpm = point.get("bpm")
+            if not _int64(time_ns):
+                errors.append(f"tempo_map[{index}] time_ns must be signed int64 nanoseconds")
+            else:
+                tempo_times.append(time_ns)
+            if not _finite_number(bpm) or bpm <= 0:
+                errors.append(f"tempo_map[{index}] bpm must be finite and positive")
+        if tempo_times != sorted(set(tempo_times)):
+            errors.append("tempo_map timestamps must be strictly increasing")
     for source in sources:
         if not isinstance(source, dict):
             errors.append("source entries must be objects")
@@ -107,6 +144,8 @@ def validate(document: dict[str, Any]) -> list[str]:
 
             if event.get("type") != "note":
                 errors.append(f"event {event_id} has unsupported type")
+            if event.get("origin") not in ("audio_analysis", "manual", "generated"):
+                errors.append(f"event {event_id} has unsupported origin")
             start = event.get("start_ns")
             end = event.get("end_ns")
             if not _int64(start) or not _int64(end) or start >= end:
@@ -120,12 +159,15 @@ def validate(document: dict[str, Any]) -> list[str]:
                 errors.append(f"event {event_id} frequency_hz must be finite and positive")
 
             confidence = event.get("confidence")
-            if isinstance(confidence, dict):
-                value = confidence.get("value")
-                if not _finite_number(value):
-                    errors.append(f"event {event_id} confidence value must be finite")
-                elif confidence.get("scale") == "0..1" and not 0.0 <= value <= 1.0:
-                    errors.append(f"event {event_id} confidence value is outside 0..1")
+            if confidence is not None:
+                if not isinstance(confidence, dict):
+                    errors.append(f"event {event_id} confidence must be an object or null")
+                else:
+                    value = confidence.get("value")
+                    if not _finite_number(value):
+                        errors.append(f"event {event_id} confidence value must be finite")
+                    elif confidence.get("scale") == "0..1" and not 0.0 <= value <= 1.0:
+                        errors.append(f"event {event_id} confidence value is outside 0..1")
 
             refs = event.get("provenance_refs", [])
             if not isinstance(refs, list) or not refs:
@@ -184,11 +226,25 @@ def validate(document: dict[str, Any]) -> list[str]:
                             errors.append(f"event {event_id} pitch_curve times must be integer nanoseconds")
                         elif times != sorted(set(times)):
                             errors.append(f"event {event_id} pitch_curve times must be strictly increasing")
-                        elif isinstance(start, int) and isinstance(end, int) and (times[0] < start or times[-1] > end):
+                        elif _int64(start) and _int64(end) and (times[0] < start or times[-1] > end):
                             errors.append(f"event {event_id} pitch_curve points must lie within the event")
                         for point in points:
-                            if isinstance(point, dict) and not _finite_number(point.get("pitch_cents_a4")):
+                            if not isinstance(point, dict):
+                                continue
+                            if not _finite_number(point.get("pitch_cents_a4")):
                                 errors.append(f"event {event_id} pitch_curve contains non-finite pitch")
+                            point_frequency = point.get("frequency_hz")
+                            if point_frequency is not None and (not _finite_number(point_frequency) or point_frequency <= 0):
+                                errors.append(f"event {event_id} pitch_curve frequency_hz must be finite and positive")
+                            point_confidence = point.get("confidence")
+                            if point_confidence is not None and not isinstance(point_confidence, dict):
+                                errors.append(f"event {event_id} pitch_curve confidence must be an object or null")
+                            elif isinstance(point_confidence, dict):
+                                point_value = point_confidence.get("value")
+                                if not _finite_number(point_value):
+                                    errors.append(f"event {event_id} pitch_curve confidence value must be finite")
+                                elif point_confidence.get("scale") == "0..1" and not 0.0 <= point_value <= 1.0:
+                                    errors.append(f"event {event_id} pitch_curve confidence is outside 0..1")
 
             expression_curves = event.get("expression_curves", [])
             if not isinstance(expression_curves, list):
@@ -198,6 +254,10 @@ def validate(document: dict[str, Any]) -> list[str]:
                 if not isinstance(expression, dict) or expression.get("interpolation") != "linear":
                     errors.append(f"event {event_id} expression curves must use linear interpolation")
                     continue
+                if not isinstance(expression.get("parameter"), str) or not expression["parameter"]:
+                    errors.append(f"event {event_id} expression curve requires a parameter")
+                if not isinstance(expression.get("unit"), str) or not expression["unit"]:
+                    errors.append(f"event {event_id} expression curve requires a unit")
                 points = expression.get("points")
                 if not isinstance(points, list) or len(points) < 2:
                     errors.append(f"event {event_id} expression curve requires at least two points")
