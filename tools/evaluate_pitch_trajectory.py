@@ -46,18 +46,27 @@ def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]]
     if not isinstance(frames, list):
         raise ValueError("Trajectory must contain a frames array")
 
+    if not math.isfinite(gross_error_threshold_cents) or gross_error_threshold_cents < 0.0:
+        raise ValueError("Gross error threshold must be finite and non-negative")
+
     tp = fp = fn = tn = 0
     unmatched = 0
+    matched_timestamps: set[int] = set()
+    seen_prediction_timestamps: set[int] = set()
     absolute_errors: list[float] = []
     octave_errors = 0
     gross_errors = 0
 
     for frame in frames:
         time_ns = int(frame["time_ns"])
+        if time_ns in seen_prediction_timestamps:
+            raise ValueError(f"Duplicate prediction timestamp: {time_ns}")
+        seen_prediction_timestamps.add(time_ns)
         truth = ground_truth.get(time_ns)
         if truth is None:
             unmatched += 1
             continue
+        matched_timestamps.add(time_ns)
         predicted_voiced = bool(frame["voiced"])
         actual_voiced = bool(truth["voiced"])
         if predicted_voiced and actual_voiced:
@@ -86,6 +95,7 @@ def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]]
     return {
         "matched_frames": tp + fp + fn + tn,
         "unmatched_prediction_frames": unmatched,
+        "unmatched_ground_truth_frames": len(ground_truth) - len(matched_timestamps),
         "voicing": {
             "true_positive": tp,
             "false_positive": fp,
