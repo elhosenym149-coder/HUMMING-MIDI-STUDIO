@@ -24,6 +24,31 @@ class UmemDraftValidatorTests(unittest.TestCase):
         document["tracks"] = []
         self.assertTrue(any("at least one track" in error for error in validate(document)))
 
+    def test_provenance_can_reference_prior_provenance_record(self):
+        document = example_document()
+        document["provenance"].append({
+            "id": "post-process-001",
+            "method": "smoothing",
+            "method_version": "1",
+            "parameters": {},
+            "input_refs": ["analysis-001"]
+        })
+        event = document["tracks"][0]["events"][0]
+        event["provenance_refs"] = ["post-process-001"]
+        self.assertEqual(validate(document), [])
+
+    def test_provenance_dependency_cycle_is_rejected(self):
+        document = example_document()
+        document["provenance"].append({
+            "id": "post-process-001",
+            "method": "smoothing",
+            "method_version": "1",
+            "parameters": {},
+            "input_refs": ["analysis-001"]
+        })
+        document["provenance"][0]["input_refs"] = ["post-process-001"]
+        self.assertTrue(any("dependency cycle" in error for error in validate(document)))
+
     def test_provenance_rejects_dangling_input_source_reference(self):
         document = example_document()
         document["provenance"][0]["input_refs"] = ["missing-source"]
