@@ -41,6 +41,20 @@ class UmemDraftValidatorTests(unittest.TestCase):
         document["tracks"][0]["events"][0]["pitch_curve"]["points"][1]["time_ns"] = 2_000_000_000
         self.assertTrue(any("within the event" in error for error in validate(document)))
 
+    def test_expression_curve_must_remain_inside_note(self):
+        document = example_document()
+        event = document["tracks"][0]["events"][0]
+        event["expression_curves"] = [{
+            "parameter": "amplitude",
+            "unit": "normalized",
+            "interpolation": "linear",
+            "points": [
+                {"time_ns": 0, "value": 0.5},
+                {"time_ns": 2_000_000_000, "value": 0.8}
+            ]
+        }]
+        self.assertTrue(any("expression curve points must lie within" in error for error in validate(document)))
+
     def test_confidence_outside_declared_zero_to_one_scale_is_rejected(self):
         document = example_document()
         document["tracks"][0]["events"][0]["confidence"]["value"] = 1.5
