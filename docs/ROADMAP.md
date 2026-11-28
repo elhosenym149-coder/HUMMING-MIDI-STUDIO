@@ -21,7 +21,7 @@
 - [x] Add deterministic synthetic WAV fixture generator and reproducibility test (human-vocal corpus still pending).
 - [x] Add isolated experimental YIN baseline and controlled-signal tests (passed Windows/Ubuntu CI; not production-adopted).
 - [x] Complete end-to-end WAV reader / YIN probe CI, continuous-pitch trajectory checks, and malformed-input rejection tests (Windows/Ubuntu).
-- [ ] Validate experimental gap-based note hypothesis segmentation on two-note, glide, vibrato, and silence fixtures.
+- [x] Validate experimental gap-based note hypothesis segmentation on two-note, glide, vibrato, and silence fixtures (Windows/Ubuntu CI).
 - [x] Inspect exact nlohmann/json v3.12.0 release, tag-specific MIT license, and release checksums as a non-adopted UMEM serialization candidate.
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
 - [x] Capture compiler identity/version and CMake version in CI logs.
