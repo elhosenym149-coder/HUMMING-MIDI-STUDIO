@@ -24,7 +24,7 @@ A domain validator must additionally check:
 3. Source sample spans have `start_sample < end_sample` and fit the referenced source; the current proposal uses floor-truncated nanosecond source duration and a ceiling conversion back to the maximum exclusive sample index.
 4. Curve point times are strictly increasing and lie within the owning event.
 5. Track/event IDs are unique in their defined scopes.
-6. Confidence values declare kind, scale, method, method version, and calibration state; calibrated probabilities must use the 0..1 scale and lie within [0, 1].
+6. Confidence values declare kind, scale, method, method version, and calibration state; values declared on a 0..1 scale must lie within [0, 1], and calibrated probabilities must use that scale.
 7. Pitch values and optional frequency observations are finite and physically valid.
 8. Unknown optional extensions are preserved safely, while unknown required schema versions are rejected.
 
