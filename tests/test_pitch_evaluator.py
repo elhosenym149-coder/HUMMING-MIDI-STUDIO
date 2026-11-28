@@ -98,7 +98,7 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "ground_truth.csv"
             path.write_text(
-                "time_ns,voiced,f0_hz\\n10,false,\\n5,false,\\n",
+                "time_ns,voiced,f0_hz\n10,false,\n5,false,\n",
                 encoding="utf-8",
             )
             with self.assertRaises(ValueError):
