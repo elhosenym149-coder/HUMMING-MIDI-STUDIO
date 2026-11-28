@@ -82,8 +82,8 @@ class UmemDraftValidatorTests(unittest.TestCase):
         document = example_document()
         source = document["sources"][0]
         event = document["tracks"][0]["events"][0]
-        source["duration_ns"] = 1_000_000_001
-        event["end_ns"] = 1_000_000_001
+        source["duration_ns"] = 1_000_022_675
+        event["end_ns"] = 1_000_022_675
         event["source_refs"][0]["end_sample"] = 44_101
         self.assertEqual(validate(document), [])
 
