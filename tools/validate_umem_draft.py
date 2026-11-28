@@ -13,6 +13,9 @@ from typing import Any
 def _unique_ids(items: list[dict[str, Any]], label: str, errors: list[str]) -> set[str]:
     ids: set[str] = set()
     for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            errors.append(f"{label}[{index}] must be an object")
+            continue
         item_id = item.get("id")
         if not isinstance(item_id, str) or not item_id:
             errors.append(f"{label}[{index}] has no non-empty id")
@@ -171,7 +174,11 @@ def validate(document: dict[str, Any]) -> list[str]:
                             if isinstance(point, dict) and not _finite_number(point.get("pitch_cents_a4")):
                                 errors.append(f"event {event_id} pitch_curve contains non-finite pitch")
 
-            for expression in event.get("expression_curves", []):
+            expression_curves = event.get("expression_curves", [])
+            if not isinstance(expression_curves, list):
+                errors.append(f"event {event_id} expression_curves must be an array")
+                expression_curves = []
+            for expression in expression_curves:
                 if not isinstance(expression, dict) or expression.get("interpolation") != "linear":
                     errors.append(f"event {event_id} expression curves must use linear interpolation")
                     continue
