@@ -35,7 +35,7 @@ Successful full run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/a
 | Silence | — | — | 0/83 |
 | Seeded low-level noise | — | — | 0/83 |
 
-Additional tests verify an ascending glide and vibrato remain in continuous pitch trajectories, and that malformed WAV, stereo PCM16, and mono PCM8 inputs are rejected.
+Additional tests verify an ascending glide and vibrato remain in continuous pitch trajectories, and that malformed WAV, stereo PCM16, and mono PCM8 inputs are rejected. The experimental trajectory now records estimator identity/parameters, fixture ID, the analysis-window start timestamp, and a separate nominal window-center pitch-reference timestamp. The synthetic annotation generator writes a sidecar with the same timing convention plus fixture and annotation SHA-256 hashes. These latest metadata and test changes are committed but remain pending a fresh Windows/Ubuntu CI run.
 
 ## Note hypotheses and MIDI projection
 
@@ -53,7 +53,7 @@ An exploratory comparison with librosa 0.11.0 is documented in [PYIN_EXPLORATORY
 - Human humming transcription accuracy.
 - Robustness across voices, registers, microphones, rooms, breathiness, and expressive styles.
 - Reliable legato note segmentation or refined onset/offset timing.
-- UMEM integration or a frozen event contract.
+- UMEM integration or a frozen event contract. The draft semantic validator has been expanded, but the draft is not frozen and the latest negative tests have not yet passed CI.
 - Microtonal MIDI expression, pitch bend, MPE, or maqam-aware output.
 - Live performance, latency, or CPU budgets.
 - FL Studio import/playback or any DAW compatibility.
