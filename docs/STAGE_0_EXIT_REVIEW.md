@@ -24,12 +24,12 @@
 |---|---|---|
 | G0-01 Requirements baseline | Requirements reviewed and priorities confirmed | Draft exists; user/product review and numeric acceptance targets pending |
 | G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Detailed proposal exists; ADR approval and schema tests pending |
-| G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Desk research recorded; isolated YIN baseline passes controlled synthetic tests; pYIN/CREPE comparison and real-humming benchmark pending |
+| G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Desk research recorded; isolated YIN + PCM16 WAV probe passes tone, harmonic, silence, glide, vibrato, trajectory, and invalid-input checks on Windows/Ubuntu; pYIN/CREPE comparison and real-humming benchmark pending |
 | G0-04 License review | Exact license/provenance review for dependencies, models, datasets | Major candidate license constraints identified; exact-version/transitive review pending; no dependencies adopted |
 | G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; synthetic fixture generator added; consented pilot corpus, human annotations, and thresholds pending |
 | G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
 | G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed boundaries documented; formal ADR confirmation pending |
-| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; toolchain spike passed on Windows and Ubuntu (C++ configure/build/CTest and Python fixture reproducibility); exact version logging is being added; production implementation not authorized yet |
+| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; Windows/Ubuntu C++ configure/build/CTest, synthetic fixture generation, WAV-to-pitch probe, trajectory, and invalid-input tests pass; compiler identity/version and CMake version are emitted in CI logs; production implementation remains gated on UMEM review |
 
 ## 3. Current technical direction (not final adoption)
 1. Framework-independent native C++ core; C++17 is the starting compatibility baseline.
@@ -41,17 +41,17 @@
 
 ## 4. Next execution sequence
 1. Reacquire the original prototype archive and record SHA-256, size, source, and exact contents.
-2. Create synthetic pitch fixtures and the annotation/manifest tooling.
-3. Complete Windows/Ubuntu toolchain spike; review compiler/CMake versions and logs.
-4. Compare YIN baseline, pYIN, and CREPE on identical fixtures.
-5. Finalize UMEM schema, serialization validator, and contract tests.
-6. Approve the first vertical-slice task plan linked to HMS-REQ IDs.
+2. Review and resolve the remaining UMEM contract points; freeze only through an explicit ADR and schema tests.
+3. Compare YIN baseline, pYIN, and CREPE on identical synthetic fixtures.
+4. Acquire consented human humming fixtures and prepare reviewed annotations.
+5. Reacquire the historical prototype archive and record SHA-256.
+6. Finalize the vertical-slice task plan linked to HMS-REQ IDs and authorize production implementation.
 
 ## 5. Explicit non-claims
 - Documentation does not mean the product is implemented.
 - The historical prototype is not accepted as production architecture.
 - No library, model, dataset, or external code is adopted by this review.
-- No production audio build, DSP test, latency, audio-quality, or FL Studio result is claimed. The minimal cross-platform toolchain CI passed; compiler/CMake version capture remains pending.
+- No production audio engine, real-humming accuracy, latency, audio-quality, or FL Studio result is claimed. The experimental YIN pipeline has passed synthetic-only checks; the cross-platform CI captures compiler and CMake version information.
 - The evaluation corpus and thresholds do not yet exist.
 
 ## 6. Closure rule
