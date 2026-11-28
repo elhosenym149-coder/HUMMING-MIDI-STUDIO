@@ -8,7 +8,7 @@
 - Semantic design rationale: `UMEM_CONTRACT_DECISIONS.md`
 
 ## What the draft encodes
-- Versioned document envelope and integer nanosecond timebase.
+- Versioned document envelope and signed-int64 integer nanosecond timebase. The review schema now encodes signed-int64 bounds for event/curve/tempo timestamps and non-negative signed-int64 sample indices/source durations.
 - Source metadata and audio sample-rate/channel information.
 - Tracks and committed monophonic note events.
 - Continuous cents relative to A4, optional raw Hz and MIDI key hint.
