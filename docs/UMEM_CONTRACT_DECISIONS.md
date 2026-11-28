@@ -1,0 +1,56 @@
+# HMS — UMEM v0 Contract Decisions (Review Draft)
+
+**Version:** 0.2-draft  
+**Status:** Proposed engineering contract; not frozen and not implemented.
+
+## 1. Canonical pitch
+Proposal: use continuous cents relative to A4 = 440 Hz as canonical musical pitch:
+pitch_cents_a4 = 1200 * log2(frequency_hz / 440.0).
+
+Preserve frequency_hz for acoustic observations. midi_key_hint is derived compatibility metadata only and never replaces continuous pitch. This makes octave and microtonal offsets linear while retaining raw Hz. The A4 reference is a schema constant; changing it requires migration.
+
+## 2. Canonical time
+Proposal: signed 64-bit integer nanoseconds from source/document timeline origin for event and curve timestamps. Preserve exact source coordinates separately as sample_index and sample_rate_hz. Tempo/beats/ticks are optional musical projections, never the canonical clock. MIDI tick conversion requires an explicit tempo map and PPQ.
+
+## 3. Curve ownership
+A note owns its pitch and expression curves as nested ordered series; do not duplicate the same curve as a sibling event. Standalone curves are allowed only when independently meaningful outside a note (for example, a global controller or gesture lane). Curves declare units, interpolation, and endpoint behavior. Initial interpolation: linear only. No implicit extrapolation.
+
+## 4. Event lifecycle
+Separate analysis hypotheses from the editable UMEM document. Analysis output may contain candidates, alternatives, and confidence. UMEM contains committed/editable events. Stable event IDs persist through edits when identity is preserved. Rejected hypotheses remain in the analysis report/provenance, not as active musical events.
+
+## 5. Confidence and uncertainty
+Every confidence value declares kind, value, scale/range, method, method_version, and calibrated_probability boolean. Confidence is not a probability unless calibration has been measured. Missing confidence remains unknown/null, never silently 1.0.
+
+## 6. Source and provenance
+Every source reference has stable ID and source type. Audio references retain sample rate, channel layout, duration, and optional content hash. Processing provenance records algorithm/model identity, version, parameters, and input/output references. Do not embed private source audio by default; store a reference, hash, and access policy.
+
+## 7. MIDI projection
+First slice projects notes to standard MIDI 1.0 note-on/off with documented nearest-key approximation and an explicit pitch-error report. Projection must not rewrite source UMEM. Pitch bend/MPE is deferred until tuning convention, bend range/RPN, channel allocation, overlap policy, and host/instrument compatibility are tested.
+
+## 8. Serialization
+Proposal: versioned UTF-8 JSON for first interchange/debug format. Require explicit schema_version, integer nanosecond timestamps, finite numeric values, stable IDs, explicit units/enums. Reject unknown required fields; preserve safe optional extensions. Defer binary serialization until evidence justifies it.
+
+## 9. First-slice minimum schema
+Document envelope/source metadata; one or more tracks; committed monophonic note events; start/end nanoseconds; continuous cents and optional Hz; optional MIDI key hint; confidence/voicing summary; optional note-owned pitch samples; provenance references.
+
+Maqam labels, modulation graphs, polyphonic candidate graphs, MPE routing, and drawing gestures remain extensions, not blockers.
+
+## 10. Contract tests
+1. Hz/cents round-trip within declared floating-point tolerance.
+2. A4 = 0 cents; octave = 1200 cents; quarter-tone = 50 cents.
+3. Nanosecond/sample conversion deterministic when sample rate is explicit.
+4. Serialization round-trip preserves defined fields and stable IDs.
+5. Continuous pitch survives without MIDI-key quantization.
+6. Raw and interpreted pitch remain separate.
+7. Curve order, units, interpolation, and endpoints validate.
+8. MIDI projection reports loss and does not mutate UMEM.
+9. Unknown confidence remains unknown.
+10. Reject NaN/infinite values and invalid time ranges.
+
+## 11. Open review points
+- Signed versus unsigned timestamps (proposal: signed for pre-roll/offsets).
+- Whether source sample references are mandatory for every audio-derived event.
+- Exact JSON validator/serialization library.
+- Whether cubic interpolation belongs in v0 (proposal: defer).
+
+Until accepted in an ADR, this remains a proposal and production interfaces must not be frozen.
