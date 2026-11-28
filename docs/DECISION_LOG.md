@@ -53,15 +53,15 @@
 
 ## ADR-0010 — Experimental trajectory frame-time semantics
 - **Status:** Accepted for the experimental trajectory format only; not a UMEM decision | **Date:** 2026-11-28
-- **Decision:** In hms.pitch_trajectory.experimental.v0, time_ns identifies the analysis-window start and pitch_reference_time_ns identifies the nominal window center. The document declares both conventions, records frame size/hop and estimator identity/parameters, and includes a fixture ID. Synthetic annotation CSVs use the same window-start key while their reference F0 is evaluated at the window center; a sidecar records both conventions and SHA-256 hashes.
+- **Decision:** In `hms.pitch_trajectory.experimental.v0`, `time_ns` identifies the analysis-window start and `pitch_reference_time_ns` identifies the nominal window center. The document declares both conventions, records frame size/hop and estimator identity/parameters, and includes a fixture ID. Synthetic annotation CSVs use the same window-start key while their reference F0 is evaluated at the window center; a sidecar records both conventions and SHA-256 hashes.
 - **Rationale:** The estimator consumes a finite analysis window, so a single timestamp ambiguously conflates the frame's grid anchor with the nominal instant represented by the pitch estimate. Separate fields prevent silent alignment shifts in offline comparisons.
 - **Consequences:** Evaluators continue to join on the exact window-start grid key. Reports and human annotation adapters must preserve the center-reference semantics. This is experimental metadata only; UMEM time semantics remain under ADR-0008 review.
 
 ## ADR-0011 — Full JSON Schema validation in CI (test-only)
 - **Status:** Accepted for CI/test tooling only; not a product dependency | **Date:** 2026-11-28
-- **Decision:** Use a hash-pinned Python jsonschema Draft 2020-12 validator in CI to validate the UMEM draft schema and example, alongside HMS-owned semantic validation. The exact direct/transitive versions and licenses are recorded in SCHEMA_VALIDATOR_DEPENDENCIES.md and requirements-ci-schema.txt.
+- **Decision:** Use a hash-pinned Python `jsonschema` Draft 2020-12 validator in CI to validate the UMEM draft schema and example, alongside HMS-owned semantic validation. The exact direct/transitive versions and licenses are recorded in `SCHEMA_VALIDATOR_DEPENDENCIES.md` and `requirements-ci-schema.txt`.
 - **Rationale:** JSON parsing and local-reference checks do not prove that the schema itself is valid or that documents conform to its declared constraints. A standards-based validator catches schema and structural failures without introducing a runtime dependency.
-- **Consequences:** The packages are installed only in the toolchain CI job; they are excluded from the native core, application runtime, and end-user packaging. Changing this set requires a version/license/hash review. UMEM remains a draft and this ADR does not freeze its contract.
+- **Consequences:** The packages are installed only in the CI test job; they are excluded from the native core, application runtime, and end-user packaging. Changing this set requires a version/license/hash review. UMEM remains a draft and this ADR does not freeze its contract.
 
 ## ADR-0012 — UMEM provenance graph and calibrated confidence constraints
 - **Status:** Proposed for contract review; not accepted/frozen | **Date:** 2026-11-29
