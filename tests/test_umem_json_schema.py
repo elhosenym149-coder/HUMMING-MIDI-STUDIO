@@ -39,6 +39,19 @@ class UmemJsonSchemaTests(unittest.TestCase):
         document["tracks"][0]["events"][0]["unrecognized_field"] = "not allowed"
         self.assertTrue(list(self.validator.iter_errors(document)))
 
+    def test_calibrated_confidence_requires_probability_scale_and_range(self):
+        document = copy.deepcopy(self.example)
+        confidence = document["tracks"][0]["events"][0]["confidence"]
+        confidence["calibrated_probability"] = True
+        confidence["scale"] = "arbitrary"
+        confidence["value"] = 1.2
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+    def test_document_requires_at_least_one_track(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"] = []
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
     def test_audio_analysis_requires_nonempty_source_refs(self):
         document = copy.deepcopy(self.example)
         document["tracks"][0]["events"][0]["source_refs"] = []
