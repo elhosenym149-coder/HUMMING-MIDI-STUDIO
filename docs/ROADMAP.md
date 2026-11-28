@@ -12,7 +12,7 @@
 - [x] Initial evaluation protocol and corpus governance documented (corpus not yet assembled).
 - [x] UMEM v0.2 contract semantics proposed for review (not frozen).
 - [x] Draft JSON Schema and illustrative UMEM example created for review (not frozen).
-- [x] Add UMEM draft smoke tests for JSON parsing and key semantic invariants (not a full JSON Schema validator).
+- [x] Add UMEM draft smoke tests and a dependency-free reference semantic validator with positive/negative cases (not a full JSON Schema validator).
 - [x] Offline monophonic Voice-to-MIDI vertical-slice plan drafted.
 - [ ] Inventory prototype artifacts with hashes and versions; original archive must be reacquired.
 - [ ] Confirm measurable acceptance thresholds using a reviewed pilot corpus.
