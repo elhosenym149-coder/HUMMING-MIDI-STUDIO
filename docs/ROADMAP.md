@@ -4,13 +4,17 @@
 
 ## Stage 0 — Foundation & Research
 - [x] Independent HMS repository established.
-- [x] Charter, architecture, module map, data flow, roadmap, decision log, research register, QA policy established.
+- [x] Charter, architecture, module map, data flow, decision log, research register, QA policy established.
+- [x] Draft traceable product requirements documented.
+- [x] UMEM v0 conceptual proposal documented.
+- [x] Stage 0 exit gates and remaining evidence recorded.
 - [ ] Inventory prototype artifacts with hashes and versions.
-- [ ] Define measurable requirements and evaluation datasets.
+- [ ] Confirm measurable acceptance thresholds and evaluation datasets.
 - [ ] Research candidate audio, pitch, MIDI, plugin, and ML technologies and licenses.
-- [ ] Approve UMEM v0 through an architecture decision record.
+- [ ] Resolve UMEM open schema decisions and approve a frozen contract.
+- [ ] Approve first vertical-slice implementation plan.
 
-**Exit gate:** approved architecture, requirements, dependency shortlist, evaluation plan, and UMEM contract.
+**Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale.
 
 ## Stage 1 — Offline Monophonic Voice-to-MIDI
 - [ ] Audio import and controlled capture.
