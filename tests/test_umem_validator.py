@@ -236,5 +236,35 @@ class UmemDraftValidatorTests(unittest.TestCase):
         self.assertTrue(any("outside 0..1" in error for error in validate(document)))
 
 
+    def test_malformed_provenance_input_refs_are_rejected_without_crashing(self):
+        for malformed in (None, 17):
+            with self.subTest(input_refs=malformed):
+                document = example_document()
+                document["provenance"][0]["input_refs"] = malformed
+                errors = validate(document)
+                self.assertTrue(any("input_refs must be an array" in error for error in errors))
+
+    def test_source_and_provenance_ids_cannot_be_ambiguous(self):
+        document = example_document()
+        document["sources"][0]["id"] = "analysis-001"
+        errors = validate(document)
+        self.assertTrue(any("ambiguous across source and provenance" in error for error in errors))
+
+    def test_long_provenance_chain_does_not_depend_on_python_recursion(self):
+        document = example_document()
+        previous_id = "analysis-001"
+        for index in range(1100):
+            current_id = f"stage-{index:04d}"
+            document["provenance"].append({
+                "id": current_id,
+                "method": "processing-stage",
+                "method_version": "1",
+                "parameters": {},
+                "input_refs": [previous_id],
+            })
+            previous_id = current_id
+        document["tracks"][0]["events"][0]["provenance_refs"] = [previous_id]
+        self.assertEqual(validate(document), [])
+
 if __name__ == "__main__":
     unittest.main()
