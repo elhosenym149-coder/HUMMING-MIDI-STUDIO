@@ -69,6 +69,18 @@ def main() -> int:
         )
         tone_trajectory = json.loads(tone_trajectory_path.read_text(encoding="utf-8"))
         tone_frames = tone_trajectory["frames"]
+        if tone_trajectory.get("fixture_id") != "tone_220":
+            raise AssertionError("Trajectory must retain its fixture identity")
+        if tone_trajectory.get("frame_time_reference") != "window_start":
+            raise AssertionError("Trajectory frame timestamps must declare window-start anchoring")
+        if tone_trajectory.get("pitch_reference_time") != "window_center":
+            raise AssertionError("Trajectory pitch values must declare window-center reference")
+        estimator = tone_trajectory.get("estimator", {})
+        if estimator.get("name") != "HMS experimental YIN" or not estimator.get("parameters"):
+            raise AssertionError("Trajectory must preserve estimator identity and parameters")
+        expected_center_ns = (1024 * 1_000_000_000) // 44_100
+        if tone_frames[0].get("pitch_reference_time_ns") != expected_center_ns:
+            raise AssertionError("Trajectory must expose the nominal analysis-window center timestamp")
         if not tone_frames or not all(frame["voiced"] for frame in tone_frames):
             raise AssertionError("Stable tone trajectory should retain voiced frames")
         if any(frame["f0_hz"] is None or frame["pitch_cents_a4"] is None for frame in tone_frames):
@@ -97,6 +109,11 @@ def main() -> int:
             for left, right in zip(tone_frames, tone_frames[1:])
         ):
             raise AssertionError("Trajectory timestamps must be strictly increasing")
+        if any(
+            right["pitch_reference_time_ns"] <= left["pitch_reference_time_ns"]
+            for left, right in zip(tone_frames, tone_frames[1:])
+        ):
+            raise AssertionError("Pitch reference timestamps must be strictly increasing")
 
         def segment(trajectory_path: Path, output_path: Path) -> dict[str, object]:
             subprocess.run(
