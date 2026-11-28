@@ -48,5 +48,9 @@
 | Drawing | Map geometry, speed, curvature to musical gestures? | Reproducible gesture suite |
 | Plugin framework | Best support for audio/MIDI/host workflows? | Build, license, host review |
 
+## Synthetic fixture tooling
+- Deterministic WAV fixture generator and reproducibility test: [SYNTHETIC_FIXTURES.md](SYNTHETIC_FIXTURES.md).
+- Fixtures are synthetic-only plumbing/algorithm test inputs, not a substitute for human humming recordings or musician-reviewed annotations.
+
 ## Dependency adoption checklist
 Record package/model/version, source, license and redistribution terms, supported platforms, build integration, security/maintenance, benchmark, alternatives, and ADR reference before adoption.
