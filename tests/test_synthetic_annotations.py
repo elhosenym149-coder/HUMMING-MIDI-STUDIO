@@ -1,3 +1,5 @@
+import csv
+import hashlib
 import json
 import sys
 import tempfile
@@ -28,7 +30,13 @@ class SyntheticAnnotationTests(unittest.TestCase):
             self.assertEqual(metadata["annotation_file"], csv_path.name)
             self.assertEqual(metadata["frame_size_samples"], 2048)
             self.assertEqual(metadata["hop_size_samples"], 512)
-            self.assertEqual(len(metadata["annotation_sha256"]), 64)
+            self.assertEqual(metadata["annotation_sha256"], hashlib.sha256(csv_path.read_bytes()).hexdigest())
+            with csv_path.open("r", encoding="utf-8", newline="") as stream:
+                rows = csv.DictReader(stream)
+                first_frame = next(rows)
+            self.assertEqual(first_frame["time_ns"], "0")
+            expected_center_pitch = 220.0 + 110.0 * (1024 / 44_100)
+            self.assertAlmostEqual(float(first_frame["f0_hz"]), expected_center_pitch, places=8)
 
     def test_fixture_shorter_than_frame_is_rejected(self):
         fixture = {
