@@ -153,6 +153,7 @@ def main() -> int:
         run_probe(
             probe,
             fixture_dir / "silence.wav",
+            "--expect-unvoiced",
             "--trajectory-json",
             str(silence_trajectory_path),
         )
