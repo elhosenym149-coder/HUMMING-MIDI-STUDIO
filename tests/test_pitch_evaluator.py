@@ -91,6 +91,13 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
                 {0: {"voiced": True, "f0_hz": 220.0}},
             )
 
+    def test_extreme_finite_frequencies_produce_finite_cents_error(self):
+        report = evaluate(
+            {"frames": [{"time_ns": 0, "voiced": True, "f0_hz": 1e308}]},
+            {0: {"voiced": True, "f0_hz": 1e-308}},
+        )
+        self.assertTrue(math.isfinite(report["pitch"]["median_absolute_error_cents"]))
+
     def test_boolean_gross_error_threshold_is_rejected(self):
         with self.assertRaises(ValueError):
             evaluate(
