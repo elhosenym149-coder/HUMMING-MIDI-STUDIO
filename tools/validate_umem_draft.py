@@ -101,6 +101,8 @@ def validate(document: dict[str, Any]) -> list[str]:
     source_ids = _unique_ids(sources, "source", errors)
     provenance_ids = _unique_ids(provenance, "provenance", errors)
     track_ids = _unique_ids(tracks, "track", errors)
+    if not tracks:
+        errors.append("document must contain at least one track")
 
     source_by_id = {source["id"]: source for source in sources if isinstance(source, dict) and isinstance(source.get("id"), str)}
 
@@ -115,6 +117,10 @@ def validate(document: dict[str, Any]) -> list[str]:
         input_refs = record.get("input_refs", [])
         if not isinstance(input_refs, list) or any(not isinstance(ref, str) or not ref for ref in input_refs):
             errors.append(f"provenance {record.get('id')} input_refs must be an array of non-empty strings")
+        else:
+            for ref in input_refs:
+                if ref not in source_ids:
+                    errors.append(f"provenance {record.get('id')} references unknown input source id: {ref}")
 
     tempo_map = document.get("tempo_map", [])
     if not isinstance(tempo_map, list):
