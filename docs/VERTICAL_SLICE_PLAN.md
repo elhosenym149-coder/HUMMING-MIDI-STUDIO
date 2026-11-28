@@ -94,6 +94,8 @@ These are logical boundaries, not a requirement to create ten separate libraries
 
 ### VS-04 — Note inference  
 **Requirement links:** HMS-REQ-004, HMS-REQ-006, HMS-REQ-007
+
+**Current experiment evidence:** isolated gap-based Python segmenter passes synthetic two-note, glide, vibrato, and silence tests. It does not yet solve legato note splitting or precise onset/offset boundaries.
 - Add hysteresis/continuity logic and explicit gap/transition handling.
 - Preserve uncertainty and candidate-to-committed mapping in analysis report.
 - Evidence: event boundary tests, fragmentation/merging metrics.
