@@ -63,6 +63,12 @@
 - **Rationale:** JSON parsing and local-reference checks do not prove that the schema itself is valid or that documents conform to its declared constraints. A standards-based validator catches schema and structural failures without introducing a runtime dependency.
 - **Consequences:** The packages are installed only in the CI test job; they are excluded from the native core, application runtime, and end-user packaging. Changing this set requires a version/license/hash review. UMEM remains a draft and this ADR does not freeze its contract.
 
+## ADR-0012 — UMEM provenance graph and calibrated confidence constraints
+- **Status:** Proposed for contract review; not accepted/frozen | **Date:** 2026-11-29
+- **Decision proposal:** Require at least one track in a UMEM document; allow provenance inputs to reference source records or other provenance records; reject self-reference and cycles; when confidence is marked as a calibrated probability, require the 0..1 scale and a value in [0, 1].
+- **Rationale:** These rules make the first document useful for musical content, preserve multi-stage processing lineage without permitting cyclic provenance, and prevent arbitrary confidence scores from being mislabeled as probabilities.
+- **Consequences:** Implemented in the draft semantic validator and schema tests only. Review the graph semantics and confidence calibration contract before any UMEM freeze; no production C++ validator is implied.
+
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
 - Exact audio decoder and file-format support.
