@@ -21,7 +21,13 @@ double parabolic_offset(double left, double center, double right) {
 
 PitchEstimate estimate_yin(const std::vector<double>& frame,
                            const YinConfig& config) {
-    if (!(config.sample_rate_hz > 0.0) ||
+    if (!std::isfinite(config.sample_rate_hz) ||
+        !std::isfinite(config.minimum_frequency_hz) ||
+        !std::isfinite(config.maximum_frequency_hz) ||
+        !std::isfinite(config.threshold) ||
+        !std::isfinite(config.maximum_accepted_cmnd) ||
+        !std::isfinite(config.minimum_rms) ||
+        !(config.sample_rate_hz > 0.0) ||
         !(config.minimum_frequency_hz > 0.0) ||
         !(config.maximum_frequency_hz > config.minimum_frequency_hz) ||
         !(config.threshold > 0.0 && config.threshold < 1.0) ||
@@ -47,14 +53,22 @@ PitchEstimate estimate_yin(const std::vector<double>& frame,
         return result;
     }
 
-    const auto minimum_lag = static_cast<std::size_t>(
-        std::max(2.0, std::floor(config.sample_rate_hz / config.maximum_frequency_hz)));
-    const auto maximum_lag = static_cast<std::size_t>(
-        std::ceil(config.sample_rate_hz / config.minimum_frequency_hz));
+    const double minimum_lag_value = std::max(
+        2.0, std::floor(config.sample_rate_hz / config.maximum_frequency_hz));
+    const double maximum_lag_value =
+        std::ceil(config.sample_rate_hz / config.minimum_frequency_hz);
 
-    if (maximum_lag >= frame.size() / 2 || minimum_lag >= maximum_lag) {
+    // Reject unusable/out-of-frame lag ranges before converting floating-point
+    // values to size_t; extreme but finite frequency settings must not overflow.
+    if (!std::isfinite(minimum_lag_value) ||
+        !std::isfinite(maximum_lag_value) ||
+        maximum_lag_value >= static_cast<double>(frame.size() / 2) ||
+        minimum_lag_value >= maximum_lag_value) {
         return result;
     }
+
+    const auto minimum_lag = static_cast<std::size_t>(minimum_lag_value);
+    const auto maximum_lag = static_cast<std::size_t>(maximum_lag_value);
 
     // Use a fixed comparison window for every lag to avoid lag-dependent
     // sample counts in the difference function.
