@@ -32,10 +32,13 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 
 ## Documentation
 - [Project Charter](docs/PROJECT_CHARTER.md)
+- [Product Requirements](docs/REQUIREMENTS.md)
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Module Map](docs/MODULE_MAP.md)
-- [Data Flow and UMEM](docs/DATA_FLOW.md)
+- [Data Flow](docs/DATA_FLOW.md)
+- [UMEM v0 Proposal](docs/UMEM_SPEC.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Decision Log](docs/DECISION_LOG.md)
 - [Research Register](docs/RESEARCH_REGISTER.md)
 - [Verification and QA](docs/VERIFICATION.md)
