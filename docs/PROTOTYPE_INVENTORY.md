@@ -27,6 +27,11 @@
   - Archive documentation stated build/testing had not yet been performed.
 - **Disposition:** research/prototype reference only. Not accepted as production architecture. Do not copy into HMS mainline without a separate source, license, architecture, and provenance review.
 
+## Current recovery status
+- The original archive was not found among files attached to the current conversation or in the searched personal Library results on 2026-11-28.
+- The historical inspection notes remain usable as reported context, but the archive itself is not available here for hashing, fresh inspection, or reproducible build verification.
+- This is an evidence blocker, not permission to reconstruct or substitute an unverified archive.
+
 ## Reproduction actions required
 1. Reacquire the exact original archive.
 2. Compute SHA-256 and record file size and acquisition date.
