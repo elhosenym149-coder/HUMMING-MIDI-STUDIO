@@ -7,7 +7,7 @@
 ## 1. Findings and changes
 
 1. The draft allowed an empty `tracks` array despite the contract describing one or more tracks. The JSON Schema now declares `minItems: 1`, and the semantic reference validator rejects documents without tracks.
-2. Confidence metadata already declared a `calibrated_probability` flag, but neither schema nor semantic validation required a calibrated value to use the `0..1` scale and remain within `[0, 1]`. Both validation layers now enforce that condition. The semantic validator also checks the complete confidence metadata shape: kind, finite value, non-empty scale, method, method version, and boolean calibration flag.
+2. Confidence metadata already declared a `calibrated_probability` flag, but neither schema nor semantic validation required a calibrated value to use the `0..1` scale and remain within `[0, 1]`. Both validation layers now enforce that condition, and any confidence value declared on a `0..1` scale is range-checked even when it is not calibrated. The semantic validator also checks the complete confidence metadata shape: kind, finite value, non-empty scale, method, method version, and boolean calibration flag.
 3. Provenance `input_refs` were type-checked but not resolved. The draft semantic validator now accepts references to known source records or other provenance records, rejects dangling IDs and self-reference, and detects cycles in the provenance dependency graph.
 4. Added positive and negative tests for empty tracks, calibrated probability constraints, provenance-to-provenance chaining, dangling input references, and cyclic lineage.
 5. Added proposed ADR-0012 to the decision log. It is explicitly proposed for review and does not freeze UMEM v0.2.
