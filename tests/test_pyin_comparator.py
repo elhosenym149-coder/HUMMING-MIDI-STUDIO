@@ -65,6 +65,17 @@ class PyinComparatorAlignmentTests(unittest.TestCase):
                         [220.0], [invalid_probability], 44_100, 2048, 512, "tone_220", 0.5
                     )
 
+    def test_extreme_numeric_inputs_are_rejected_as_value_errors(self):
+        huge_integer = 10 ** 400
+        with self.assertRaises(ValueError):
+            build_aligned_metrics(
+                [huge_integer], [0.99], 44_100, 2048, 512, "tone_220", 0.5
+            )
+        with self.assertRaises(ValueError):
+            build_aligned_metrics(
+                [220.0], [0.99], 44_100, 2048, 512, "tone_220", huge_integer
+            )
+
     def test_invalid_frame_configuration_and_threshold_are_rejected(self):
         with self.assertRaises(ValueError):
             build_aligned_metrics([220.0], [0.99], 0, 2048, 512, "tone_220", 0.5)
