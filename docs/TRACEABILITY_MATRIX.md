@@ -13,5 +13,10 @@
 | Drawing | HMS-REQ-040, 041, 042 | HMS-11, HMS-08 | Deterministic gesture fixtures, usability |
 | Cross-cutting architecture and governance | HMS-REQ-050–055 | HMS-00, HMS-08, HMS-16 and all module boundaries | Dependency review, provenance, QA audit |
 
+## Current experimental evidence (not requirement completion)
+- HMS-REQ-001/002: experimental mono PCM16 WAV reader and source metadata path tested on synthetic WAV fixtures; production input support is not complete.
+- HMS-REQ-003/005: experimental YIN pitch and continuous trajectory checks pass on synthetic tone, harmonic, glide, and vibrato fixtures; no human-humming accuracy claim.
+- HMS-REQ-050/054/055: framework-independent C++17 experiment, dependency review records, and evidence policy are present; production architecture/dependency adoption remains subject to ADR review.
+
 ## Change rule
 When a requirement changes, update its acceptance evidence, module mapping, test references, and roadmap stage in the same change. When a module boundary changes, review all mapped requirements and downstream consumers.
