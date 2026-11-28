@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <iomanip>
 #include <fstream>
+#include <filesystem>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
@@ -118,7 +119,9 @@ int main(int argc, char** argv) {
                        << ", \"threshold\": " << config.threshold
                        << ", \"maximum_accepted_cmnd\": " << config.maximum_accepted_cmnd
                        << ", \"minimum_rms\": " << config.minimum_rms << "}},\n"
+                       << "  \"fixture_id\": \"" << std::filesystem::path(args.input).stem().string() << "\",\n"
                        << "  \"frame_time_reference\": \"window_start\",\n"
+                       << "  \"pitch_reference_time\": \"window_center\",\n"
                        << "  \"source\": {\"sample_rate_hz\": " << audio.sample_rate_hz
                        << ", \"sample_count\": " << audio.mono_samples.size() << "},\n"
                        << "  \"frame_size_samples\": " << frame_size
@@ -129,8 +132,12 @@ int main(int argc, char** argv) {
                 const auto time_ns = static_cast<std::uint64_t>(
                     static_cast<long double>(record.start_sample) * 1000000000.0L /
                     static_cast<long double>(audio.sample_rate_hz));
+                const auto center_time_ns = static_cast<std::uint64_t>(
+                    static_cast<long double>(record.start_sample + frame_size / 2) * 1000000000.0L /
+                    static_cast<long double>(audio.sample_rate_hz));
                 trajectory << "    {\"start_sample\": " << record.start_sample
                            << ", \"time_ns\": " << time_ns
+                           << ", \"pitch_reference_time_ns\": " << center_time_ns
                            << ", \"voiced\": " << (record.estimate.voiced ? "true" : "false")
                            << ", \"f0_hz\": ";
                 if (record.estimate.voiced) {
