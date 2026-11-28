@@ -150,7 +150,7 @@ def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]]
         if predicted_voiced and actual_voiced:
             tp += 1
             actual_hz = truth["f0_hz"]
-            error = 1200.0 * math.log2(predicted_frequency / actual_hz)
+            error = 1200.0 * (math.log2(predicted_frequency) - math.log2(actual_hz))
             absolute_error = abs(error)
             absolute_errors.append(absolute_error)
             if absolute_error > gross_error_threshold_cents:
