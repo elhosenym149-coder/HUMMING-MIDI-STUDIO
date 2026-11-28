@@ -19,7 +19,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 | C++17 / CMake toolchain | Built + tested | Windows and Ubuntu CI pass |
 | C++17 runtime contract | Tested | CTest contract passes on both CI platforms |
 | Synthetic WAV generator | Tested | Repeated generation produces identical files and SHA-256 manifest |
-| Frame-level evaluation harness | Implemented; initial tests passed, expanded cases locally checked | Reports voicing precision/recall/F1, cents error, gross/octave errors, and unmatched frames; latest cross-platform rerun pending |
+| Frame-level evaluation harness | Implemented; expanded suite pending execution | Reports voicing precision/recall/F1, cents error, gross/octave errors, and unmatched frames; latest cross-platform run never reached a runner |
 | Experimental YIN estimator | Built + tested | 220 Hz, 440 Hz, harmonic-rich 220 Hz, silence, and noise fixtures |
 | Experimental WAV reader | Tested | Mono PCM16 WAV accepted; malformed RIFF/WAVE, stereo PCM16, and mono PCM8 rejected |
 | Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents; silence/noise remain unvoiced |
@@ -27,13 +27,15 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Experimental MIDI projection | Tested | Two-note synthetic phrase exported to MIDI 1.0 Type 0; independent parser verifies keys, timing, note pairs, and projection-loss report on Windows/Ubuntu |
 | Real human humming | Not tested | No consented/annotated human corpus available |
 | pYIN / CREPE comparison | Exploratory pYIN tested | librosa 0.11.0 synthetic comparison documented; repeat with current 1.0.1 and evaluate CREPE on annotated corpus |
-| UMEM v0.2 draft schema/reference validator | Implemented + tested as research tooling | Example and negative semantic cases pass; not a production C++ validator or full JSON Schema validator |
+| UMEM v0.2 draft schema/reference validator | Implemented; expanded semantic and full JSON Schema suite pending execution | Research tooling only; not a production C++ validator and not a frozen contract |
 | UMEM production contract | Proposed | v0.2 semantics draft; not frozen or implemented |
 | Note segmentation / MIDI export | Not implemented | No production event inference or MIDI writer |
 | Live performance / latency | Not implemented or measured | No live capture path |
 | FL Studio integration | Not tested | No plugin/DAW adapter exists |
 
-**Latest full synthetic CI evidence:** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
+**Last successful full synthetic CI evidence (predates the latest evaluator/UMEM changes):** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
+
+**Latest CI dispatch incident:** Runs 169–171 created Windows and Ubuntu jobs but failed before runner assignment (`runner_id=0`, `steps=[]`). See [CI runner dispatch incident record](CI_RUNNER_DISPATCH_INCIDENT_2026-11-28.md). The expanded evaluator, synthetic annotation, UMEM semantic/schema, and pYIN comparator tests remain implemented but not verified by a fresh CI execution.
 
 ## Test layers
 1. Unit tests: pitch conversion, time mapping, event construction, maqam interval logic.
