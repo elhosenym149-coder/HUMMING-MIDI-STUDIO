@@ -12,8 +12,12 @@ import sys
 import time
 from pathlib import Path
 
-from evaluate_pitch_trajectory import evaluate
-from generate_synthetic_annotations import ground_truth_pitch
+try:
+    from .evaluate_pitch_trajectory import evaluate
+    from .generate_synthetic_annotations import ground_truth_pitch
+except ImportError:  # Direct script execution adds tools/ to sys.path.
+    from evaluate_pitch_trajectory import evaluate
+    from generate_synthetic_annotations import ground_truth_pitch
 
 
 FIXTURES = (
