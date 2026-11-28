@@ -3,6 +3,9 @@
 **Status:** Windows and Ubuntu CI passed, including the full synthetic WAV-to-pitch and trajectory checks. The workflow prints CMake version and configured compiler identity/version.  
 **Purpose:** Verify the native C++17/CMake build path and the isolated synthetic pitch-analysis experiment before production engine work.
 
+## Trigger policy
+The full two-platform workflow now runs on pull requests and manual dispatch, rather than every push to `main`. This avoids burning private-repository Actions minutes during multi-file documentation updates. The last fully successful end-to-end run is recorded below; the latest expanded evaluator tests require a manual/PR rerun.
+
 ## Scope
 - CMake 3.20 or newer.
 - C++17 required, compiler extensions disabled.
