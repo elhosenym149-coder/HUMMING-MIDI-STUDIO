@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.2-draft",
+  "document_id": "example-humming-document",
+  "timebase": {
+    "kind": "integer",
+    "unit": "nanoseconds",
+    "origin": "source_audio_start"
+  },
+  "sources": [
+    {
+      "id": "audio-001",
+      "type": "audio",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_ns": 1000000000,
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "access_policy": "synthetic"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "lead",
+      "name": "Lead humming",
+      "role": "lead",
+      "events": [
+        {
+          "id": "note-001",
+          "type": "note",
+          "origin": "audio_analysis",
+          "start_ns": 0,
+          "end_ns": 1000000000,
+          "pitch_cents_a4": -1200.0,
+          "frequency_hz": 220.0,
+          "midi_key_hint": 57,
+          "velocity": 90,
+          "confidence": {
+            "kind": "pitch",
+            "value": 0.999,
+            "scale": "0..1",
+            "method": "yin",
+            "method_version": "experimental-0.1",
+            "calibrated_probability": false
+          },
+          "source_refs": [
+            {
+              "source_id": "audio-001",
+              "start_sample": 0,
+              "end_sample": 44100,
+              "sample_rate_hz": 44100
+            }
+          ],
+          "pitch_curve": {
+            "interpolation": "linear",
+            "points": [
+              {
+                "time_ns": 0,
+                "pitch_cents_a4": -1200.0,
+                "frequency_hz": 220.0
+              },
+              {
+                "time_ns": 1000000000,
+                "pitch_cents_a4": -1200.0,
+                "frequency_hz": 220.0
+              }
+            ]
+          },
+          "provenance_refs": ["analysis-001"]
+        }
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "id": "analysis-001",
+      "method": "experimental-yin",
+      "method_version": "0.1",
+      "parameters": {
+        "frame_size_samples": 2048,
+        "hop_size_samples": 512,
+        "minimum_frequency_hz": 80.0,
+        "maximum_frequency_hz": 800.0
+      },
+      "input_refs": ["audio-001"]
+    }
+  ]
+}
