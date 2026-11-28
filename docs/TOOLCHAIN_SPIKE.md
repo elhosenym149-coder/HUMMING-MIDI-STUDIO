@@ -10,6 +10,7 @@ The full two-platform workflow now runs on pull requests and manual dispatch, ra
 - Added frame-aligned synthetic annotations and a Python evaluation harness for voicing and pitch metrics.
 - Hardened validation for signed-int64 nanosecond timestamps, strictly increasing frame order, boolean voicing flags, finite positive F0 on voiced frames, and null F0 on unvoiced frames.
 - Added negative-input tests for duplicate/out-of-order timestamps and malformed voicing/frequency values.
+- CI now also runs Python compile checks over all files in tools/ and tests/ before test discovery.
 - These latest evaluator changes are committed but have **not yet passed a fresh Windows/Ubuntu CI run**. The previous successful run below predates this expanded integration.
 
 ## Scope
