@@ -11,7 +11,7 @@ The full two-platform workflow now runs on pull requests and manual dispatch, ra
 - Hardened validation for signed-int64 nanosecond timestamps, strictly increasing frame order, boolean voicing flags, finite positive F0 on voiced frames, and null F0 on unvoiced frames.
 - Added negative-input tests for duplicate/out-of-order timestamps and malformed voicing/frequency values.
 - CI now also runs Python compile checks over all files in tools/ and tests/ before test discovery.
-- These latest evaluator changes are committed but have **not yet passed a fresh Windows/Ubuntu CI run**. The previous successful run below predates this expanded integration.
+- The latest evaluator, UMEM validator, timestamp metadata, and expanded negative-test changes are committed but have **not yet passed a fresh Windows/Ubuntu CI run**. The previous successful run below predates these changes.
 
 ## Scope
 - CMake 3.20 or newer.
@@ -23,7 +23,7 @@ The full two-platform workflow now runs on pull requests and manual dispatch, ra
 - Experimental mono PCM16 WAV reader and diagnostic CLI.
 - Deterministic synthetic fixture generation and SHA-256 manifest test.
 - End-to-end tests for 220 Hz, 440 Hz, harmonic-rich tone, silence, glide, and vibrato.
-- Trajectory JSON checks for timestamp order and continuous pitch preservation.
+- Trajectory JSON checks for timestamp order and continuous pitch preservation. Trajectories now record estimator identity/parameters, fixture ID, frame-start timestamp, and the nominal window-center pitch-reference timestamp. Synthetic annotation CSVs now carry sidecar metadata with fixture/annotation hashes and explicit frame-anchor versus pitch-reference conventions.
 - Explicit rejection tests for malformed WAV, stereo PCM16, and mono PCM8.
 
 ## What this proves
