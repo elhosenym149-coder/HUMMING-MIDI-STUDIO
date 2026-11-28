@@ -119,8 +119,10 @@ def validate(document: dict[str, Any]) -> list[str]:
             errors.append(f"provenance {record.get('id')} input_refs must be an array of non-empty strings")
         else:
             for ref in input_refs:
-                if ref not in source_ids:
-                    errors.append(f"provenance {record.get('id')} references unknown input source id: {ref}")
+                if ref not in source_ids and ref not in provenance_ids:
+                    errors.append(f"provenance {record.get('id')} references unknown input id: {ref}")
+                elif ref == record.get("id"):
+                    errors.append(f"provenance {record.get('id')} cannot reference itself as input")
 
     tempo_map = document.get("tempo_map", [])
     if not isinstance(tempo_map, list):
@@ -141,6 +143,34 @@ def validate(document: dict[str, Any]) -> list[str]:
                 errors.append(f"tempo_map[{index}] bpm must be finite and positive")
         if tempo_times != sorted(set(tempo_times)):
             errors.append("tempo_map timestamps must be strictly increasing")
+    # Provenance may depend on source records or earlier provenance records.
+    # Reject cycles so processing lineage remains a directed acyclic graph.
+    provenance_inputs = {
+        record["id"]: [
+            ref for ref in record.get("input_refs", [])
+            if isinstance(ref, str) and ref in provenance_ids
+        ]
+        for record in provenance
+        if isinstance(record, dict) and isinstance(record.get("id"), str)
+    }
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit_provenance(node_id: str) -> None:
+        if node_id in visiting:
+            errors.append(f"provenance dependency cycle detected at: {node_id}")
+            return
+        if node_id in visited:
+            return
+        visiting.add(node_id)
+        for dependency in provenance_inputs.get(node_id, []):
+            visit_provenance(dependency)
+        visiting.remove(node_id)
+        visited.add(node_id)
+
+    for provenance_id in provenance_inputs:
+        visit_provenance(provenance_id)
+
     for source in sources:
         if not isinstance(source, dict):
             errors.append("source entries must be objects")
