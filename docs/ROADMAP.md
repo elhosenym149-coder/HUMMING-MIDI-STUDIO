@@ -11,11 +11,13 @@
 - [x] Initial technology/license desk assessment documented (not dependency adoption).
 - [x] Initial evaluation protocol and corpus governance documented (corpus not yet assembled).
 - [x] UMEM v0.2 contract semantics proposed for review (not frozen).
+- [x] Offline monophonic Voice-to-MIDI vertical-slice plan drafted.
 - [ ] Inventory prototype artifacts with hashes and versions; original archive must be reacquired.
 - [ ] Confirm measurable acceptance thresholds using a reviewed pilot corpus.
 - [ ] Complete exact-version/transitive-license review for any selected dependencies/models.
 - [ ] Freeze UMEM contract through reviewed ADR and schema tests.
-- [ ] Approve first vertical-slice implementation plan and toolchain.
+- [ ] Approve/freeze UMEM contract through reviewed ADR and schema tests.
+- [ ] Pass compiler/CI toolchain spike and authorize implementation start.
 
 **Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale and impact.
 
