@@ -144,7 +144,7 @@ int main(int argc, char** argv) {
                        << ", \"threshold\": " << config.threshold
                        << ", \"maximum_accepted_cmnd\": " << config.maximum_accepted_cmnd
                        << ", \"minimum_rms\": " << config.minimum_rms << "}},\n"
-                       << "  \"fixture_id\": \"" << std::filesystem::path(args.input).stem().string() << "\",\n"
+                       << "  \"fixture_id\": \"" << json_escape(std::filesystem::path(args.input).stem().string()) << "\",\n"
                        << "  \"frame_time_reference\": \"window_start\",\n"
                        << "  \"pitch_reference_time\": \"window_center\",\n"
                        << "  \"source\": {\"sample_rate_hz\": " << audio.sample_rate_hz
