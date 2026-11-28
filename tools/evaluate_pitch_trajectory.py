@@ -47,6 +47,7 @@ def require_frequency(value: Any, context: str) -> float:
 
 def load_ground_truth(path: Path) -> dict[int, dict[str, Any]]:
     records: dict[int, dict[str, Any]] = {}
+    previous_timestamp: int | None = None
     with path.open("r", encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
         required = {"time_ns", "voiced", "f0_hz"}
@@ -56,6 +57,9 @@ def load_ground_truth(path: Path) -> dict[int, dict[str, Any]]:
             time_ns = require_timestamp(int(row["time_ns"]), "Ground-truth")
             if time_ns in records:
                 raise ValueError(f"Duplicate ground-truth timestamp: {time_ns}")
+            if previous_timestamp is not None and time_ns <= previous_timestamp:
+                raise ValueError("Ground-truth timestamps must be strictly increasing")
+            previous_timestamp = time_ns
             voiced = parse_bool(row["voiced"])
             raw_frequency = row["f0_hz"].strip()
             f0_hz = require_frequency(raw_frequency, f"Ground-truth frame at {time_ns}") if raw_frequency else None
@@ -69,6 +73,8 @@ def load_ground_truth(path: Path) -> dict[int, dict[str, Any]]:
 
 def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]],
              gross_error_threshold_cents: float = 50.0) -> dict[str, Any]:
+    if not isinstance(trajectory, dict):
+        raise ValueError("Trajectory document must be an object")
     frames = trajectory.get("frames")
     if not isinstance(frames, list):
         raise ValueError("Trajectory must contain a frames array")
@@ -93,6 +99,7 @@ def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]]
     unmatched = 0
     matched_timestamps: set[int] = set()
     seen_prediction_timestamps: set[int] = set()
+    previous_prediction_timestamp: int | None = None
     absolute_errors: list[float] = []
     octave_errors = 0
     gross_errors = 0
@@ -103,6 +110,9 @@ def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]]
         time_ns = require_timestamp(frame.get("time_ns"), "Prediction")
         if time_ns in seen_prediction_timestamps:
             raise ValueError(f"Duplicate prediction timestamp: {time_ns}")
+        if previous_prediction_timestamp is not None and time_ns <= previous_prediction_timestamp:
+            raise ValueError("Prediction timestamps must be strictly increasing")
+        previous_prediction_timestamp = time_ns
         seen_prediction_timestamps.add(time_ns)
         if not isinstance(frame.get("voiced"), bool):
             raise ValueError(f"Predicted frame at {time_ns} requires a boolean voiced value")
@@ -175,6 +185,8 @@ def main() -> int:
 
     try:
         trajectory = json.loads(args.trajectory_json.read_text(encoding="utf-8"))
+        if not isinstance(trajectory, dict):
+            raise ValueError("Trajectory document must be a JSON object")
         ground_truth = load_ground_truth(args.ground_truth_csv)
         report = evaluate(trajectory, ground_truth, args.gross_error_threshold_cents)
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
