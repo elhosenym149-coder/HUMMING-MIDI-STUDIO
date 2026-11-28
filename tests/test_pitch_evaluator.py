@@ -43,6 +43,28 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
         self.assertEqual(report["unmatched_prediction_frames"], 1)
         self.assertEqual(report["matched_frames"], 0)
 
+    def test_unmatched_ground_truth_frames_are_counted(self):
+        report = evaluate(
+            {"frames": [{"time_ns": 0, "voiced": False, "f0_hz": None}]},
+            {
+                0: {"voiced": False, "f0_hz": None},
+                10: {"voiced": True, "f0_hz": 220.0},
+            },
+        )
+        self.assertEqual(report["unmatched_ground_truth_frames"], 1)
+
+    def test_duplicate_prediction_timestamps_are_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(
+                {
+                    "frames": [
+                        {"time_ns": 0, "voiced": False, "f0_hz": None},
+                        {"time_ns": 0, "voiced": False, "f0_hz": None},
+                    ]
+                },
+                {0: {"voiced": False, "f0_hz": None}},
+            )
+
     def test_csv_requires_expected_columns_and_valid_voiced_frequency(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "ground_truth.csv"
