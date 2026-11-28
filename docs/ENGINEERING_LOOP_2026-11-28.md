@@ -31,7 +31,7 @@ The newly expanded Python unit-test files contain 60 test methods in total acros
 ## 3. Verification state
 
 - Earlier successful cross-platform run: [Actions run 46179218283](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283). It predates the changes listed in this loop.
-- Later validation runs 169 and 170 created Windows and Ubuntu jobs, but both jobs ended before runner assignment with empty step lists and `runner_id: 0`. The evidence does not identify a root cause.
+- Later validation runs 169, 170, and 171 created Windows and Ubuntu jobs, but all six jobs ended before runner assignment with empty step lists and `runner_id: 0`. Run 171 included the full-schema dependency install and latest suite, but no workflow step executed. The evidence does not identify a root cause.
 - Therefore the latest evaluator, UMEM, full-schema validator, trajectory metadata, and comparator changes have **not** been verified by a fresh Windows/Ubuntu CI run.
 - librosa 1.0.1 and CREPE have not been executed in this environment. No comparator dependency is adopted.
 - No human recordings, human annotations, production UMEM contract, real-time latency result, or FL Studio compatibility result is claimed.
