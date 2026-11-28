@@ -54,7 +54,7 @@ Example:
 python tools/evaluate_pitch_trajectory.py --trajectory-json build/fixtures/tone_220.trajectory.json --ground-truth-csv annotations/tone_220.frames.csv --output build/tone_220.metrics.json
 ```
 
-The tool reports voicing precision/recall/F1, cents error, gross pitch error rate, octave-error rate, and unmatched frames. `tools/test_synthetic_evaluation.py` runs it against known synthetic ground truth for stable tones, harmonics, glide, vibrato, silence, and noise. It is a measurement harness, not an estimator or a source of acceptance thresholds.
+The tool reports voicing precision/recall/F1, cents error, gross pitch error rate, octave-error rate, and unmatched frames. Input validation requires integer signed-int64 nanosecond timestamps, boolean voicing flags, positive finite F0 on voiced frames, and null/empty F0 on unvoiced frames; duplicate timestamps and implicit type coercions are rejected. `tools/test_synthetic_evaluation.py` runs it against known synthetic ground truth for stable tones, harmonics, glide, vibrato, silence, and noise. It is a measurement harness, not an estimator or a source of acceptance thresholds. Expanded negative-input unit tests were added on 2026-11-28; their cross-platform CI result is pending.
 ### Frame-level pitch
 - Voicing precision, recall, F1.
 - Raw F0 median absolute error in cents on voiced frames.
