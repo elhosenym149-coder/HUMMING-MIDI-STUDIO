@@ -61,10 +61,14 @@ def build_aligned_metrics(
         raise ValueError("frame_length must be an integer >= 2")
     if isinstance(hop_length, bool) or not isinstance(hop_length, int) or hop_length < 1:
         raise ValueError("hop_length must be a positive integer")
+    try:
+        threshold_is_finite = math.isfinite(minimum_voiced_probability)
+    except (OverflowError, TypeError, ValueError):
+        threshold_is_finite = False
     if (
         isinstance(minimum_voiced_probability, bool)
         or not isinstance(minimum_voiced_probability, (int, float))
-        or not math.isfinite(minimum_voiced_probability)
+        or not threshold_is_finite
         or not 0.0 <= minimum_voiced_probability <= 1.0
     ):
         raise ValueError("minimum_voiced_probability must be finite and in 0..1")
@@ -81,10 +85,13 @@ def build_aligned_metrics(
             "f0_hz": expected_hz,
         }
 
-        f0_hz = float(raw_f0)
-        probability = float(raw_probability)
+        try:
+            f0_hz = float(raw_f0)
+            probability = float(raw_probability)
+        except (OverflowError, TypeError, ValueError) as error:
+            raise ValueError(f"pYIN returned a non-numeric value at frame {index}") from error
         if math.isinf(f0_hz) or (math.isfinite(f0_hz) and f0_hz <= 0.0):
-            raise ValueError(f"pYIN returned an invalid finite/infinite F0 value at frame {index}")
+            raise ValueError(f"pYIN returned an invalid F0 value at frame {index}")
         if math.isinf(probability) or (math.isfinite(probability) and not 0.0 <= probability <= 1.0):
             raise ValueError(f"pYIN returned an invalid voiced probability at frame {index}")
         voiced = math.isfinite(f0_hz) and math.isfinite(probability) and probability >= minimum_voiced_probability
