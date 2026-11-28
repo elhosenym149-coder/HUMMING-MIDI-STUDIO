@@ -49,9 +49,8 @@ The workflow prints:
 The exact runner-provided version output is retained in the GitHub Actions logs for the successful run.
 
 ## Latest expanded-evaluator CI attempt
-- Temporary validation PR #1 was opened from the current main revision to execute the expanded evaluator tests. Workflow run 169 failed on both matrix jobs before runner startup: both jobs have null logs URLs and no step records.
-- Re-running the failed jobs produced the same immediate failure. A second temporary validation PR (#2) from the latest main revision also failed immediately on both matrix jobs with null logs URLs and no step records. Both PRs were closed without merging.
-- This is an infrastructure-level observation only; no root cause is asserted. The expanded evaluator and latest UMEM semantic-validator tests remain cross-platform-CI-pending.
+- Temporary validation PR #1 produced workflow run 169; retrying failed jobs produced the same result. A second temporary validation PR (#2) produced run 170. Both Windows and Ubuntu jobs were created, but each completed in roughly 1–2 seconds with `steps: []`, `runner_id: 0`, and no runner assignment. Both PRs were closed without merging.
+- This confirms the jobs failed before any workflow step executed. The available evidence does not identify the underlying cause; do not label this a code/test failure or infer a GitHub outage. The expanded evaluator, UMEM semantic-validator, annotation-metadata, and trajectory changes remain cross-platform-CI-pending.
 
 ## Scope guard
 This remains a toolchain and experimental-research verification workflow. It is not the production HMS application, production audio engine, MIDI exporter, or final repository architecture.
