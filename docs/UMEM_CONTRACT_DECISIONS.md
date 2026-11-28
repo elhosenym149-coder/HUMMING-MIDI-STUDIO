@@ -47,11 +47,19 @@ Maqam labels, modulation graphs, polyphonic candidate graphs, MPE routing, and d
 9. Unknown confidence remains unknown.
 10. Reject NaN/infinite values and invalid time ranges.
 
-## 11. Open review points
-- Signed versus unsigned timestamps (proposal: signed for pre-roll/offsets).
-- Whether source sample references are mandatory for every audio-derived event.
-- JSON parser/serializer candidate: nlohmann/json v3.12.0 (MIT, header-only); adoption and vendoring strategy require an ADR. UMEM semantic validation remains HMS-owned.
-- Exact JSON Schema validation strategy (proposal: do not add a separate runtime schema dependency in v0; validate invariants in the HMS domain layer).
-- Whether cubic interpolation belongs in v0 (proposal: defer).
+## 11. Remaining review points and proposed resolutions
+- **Timestamp signedness:** proposed resolution is signed 64-bit nanoseconds, allowing pre-roll and negative offsets. No unsigned timestamp variant in v0.
+- **Audio source spans:** proposed rule is that every audio-derived event/observation carries a source reference and source sample interval; manually created events may omit it but must retain edit provenance.
+- **JSON parser/serializer:** nlohmann/json v3.12.0 is the current MIT-licensed candidate, not adopted. If approved, it will remain an infrastructure adapter; HMS domain validators own semantic invariants.
+- **JSON Schema runtime:** proposal is to avoid a second runtime dependency in v0 and validate required UMEM invariants in the domain layer. A schema file may still be used for documentation/interchange tests.
+- **Interpolation:** linear interpolation only in v0; cubic/spline interpolation deferred until there is a use case and numerical/round-trip test coverage.
 
-Until accepted in an ADR, this remains a proposal and production interfaces must not be frozen.
+## 12. Contract freeze gate
+Before production interfaces are frozen:
+1. Review and accept or revise the proposals above in an explicit ADR.
+2. Define the complete v0 JSON document shape and migration policy.
+3. Add schema/semantic validation tests, including invalid and unknown-field behavior.
+4. Add round-trip tests that preserve continuous pitch, sample provenance, event IDs, and curves.
+5. Verify the contract with the first audio-derived fixture and its trajectory.
+
+Until these steps are complete, this document remains a proposal and production interfaces must not be frozen.
