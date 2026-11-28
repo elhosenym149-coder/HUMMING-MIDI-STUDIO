@@ -9,6 +9,15 @@
 - The current upstream release at review time is librosa 1.0.1 (2026-11-12); it was not installed or tested in this run: https://github.com/librosa/librosa/releases/tag/1.0.1
 - No librosa code or package was added to HMS or the production dependency graph.
 
+## Reproducible comparator script
+The optional script `tools/compare_pyin.py` runs pYIN over the generated fixture directory and emits a JSON report including raw/gated voiced counts, median F0, ranges, and stable-tone cents error. It is not part of normal CI because librosa is an evaluation-only optional dependency.
+
+Example after generating fixtures and installing the exact librosa version under evaluation:
+```bash
+python tools/generate_synthetic_fixtures.py --output-dir build/fixtures
+python tools/compare_pyin.py --fixture-dir build/fixtures --output build/pyin-report.json
+```
+
 ## pYIN configuration
 - Sample rate: 44,100 Hz.
 - Frame length: 2,048 samples.
