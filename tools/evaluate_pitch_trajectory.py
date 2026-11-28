@@ -211,7 +211,10 @@ def main() -> int:
         raise SystemExit(f"Pitch evaluation failed: {error}") from error
 
     report["estimator"] = trajectory.get("estimator", "unspecified")
-    report["fixture_id"] = trajectory.get("fixture_id", args.trajectory_json.stem)
+    fixture_id = trajectory.get("fixture_id")
+    if not isinstance(fixture_id, str) or not fixture_id:
+        fixture_id = args.trajectory_json.stem.removesuffix(".trajectory")
+    report["fixture_id"] = fixture_id
     serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
