@@ -38,7 +38,7 @@ A domain validator must additionally check:
 - `tests/test_umem_validator.py` covers the example and negative cases for invalid note duration, missing audio source spans, dangling provenance, out-of-range pitch curves, and invalid confidence values.
 - `tests/test_umem_draft.py` parses the schema and example as JSON.
 - It checks the schema identifier/version, required document envelope fields, source/provenance reference resolution, event time ordering, source sample-span ordering, and pitch-curve time ordering.
-- The reference validator is a test oracle, not the production C++ validator and not a complete JSON Schema implementation. Full JSON Schema validation and formal contract review remain required before freeze.
+- The reference validator is a test oracle, not the production C++ validator and not a complete JSON Schema implementation. Its semantic checks were hardened on 2026-11-28 to reject booleans masquerading as integers, non-string/unhashable references, invalid signed-int64 event/curve times, malformed source sample rates, and invalid source durations. New negative tests were added; their CI execution is pending. Full JSON Schema validation and formal contract review remain required before freeze.
 
 ## Review gate
 The schema must be reviewed against the requirements and the first audio-derived trajectory. Any changes require an ADR update and corresponding positive/negative tests. Do not freeze application interfaces against this draft.
