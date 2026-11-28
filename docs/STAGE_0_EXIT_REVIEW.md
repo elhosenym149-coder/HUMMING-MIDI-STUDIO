@@ -14,7 +14,7 @@
 - Deterministic synthetic WAV generator passed reproducibility tests on both CI platforms.
 - Isolated YIN baseline, PCM16 WAV reader, diagnostic CLI, continuous pitch trajectory JSON, silence/noise rejection, and malformed-input rejection passed CI on both platforms.
 - Experimental gap-based note-hypothesis segmentation is implemented as a separate Python research tool and passes two-note, glide, vibrato, and silence integration tests on Windows/Ubuntu CI; it is not a production event engine.
-- Experimental MIDI 1.0 projection and parse-back test have been added; CI validation is pending.
+- Experimental MIDI 1.0 projection and independent parse-back tests pass on Windows and Ubuntu; two synthetic notes map to MIDI keys 57 and 64 with explicit projection-loss reporting. No FL Studio test is claimed.
 - Successful end-to-end run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46178734684.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
 - UMEM v0.2 contract-semantics proposal, review-only JSON Schema/example, dependency-free reference semantic validator, and positive/negative smoke tests; explicit proposals cover audio source spans, signed nanosecond time, linear-only v0 curves, and JSON validation boundaries.
