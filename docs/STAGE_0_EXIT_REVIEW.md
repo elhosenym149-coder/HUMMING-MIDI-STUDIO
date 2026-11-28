@@ -1,43 +1,52 @@
 # HMS — Stage 0 Exit Review
 
 **Review date:** 2026-11-28  
-**Current decision:** Stage 0 is substantially documented but **not yet closed**.
+**Current decision:** Stage 0 remains open. The desk-research and contract-proposal work has advanced, but evidence-dependent gates remain.
 
 ## 1. Completed in repository
 - Independent repository and project identity.
-- Project charter and target architecture.
-- Module map and conceptual data flow.
-- Staged roadmap and founding decision log.
-- Research/evidence register.
-- Verification and contribution rules.
+- Project charter, target architecture, module map, and conceptual data flow.
+- Staged roadmap, founding decision log, research/evidence register, verification and contribution rules.
 - Traceable draft product requirements.
-- Proposed UMEM v0 conceptual specification.
+- UMEM v0 conceptual proposal.
+- Initial comparative technology and licensing assessment.
+- Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
+- UMEM v0.2 contract-semantics proposal.
 
-## 2. Remaining gates
-| Gate | Required evidence | Status |
+## 2. Gate status
+| Gate | Required evidence | Current status |
 |---|---|---|
-| G0-01 Requirements baseline | Requirements reviewed and priorities confirmed | Draft added; review pending |
-| G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Proposal added; decisions pending |
-| G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Not completed |
-| G0-04 License review | License/provenance review for dependencies, models, datasets | Not completed |
-| G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Metrics identified; corpus/thresholds pending |
-| G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical notes exist; inventory pending |
-| G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed; formal review pending |
-| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Not completed |
+| G0-01 Requirements baseline | Requirements reviewed and priorities confirmed | Draft exists; user/product review and numeric acceptance targets pending |
+| G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Detailed proposal exists; ADR approval and schema tests pending |
+| G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Initial desk research recorded; controlled benchmark and toolchain spike pending |
+| G0-04 License review | Exact license/provenance review for dependencies, models, datasets | Major candidate license constraints identified; exact-version/transitive review pending; no dependencies adopted |
+| G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; pilot corpus, annotations, and thresholds pending |
+| G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
+| G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed boundaries documented; formal ADR confirmation pending |
+| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Vertical-slice scope identified; compiler/CI spike and task breakdown pending |
 
-## 3. Recommended next sequence
-1. Complete prototype artifact inventory and confirm available source files.
-2. Compare pitch-estimation candidates on humming-specific failure cases.
-3. Define a legally sourced/consented evaluation corpus and annotation format.
-4. Resolve UMEM timebase, pitch unit, curve ownership, and event lifecycle.
-5. Select the implementation stack after build, license, and host feasibility checks.
-6. Approve the offline monophonic vertical slice and tasks linked to HMS-REQ IDs.
+## 3. Current technical direction (not final adoption)
+1. Framework-independent native C++ core; C++17 is the starting compatibility baseline.
+2. Offline monophonic Voice-to-MIDI first; no plugin or live-capture requirement in the first slice.
+3. Independently authored YIN-family baseline behind a replaceable estimator interface.
+4. librosa pYIN and CREPE as offline comparison candidates, not shipped dependencies.
+5. VST3 SDK 3.8+ as a later adapter candidate; JUCE is not a mandatory core dependency.
+6. UMEM v0.2 proposal uses cents relative to A4 and integer nanosecond timeline coordinates, pending ADR approval.
 
-## 4. Explicit non-claims
+## 4. Next execution sequence
+1. Reacquire the original prototype archive and record SHA-256, size, source, and exact contents.
+2. Create synthetic pitch fixtures and the annotation/manifest tooling.
+3. Establish Windows compiler/build/CI feasibility and a minimal native project skeleton only after the UMEM contract review.
+4. Compare YIN baseline, pYIN, and CREPE on identical fixtures.
+5. Finalize UMEM schema, serialization validator, and contract tests.
+6. Approve the first vertical-slice task plan linked to HMS-REQ IDs.
+
+## 5. Explicit non-claims
 - Documentation does not mean the product is implemented.
 - The historical prototype is not accepted as production architecture.
 - No library, model, dataset, or external code is adopted by this review.
 - No build, automated test, latency, audio-quality, or FL Studio result is claimed.
+- The evaluation corpus and thresholds do not yet exist.
 
-## 5. Closure rule
+## 6. Closure rule
 Stage 0 closes only when every gate has an evidence reference or an explicitly approved deferral with rationale and impact. A checkbox alone is not evidence.
