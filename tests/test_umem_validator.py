@@ -68,6 +68,34 @@ class UmemDraftValidatorTests(unittest.TestCase):
         }]
         self.assertTrue(any("expression curve times must be integer" in error for error in validate(document)))
 
+    def test_boolean_event_timestamps_are_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["start_ns"] = True
+        self.assertTrue(any("start_ns < end_ns" in error for error in validate(document)))
+
+    def test_boolean_pitch_curve_timestamp_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["pitch_curve"]["points"][0]["time_ns"] = True
+        self.assertTrue(any("pitch_curve times must be integer" in error for error in validate(document)))
+
+    def test_unhashable_provenance_reference_is_rejected_without_crashing(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["provenance_refs"] = [["not-a-string-id"]]
+        errors = validate(document)
+        self.assertTrue(any("unknown provenance id" in error for error in errors))
+
+    def test_unhashable_source_id_is_rejected_without_crashing(self):
+        document = example_document()
+        document["sources"][0]["id"] = ["not-a-string-id"]
+        errors = validate(document)
+        self.assertTrue(any("source" in error for error in errors))
+
+    def test_boolean_source_sample_rate_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["source_refs"][0]["sample_rate_hz"] = True
+        errors = validate(document)
+        self.assertTrue(any("sample_rate_hz must be a positive integer" in error for error in errors))
+
     def test_confidence_outside_declared_zero_to_one_scale_is_rejected(self):
         document = example_document()
         document["tracks"][0]["events"][0]["confidence"]["value"] = 1.5
