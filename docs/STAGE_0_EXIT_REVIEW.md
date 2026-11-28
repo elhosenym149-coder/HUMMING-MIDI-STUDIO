@@ -15,7 +15,7 @@
 - Isolated YIN baseline, PCM16 WAV reader, diagnostic CLI, continuous pitch trajectory JSON, silence/noise rejection, and malformed-input rejection passed CI on both platforms.
 - Experimental gap-based note-hypothesis segmentation is implemented as a separate Python research tool and passes two-note, glide, vibrato, and silence integration tests on Windows/Ubuntu CI; it is not a production event engine.
 - Experimental MIDI 1.0 projection and independent parse-back tests pass on Windows and Ubuntu; two synthetic notes map to MIDI keys 57 and 64 with explicit projection-loss reporting. No FL Studio test is claimed.
-- Successful end-to-end run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46178734684.
+- Successful end-to-end MIDI run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
 - UMEM v0.2 contract-semantics proposal, review-only JSON Schema/example, dependency-free reference semantic validator, and positive/negative smoke tests; explicit proposals cover audio source spans, signed nanosecond time, linear-only v0 curves, and JSON validation boundaries.
 - nlohmann/json v3.12.0 official release, tag-specific MIT license, and published artifact checksums reviewed as a candidate only.
@@ -32,7 +32,7 @@
 | G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; synthetic fixture generator added; consented pilot corpus, human annotations, and thresholds pending |
 | G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
 | G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed boundaries documented; formal ADR confirmation pending |
-| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted and linked to HMS-REQ IDs in VERTICAL_SLICE_PLAN.md; Windows/Ubuntu C++ configure/build/CTest, synthetic fixture generation, WAV-to-pitch probe, trajectory, and invalid-input tests pass; compiler identity/version and CMake version are emitted in CI logs; production implementation remains gated on UMEM review |
+| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted and linked to HMS-REQ IDs in VERTICAL_SLICE_PLAN.md; Windows/Ubuntu C++ configure/build/CTest, synthetic fixture generation, WAV-to-pitch probe, trajectory, note hypotheses, MIDI projection/parse-back, and invalid-input tests pass; compiler identity/version and CMake version are emitted in CI logs; production implementation remains gated on UMEM review |
 
 ## 3. Current technical direction (not final adoption)
 1. Framework-independent native C++ core; C++17 is the starting compatibility baseline.
