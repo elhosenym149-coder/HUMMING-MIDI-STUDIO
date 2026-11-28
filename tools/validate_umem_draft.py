@@ -160,12 +160,12 @@ def validate(document: dict[str, Any]) -> list[str]:
                 sample_rate = source_ref.get("sample_rate_hz")
                 if not _positive_integer(sample_rate):
                     errors.append(f"event {event_id} source span sample_rate_hz must be a positive integer")
-                if not isinstance(sample_start, int) or isinstance(sample_start, bool) or not isinstance(sample_end, int) or isinstance(sample_end, bool) or sample_start < 0 or sample_end <= sample_start:
+                if not _int64(sample_start) or not _int64(sample_end) or sample_start < 0 or sample_end <= sample_start:
                     errors.append(f"event {event_id} source span must satisfy start_sample < end_sample")
                 if sample_rate != source.get("sample_rate_hz"):
                     errors.append(f"event {event_id} source span sample rate does not match source")
                 duration_ns = source.get("duration_ns")
-                if _int64(duration_ns) and duration_ns >= 0 and isinstance(sample_end, int) and not isinstance(sample_end, bool) and _positive_integer(sample_rate):
+                if _int64(duration_ns) and duration_ns >= 0 and _int64(sample_end) and _positive_integer(sample_rate):
                     maximum_samples = duration_ns * sample_rate // 1_000_000_000
                     if sample_end > maximum_samples:
                         errors.append(f"event {event_id} source span exceeds source duration")
