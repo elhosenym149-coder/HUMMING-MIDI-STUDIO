@@ -68,7 +68,7 @@ def write_annotations(fixture: dict, output_dir: Path, frame_size: int, hop_size
         "purpose": "synthetic_frame_aligned_ground_truth_only",
     }
     metadata_path = output_dir / f"{fixture_id}.frames.metadata.json"
-    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 
