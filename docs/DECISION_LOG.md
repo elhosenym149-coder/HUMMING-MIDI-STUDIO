@@ -51,6 +51,12 @@
 - **Rationale:** Header-only C++ library with a permissive MIT license and C++17 support; keeps serialization implementation manageable without making the UMEM domain depend on the parser API.
 - **Consequences:** No dependency is adopted by this proposal. Before adoption, choose vendoring or package management, verify archive/signature/checksum, record notices, and test Windows/Ubuntu builds. UMEM invariants must be validated independently of JSON parsing.
 
+## ADR-0010 — Experimental trajectory frame-time semantics
+- **Status:** Accepted for the experimental trajectory format only; not a UMEM decision | **Date:** 2026-11-28
+- **Decision:** In `hms.pitch_trajectory.experimental.v0`, `time_ns` identifies the analysis-window start and `pitch_reference_time_ns` identifies the nominal window center. The document declares both conventions, records frame size/hop and estimator identity/parameters, and includes a fixture ID. Synthetic annotation CSVs use the same window-start key while their reference F0 is evaluated at the window center; a sidecar records both conventions and SHA-256 hashes.
+- **Rationale:** The estimator consumes a finite analysis window, so a single timestamp ambiguously conflates the frame's grid anchor with the nominal instant represented by the pitch estimate. Separate fields prevent silent alignment shifts in offline comparisons.
+- **Consequences:** Evaluators continue to join on the exact window-start grid key. Reports and human annotation adapters must preserve the center-reference semantics. This is experimental metadata only; UMEM time semantics remain under ADR-0008 review.
+
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
 - Exact audio decoder and file-format support.
