@@ -208,7 +208,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                     errors.append(f"event {event_id} source span sample rate does not match source")
                 duration_ns = source.get("duration_ns")
                 if _int64(duration_ns) and duration_ns >= 0 and _int64(sample_end) and _positive_integer(sample_rate):
-                    maximum_samples = duration_ns * sample_rate // 1_000_000_000
+                    maximum_samples = (duration_ns * sample_rate + 999_999_999) // 1_000_000_000
                     if sample_end > maximum_samples:
                         errors.append(f"event {event_id} source span exceeds source duration")
 
@@ -270,7 +270,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                     errors.append(f"event {event_id} expression curve times must be integer nanoseconds")
                 elif times != sorted(set(times)):
                     errors.append(f"event {event_id} expression curve times must be strictly increasing")
-                elif isinstance(start, int) and isinstance(end, int) and (times[0] < start or times[-1] > end):
+                elif _int64(start) and _int64(end) and (times[0] < start or times[-1] > end):
                     errors.append(f"event {event_id} expression curve points must lie within the event")
                 for point in points:
                     if isinstance(point, dict) and not _finite_number(point.get("value")):
