@@ -17,6 +17,10 @@ class UmemDraftSmokeTests(unittest.TestCase):
         self.assertEqual(document["schema_version"], "0.2-draft")
         self.assertIn("noteEvent", schema["$defs"])
         self.assertIn("sourceSpan", schema["$defs"])
+        self.assertEqual(schema["$defs"]["timestampNs"]["minimum"], -(2**63))
+        self.assertEqual(schema["$defs"]["timestampNs"]["maximum"], 2**63 - 1)
+        self.assertEqual(schema["$defs"]["sampleIndex"]["minimum"], 0)
+        self.assertEqual(schema["$defs"]["sampleIndex"]["maximum"], 2**63 - 1)
 
         for required in schema["required"]:
             self.assertIn(required, document)
