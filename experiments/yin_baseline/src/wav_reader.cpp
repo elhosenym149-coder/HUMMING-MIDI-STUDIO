@@ -40,8 +40,8 @@ WavAudio read_pcm16_mono_wav(const std::string& path) {
         throw std::runtime_error("Unable to open WAV input: " + path);
     }
 
-    const std::vector<unsigned char> bytes(
-        std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+    const std::vector<unsigned char> bytes{
+        std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
 
     if (bytes.size() < 12 || !has_id(bytes, 0, "RIFF") ||
         !has_id(bytes, 8, "WAVE")) {
