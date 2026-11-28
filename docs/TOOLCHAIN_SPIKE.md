@@ -24,7 +24,13 @@ A passing run proves that the configured runners can configure, compile, link, e
 - Windows x64: configure, build, CTest, fixture generation, reproducibility test, WAV-to-pitch tests — passed.
 - Ubuntu: same test sequence — passed.
 
-## Toolchain record
+## Toolchain record (successful run 102)
+
+| Runner | OS image | Compiler | CMake | Python |
+|---|---|---|---|---|
+| Ubuntu | Ubuntu 26.04.1 LTS / ubuntu-26.04 | GNU 15.2.0 | 4.5.1 | 3.12.16 |
+| Windows | Windows Server 2025 / windows-2025-vs2026 | MSVC 19.52.37029.0 | 4.5.0 | 3.12.10 |
+
 The workflow prints:
 - CMake version.
 - C++ compiler ID, version, and compiler path from CMake configuration.
