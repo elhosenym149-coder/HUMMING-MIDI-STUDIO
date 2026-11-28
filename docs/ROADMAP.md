@@ -8,13 +8,16 @@
 - [x] Draft traceable product requirements documented.
 - [x] UMEM v0 conceptual proposal documented.
 - [x] Stage 0 exit gates and remaining evidence recorded.
-- [ ] Inventory prototype artifacts with hashes and versions.
-- [ ] Confirm measurable acceptance thresholds and evaluation datasets.
-- [ ] Research candidate audio, pitch, MIDI, plugin, and ML technologies and licenses.
-- [ ] Resolve UMEM open schema decisions and approve a frozen contract.
-- [ ] Approve first vertical-slice implementation plan.
+- [x] Initial technology/license desk assessment documented (not dependency adoption).
+- [x] Initial evaluation protocol and corpus governance documented (corpus not yet assembled).
+- [x] UMEM v0.2 contract semantics proposed for review (not frozen).
+- [ ] Inventory prototype artifacts with hashes and versions; original archive must be reacquired.
+- [ ] Confirm measurable acceptance thresholds using a reviewed pilot corpus.
+- [ ] Complete exact-version/transitive-license review for any selected dependencies/models.
+- [ ] Freeze UMEM contract through reviewed ADR and schema tests.
+- [ ] Approve first vertical-slice implementation plan and toolchain.
 
-**Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale.
+**Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale and impact.
 
 ## Stage 1 — Offline Monophonic Voice-to-MIDI
 - [ ] Audio import and controlled capture.
