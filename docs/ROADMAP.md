@@ -16,8 +16,8 @@
 - [ ] Confirm measurable acceptance thresholds using a reviewed pilot corpus.
 - [ ] Complete exact-version/transitive-license review for any selected dependencies/models.
 - [ ] Freeze UMEM contract through reviewed ADR and schema tests.
-- [ ] Approve/freeze UMEM contract through reviewed ADR and schema tests.
-- [ ] Pass compiler/CI toolchain spike and authorize implementation start.
+- [x] Add cross-platform C++17/CMake toolchain spike and CI workflow (execution result pending).
+- [ ] Pass Windows and Ubuntu CI jobs, record toolchain versions, then authorize implementation start.
 
 **Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale and impact.
 
