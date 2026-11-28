@@ -38,7 +38,7 @@ def require_frequency(value: Any, context: str) -> float:
         raise ValueError(f"{context} frequency must be a positive finite number")
     try:
         frequency = float(value)
-    except (TypeError, ValueError) as error:
+    except (OverflowError, TypeError, ValueError) as error:
         raise ValueError(f"{context} frequency must be a positive finite number") from error
     if not math.isfinite(frequency) or frequency <= 0.0:
         raise ValueError(f"{context} frequency must be a positive finite number")
@@ -79,8 +79,14 @@ def evaluate(trajectory: dict[str, Any], ground_truth: dict[int, dict[str, Any]]
     if not isinstance(frames, list):
         raise ValueError("Trajectory must contain a frames array")
 
-    if not math.isfinite(gross_error_threshold_cents) or gross_error_threshold_cents < 0.0:
-        raise ValueError("Gross error threshold must be finite and non-negative")
+    if isinstance(gross_error_threshold_cents, bool) or not isinstance(gross_error_threshold_cents, (int, float)):
+        raise ValueError("Gross error threshold must be a finite non-negative number")
+    try:
+        threshold_is_finite = math.isfinite(gross_error_threshold_cents)
+    except (OverflowError, TypeError, ValueError):
+        threshold_is_finite = False
+    if not threshold_is_finite or gross_error_threshold_cents < 0.0:
+        raise ValueError("Gross error threshold must be a finite non-negative number")
 
     validated_truth: dict[int, dict[str, Any]] = {}
     for raw_time, raw_truth in ground_truth.items():
