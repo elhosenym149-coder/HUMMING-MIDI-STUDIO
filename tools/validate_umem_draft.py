@@ -187,9 +187,14 @@ def validate(document: dict[str, Any]) -> list[str]:
                     errors.append(f"event {event_id} expression curve requires at least two points")
                     continue
                 times = [point.get("time_ns") for point in points if isinstance(point, dict)]
-                if len(times) != len(points) or any(not isinstance(t, int) for t in times) or times != sorted(set(times)):
-                    errors.append(f"event {event_id} expression curve times must be strictly increasing integer nanoseconds")
-                if isinstance(start, int) and isinstance(end, int) and times and (times[0] < start or times[-1] > end):
+                valid_times = len(times) == len(points) and all(
+                    isinstance(t, int) and not isinstance(t, bool) for t in times
+                )
+                if not valid_times:
+                    errors.append(f"event {event_id} expression curve times must be integer nanoseconds")
+                elif times != sorted(set(times)):
+                    errors.append(f"event {event_id} expression curve times must be strictly increasing")
+                elif isinstance(start, int) and isinstance(end, int) and (times[0] < start or times[-1] > end):
                     errors.append(f"event {event_id} expression curve points must lie within the event")
                 for point in points:
                     if isinstance(point, dict) and not _finite_number(point.get("value")):
