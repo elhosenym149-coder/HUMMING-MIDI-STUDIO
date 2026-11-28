@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hms.invalid/schemas/umem-v0.2-draft.schema.json",
+  "title": "HMS UMEM v0.2 Draft",
+  "description": "Review-only schema. Not frozen and not a production contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_id", "timebase", "sources", "tracks", "provenance"],
+  "properties": {
+    "schema_version": { "const": "0.2-draft" },
+    "document_id": { "type": "string", "minLength": 1 },
+    "timebase": { "$ref": "#/$defs/timebase" },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "tracks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/track" }
+    },
+    "tempo_map": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tempoPoint" }
+    },
+    "interpretation": { "$ref": "#/$defs/interpretation" },
+    "provenance": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/provenance" }
+    },
+    "extensions": { "type": "object" }
+  },
+  "$defs": {
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "unit", "origin"],
+      "properties": {
+        "kind": { "const": "integer" },
+        "unit": { "const": "nanoseconds" },
+        "origin": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["audio", "drawing", "midi", "generated"] },
+        "sample_rate_hz": { "type": "integer", "minimum": 1 },
+        "channels": { "type": "integer", "minimum": 1 },
+        "duration_ns": { "type": "integer", "minimum": 0 },
+        "content_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "access_policy": { "enum": ["private", "restricted", "redistributable", "synthetic"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "audio" } }, "required": ["type"] },
+          "then": { "required": ["sample_rate_hz", "channels"] }
+        }
+      ]
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "events"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "role": { "type": "string", "minLength": 1 },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/noteEvent" }
+        }
+      }
+    },
+    "noteEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "origin", "start_ns", "end_ns", "pitch_cents_a4", "provenance_refs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "const": "note" },
+        "origin": { "enum": ["audio_analysis", "manual", "generated"] },
+        "start_ns": { "type": "integer" },
+        "end_ns": { "type": "integer" },
+        "pitch_cents_a4": { "type": "number" },
+        "frequency_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "midi_key_hint": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "velocity": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "confidence": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/confidence" }
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceSpan" }
+        },
+        "pitch_curve": { "$ref": "#/$defs/pitchCurve" },
+        "expression_curves": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/expressionCurve" }
+        },
+        "provenance_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "origin": { "const": "audio_analysis" } }, "required": ["origin"] },
+          "then": { "required": ["source_refs"], "properties": { "source_refs": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "sourceSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "start_sample", "end_sample", "sample_rate_hz"],
+      "properties": {
+        "source_id": { "type": "string", "minLength": 1 },
+        "start_sample": { "type": "integer", "minimum": 0 },
+        "end_sample": { "type": "integer", "minimum": 1 },
+        "sample_rate_hz": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value", "scale", "method", "method_version", "calibrated_probability"],
+      "properties": {
+        "kind": { "enum": ["pitch", "voicing", "onset", "event", "maqam"] },
+        "value": { "type": "number" },
+        "scale": { "type": "string", "minLength": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "method_version": { "type": "string", "minLength": 1 },
+        "calibrated_probability": { "type": "boolean" }
+      }
+    },
+    "pitchCurve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interpolation", "points"],
+      "properties": {
+        "interpolation": { "const": "linear" },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/pitchPoint" }
+        }
+      }
+    },
+    "pitchPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time_ns", "pitch_cents_a4"],
+      "properties": {
+        "time_ns": { "type": "integer" },
+        "pitch_cents_a4": { "type": "number" },
+        "frequency_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "confidence": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/confidence" }
+          ]
+        }
+      }
+    },
+    "expressionCurve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter", "unit", "interpolation", "points"],
+      "properties": {
+        "parameter": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string", "minLength": 1 },
+        "interpolation": { "const": "linear" },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/expressionPoint" }
+        }
+      }
+    },
+    "expressionPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time_ns", "value"],
+      "properties": {
+        "time_ns": { "type": "integer" },
+        "value": { "type": "number" }
+      }
+    },
+    "tempoPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time_ns", "bpm"],
+      "properties": {
+        "time_ns": { "type": "integer" },
+        "bpm": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maqam_id": { "type": "string" },
+        "tonic_cents_a4": { "type": "number" },
+        "tuning_profile_id": { "type": "string" },
+        "policy": { "enum": ["strict", "expressive", "raw"] }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "method", "method_version", "parameters"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "method_version": { "type": "string", "minLength": 1 },
+        "parameters": { "type": "object" },
+        "input_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
