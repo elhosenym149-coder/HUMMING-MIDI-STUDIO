@@ -68,6 +68,16 @@ class UmemDraftValidatorTests(unittest.TestCase):
         }]
         self.assertTrue(any("expression curve times must be integer" in error for error in validate(document)))
 
+    def test_signed_int64_event_time_overflow_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["end_ns"] = 2**63
+        self.assertTrue(any("start_ns < end_ns" in error for error in validate(document)))
+
+    def test_signed_int64_source_sample_overflow_is_rejected(self):
+        document = example_document()
+        document["tracks"][0]["events"][0]["source_refs"][0]["end_sample"] = 2**63
+        self.assertTrue(any("source span must satisfy" in error for error in validate(document)))
+
     def test_invalid_source_duration_is_rejected(self):
         document = example_document()
         document["sources"][0]["duration_ns"] = -1
