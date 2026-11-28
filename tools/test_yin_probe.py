@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import statistics
 import sys
 import tempfile
 import wave
@@ -54,6 +55,44 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as temporary:
         temporary_dir = Path(temporary)
+
+        tone_trajectory_path = temporary_dir / "tone_trajectory.json"
+        run_probe(
+            probe,
+            fixture_dir / "tone_220.wav",
+            "--trajectory-json",
+            str(tone_trajectory_path),
+        )
+        tone_trajectory = json.loads(tone_trajectory_path.read_text(encoding="utf-8"))
+        tone_frames = tone_trajectory["frames"]
+        if not tone_frames or not all(frame["voiced"] for frame in tone_frames):
+            raise AssertionError("Stable tone trajectory should retain voiced frames")
+        if any(frame["f0_hz"] is None or frame["pitch_cents_a4"] is None for frame in tone_frames):
+            raise AssertionError("Voiced trajectory frames must preserve Hz and continuous cents")
+
+        glide_path = temporary_dir / "glide_trajectory.json"
+        run_probe(probe, fixture_dir / "glide_220_330.wav", "--trajectory-json", str(glide_path))
+        glide_frames = [frame for frame in json.loads(glide_path.read_text())["frames"] if frame["voiced"]]
+        if len(glide_frames) < 10:
+            raise AssertionError("Glide should retain a usable voiced trajectory")
+        first_glide = statistics.median(frame["f0_hz"] for frame in glide_frames[:5])
+        last_glide = statistics.median(frame["f0_hz"] for frame in glide_frames[-5:])
+        if last_glide <= first_glide + 40.0:
+            raise AssertionError("Ascending glide was not preserved in the pitch trajectory")
+
+        vibrato_path = temporary_dir / "vibrato_trajectory.json"
+        run_probe(probe, fixture_dir / "vibrato_220.wav", "--trajectory-json", str(vibrato_path))
+        vibrato_frames = [frame for frame in json.loads(vibrato_path.read_text())["frames"] if frame["voiced"]]
+        if len(vibrato_frames) < 10:
+            raise AssertionError("Vibrato should retain a usable voiced trajectory")
+        vibrato_values = [frame["f0_hz"] for frame in vibrato_frames]
+        if min(vibrato_values) < 190.0 or max(vibrato_values) > 250.0:
+            raise AssertionError("Vibrato trajectory is outside the expected pitch region")
+        if any(
+            right["time_ns"] <= left["time_ns"]
+            for left, right in zip(tone_frames, tone_frames[1:])
+        ):
+            raise AssertionError("Trajectory timestamps must be strictly increasing")
         stereo_path = temporary_dir / "unsupported_stereo.wav"
         with wave.open(str(stereo_path), "wb") as wav:
             wav.setnchannels(2)
