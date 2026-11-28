@@ -113,6 +113,12 @@ int main(int argc, char** argv) {
             }
             trajectory << std::fixed << std::setprecision(9);
             trajectory << "{\n  \"schema\": \"hms.pitch_trajectory.experimental.v0\",\n"
+                       << "  \"estimator\": {\"name\": \"HMS experimental YIN\", \"version\": \"0.1.0\", \"parameters\": {\"minimum_frequency_hz\": " << config.minimum_frequency_hz
+                       << ", \"maximum_frequency_hz\": " << config.maximum_frequency_hz
+                       << ", \"threshold\": " << config.threshold
+                       << ", \"maximum_accepted_cmnd\": " << config.maximum_accepted_cmnd
+                       << ", \"minimum_rms\": " << config.minimum_rms << "}},\n"
+                       << "  \"frame_time_reference\": \"window_start\",\n"
                        << "  \"source\": {\"sample_rate_hz\": " << audio.sample_rate_hz
                        << ", \"sample_count\": " << audio.mono_samples.size() << "},\n"
                        << "  \"frame_size_samples\": " << frame_size
