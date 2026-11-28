@@ -197,6 +197,7 @@ def main() -> int:
             "minimum_voiced_probability": args.minimum_voiced_probability,
         },
         "fixture_manifest_version": manifest.get("manifest_version"),
+        "fixture_manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
         "fixtures": records,
         "limitations": [
             "Offline comparator only; not an HMS runtime dependency.",
