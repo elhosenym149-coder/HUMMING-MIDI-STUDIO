@@ -10,7 +10,7 @@ The full two-platform workflow now runs on pull requests and manual dispatch, ra
 - Added frame-aligned synthetic annotations and a Python evaluation harness for voicing and pitch metrics.
 - Hardened validation for signed-int64 nanosecond timestamps, strictly increasing frame order, boolean voicing flags, finite positive F0 on voiced frames, and null F0 on unvoiced frames.
 - Added negative-input tests for duplicate/out-of-order timestamps and malformed voicing/frequency values.
-- CI installs the hash-pinned test-only Draft 2020-12 validator set, runs full schema/example validation, and compile-checks all Python files in tools/ and tests/ before test discovery.
+- CI installs the hash-pinned test-only Draft 2020-12 validator set, runs `pip check` and records `pip freeze`, compile-checks all Python files in tools/ and tests/, and runs full schema/example validation during unit-test discovery.
 - The latest evaluator, UMEM validator, timestamp metadata, and expanded negative-test changes are committed but have **not yet passed a fresh Windows/Ubuntu CI run**. The previous successful run below predates these changes.
 
 ## Scope
