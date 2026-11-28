@@ -26,7 +26,6 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Experimental MIDI projection | Tested | Two-note synthetic phrase exported to MIDI 1.0 Type 0; independent parser verifies keys, timing, note pairs, and projection-loss report on Windows/Ubuntu |
 | Real human humming | Not tested | No consented/annotated human corpus available |
 | pYIN / CREPE comparison | Exploratory pYIN tested | librosa 0.11.0 synthetic comparison documented; repeat with current 1.0.1 and evaluate CREPE on annotated corpus |
-
 | UMEM v0.2 draft schema/reference validator | Implemented + tested as research tooling | Example and negative semantic cases pass; not a production C++ validator or full JSON Schema validator |
 | UMEM production contract | Proposed | v0.2 semantics draft; not frozen or implemented |
 | Note segmentation / MIDI export | Not implemented | No production event inference or MIDI writer |
