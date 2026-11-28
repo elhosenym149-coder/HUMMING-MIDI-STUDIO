@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 import statistics
 import sys
@@ -40,7 +41,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture-dir", type=Path, required=True)
     args = parser.parse_args()
-    probe = locate_probe(Path(__file__).resolve().parents[1])
+    root = Path(__file__).resolve().parents[1]
+    probe = locate_probe(root)
+    segmenter = root / "tools" / "segment_note_hypotheses.py"
     fixture_dir = args.fixture_dir
 
     checks = (
@@ -94,6 +97,72 @@ def main() -> int:
             for left, right in zip(tone_frames, tone_frames[1:])
         ):
             raise AssertionError("Trajectory timestamps must be strictly increasing")
+
+        def segment(trajectory_path: Path, output_path: Path) -> dict[str, object]:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(segmenter),
+                    "--trajectory-json",
+                    str(trajectory_path),
+                    "--output",
+                    str(output_path),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            return json.loads(output_path.read_text(encoding="utf-8"))
+
+        phrase_trajectory_path = temporary_dir / "two_note_trajectory.json"
+        run_probe(
+            probe,
+            fixture_dir / "two_note_phrase.wav",
+            "--trajectory-json",
+            str(phrase_trajectory_path),
+        )
+        phrase_hypotheses = segment(
+            phrase_trajectory_path,
+            temporary_dir / "two_note_hypotheses.json",
+        )["hypotheses"]
+        if len(phrase_hypotheses) != 2:
+            raise AssertionError(f"Expected two separated note hypotheses, got {len(phrase_hypotheses)}")
+        phrase_pitches = sorted(item["median_f0_hz"] for item in phrase_hypotheses)
+        if abs(1200.0 * math.log2(phrase_pitches[0] / 220.0)) > 15.0:
+            raise AssertionError("First note hypothesis is not near 220 Hz")
+        if abs(1200.0 * math.log2(phrase_pitches[1] / 330.0)) > 15.0:
+            raise AssertionError("Second note hypothesis is not near 330 Hz")
+
+        glide_hypotheses = segment(
+            glide_path,
+            temporary_dir / "glide_hypotheses.json",
+        )["hypotheses"]
+        if len(glide_hypotheses) != 1:
+            raise AssertionError("A continuous glide should remain one note hypothesis")
+        glide_curve = glide_hypotheses[0]["pitch_curve"]
+        if glide_curve[-1]["frequency_hz"] <= glide_curve[0]["frequency_hz"]:
+            raise AssertionError("Glide note hypothesis must preserve ascending pitch curve")
+
+        vibrato_hypotheses = segment(
+            vibrato_path,
+            temporary_dir / "vibrato_hypotheses.json",
+        )["hypotheses"]
+        if len(vibrato_hypotheses) != 1:
+            raise AssertionError("Vibrato should remain one note hypothesis")
+        silence_trajectory_path = temporary_dir / "silence_trajectory.json"
+        run_probe(
+            probe,
+            fixture_dir / "silence.wav",
+            "--trajectory-json",
+            str(silence_trajectory_path),
+        )
+        silence_hypotheses = segment(
+            silence_trajectory_path,
+            temporary_dir / "silence_hypotheses.json",
+        )["hypotheses"]
+        if silence_hypotheses:
+            raise AssertionError("Silence must not produce note hypotheses")
+
         stereo_path = temporary_dir / "unsupported_stereo.wav"
         with wave.open(str(stereo_path), "wb") as wav:
             wav.setnchannels(2)
