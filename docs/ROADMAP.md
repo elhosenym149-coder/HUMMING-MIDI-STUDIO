@@ -18,6 +18,7 @@
 - [ ] Freeze UMEM contract through reviewed ADR and schema tests.
 - [x] Add cross-platform C++17/CMake toolchain spike and CI workflow (execution result pending).
 - [x] Add deterministic synthetic WAV fixture generator and reproducibility test (human-vocal corpus still pending).
+- [x] Add isolated experimental YIN baseline and controlled-signal tests (not production-adopted).
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
 - [ ] Record exact compiler/CMake versions from the updated CI logs, then authorize implementation start.
 
