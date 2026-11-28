@@ -7,6 +7,8 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
+import wave
 from pathlib import Path
 
 
@@ -49,7 +51,37 @@ def main() -> int:
     for filename, options in checks:
         report = run_probe(probe, fixture_dir / filename, *options)
         print(f"{filename}: {json.dumps(report, sort_keys=True)}")
-    print("End-to-end WAV-to-pitch fixture checks passed")
+
+    with tempfile.TemporaryDirectory() as temporary:
+        temporary_dir = Path(temporary)
+        stereo_path = temporary_dir / "unsupported_stereo.wav"
+        with wave.open(str(stereo_path), "wb") as wav:
+            wav.setnchannels(2)
+            wav.setsampwidth(2)
+            wav.setframerate(44_100)
+            wav.writeframes(b"\\x00\\x00\\x00\\x00" * 2048)
+
+        pcm8_path = temporary_dir / "unsupported_pcm8.wav"
+        with wave.open(str(pcm8_path), "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(1)
+            wav.setframerate(44_100)
+            wav.writeframes(b"\\x80" * 2048)
+
+        malformed_path = temporary_dir / "malformed.wav"
+        malformed_path.write_bytes(b"not a RIFF/WAVE file")
+
+        for unsupported in (stereo_path, pcm8_path, malformed_path):
+            result = subprocess.run(
+                [str(probe), "--input", str(unsupported)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode == 0:
+                raise AssertionError(f"Unsupported input was accepted: {unsupported.name}")
+            print(f"{unsupported.name}: rejected as expected")
+
+    print("End-to-end WAV-to-pitch and invalid-input checks passed")
     return 0
 
 
