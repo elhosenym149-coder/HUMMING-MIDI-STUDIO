@@ -6,6 +6,12 @@
 ## Trigger policy
 The full two-platform workflow now runs on pull requests and manual dispatch, rather than every push to `main`. This avoids burning private-repository Actions minutes during multi-file documentation updates. The last fully successful end-to-end run is recorded below; the latest expanded evaluator tests require a manual/PR rerun.
 
+## Expanded evaluator integration (2026-11-28)
+- Added frame-aligned synthetic annotations and a Python evaluation harness for voicing and pitch metrics.
+- Hardened validation for signed-int64 nanosecond timestamps, strictly increasing frame order, boolean voicing flags, finite positive F0 on voiced frames, and null F0 on unvoiced frames.
+- Added negative-input tests for duplicate/out-of-order timestamps and malformed voicing/frequency values.
+- These latest evaluator changes are committed but have **not yet passed a fresh Windows/Ubuntu CI run**. The previous successful run below predates this expanded integration.
+
 ## Scope
 - CMake 3.20 or newer.
 - C++17 required, compiler extensions disabled.
