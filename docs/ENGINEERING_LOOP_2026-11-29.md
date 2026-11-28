@@ -27,7 +27,7 @@ These are source/structure checks only. They are not a substitute for executing 
 
 ## 3. Test inventory
 
-The repository currently contains **72 Python test methods** across the seven `tests/test_*.py` modules. This is a static inventory count, not a passing-test count.
+The repository currently contains **74 Python test methods** across the seven `tests/test_*.py` modules. This is a static inventory count, not a passing-test count.
 
 ## 4. Verification boundary
 
