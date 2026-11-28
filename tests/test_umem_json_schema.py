@@ -39,6 +39,13 @@ class UmemJsonSchemaTests(unittest.TestCase):
         document["tracks"][0]["events"][0]["unrecognized_field"] = "not allowed"
         self.assertTrue(list(self.validator.iter_errors(document)))
 
+    def test_declared_zero_to_one_confidence_scale_is_bounded_when_uncalibrated(self):
+        document = copy.deepcopy(self.example)
+        confidence = document["tracks"][0]["events"][0]["confidence"]
+        confidence["value"] = 1.2
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+
     def test_calibrated_confidence_requires_probability_scale_and_range(self):
         document = copy.deepcopy(self.example)
         confidence = document["tracks"][0]["events"][0]["confidence"]
