@@ -112,38 +112,38 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("Unable to create trajectory JSON: " + args.trajectory_json);
             }
             trajectory << std::fixed << std::setprecision(9);
-            trajectory << "{\\n  \\"schema\\": \\"hms.pitch_trajectory.experimental.v0\\",\\n"
-                       << "  \\"source\\": {\\"sample_rate_hz\\": " << audio.sample_rate_hz
-                       << ", \\"sample_count\\": " << audio.mono_samples.size() << "},\\n"
-                       << "  \\"frame_size_samples\\": " << frame_size
-                       << ", \\"hop_size_samples\\": " << hop_size << ",\\n"
-                       << "  \\"frames\\": [\\n";
+            trajectory << "{\n  \"schema\": \"hms.pitch_trajectory.experimental.v0\",\n"
+                       << "  \"source\": {\"sample_rate_hz\": " << audio.sample_rate_hz
+                       << ", \"sample_count\": " << audio.mono_samples.size() << "},\n"
+                       << "  \"frame_size_samples\": " << frame_size
+                       << ", \"hop_size_samples\": " << hop_size << ",\n"
+                       << "  \"frames\": [\n";
             for (std::size_t index = 0; index < frame_records.size(); ++index) {
                 const auto& record = frame_records[index];
                 const auto time_ns = static_cast<std::uint64_t>(
                     static_cast<long double>(record.start_sample) * 1000000000.0L /
                     static_cast<long double>(audio.sample_rate_hz));
-                trajectory << "    {\\"start_sample\\": " << record.start_sample
-                           << ", \\"time_ns\\": " << time_ns
-                           << ", \\"voiced\\": " << (record.estimate.voiced ? "true" : "false")
-                           << ", \\"f0_hz\\": ";
+                trajectory << "    {\"start_sample\": " << record.start_sample
+                           << ", \"time_ns\": " << time_ns
+                           << ", \"voiced\": " << (record.estimate.voiced ? "true" : "false")
+                           << ", \"f0_hz\": ";
                 if (record.estimate.voiced) {
                     trajectory << record.estimate.frequency_hz;
                 } else {
                     trajectory << "null";
                 }
-                trajectory << ", \\"pitch_cents_a4\\": ";
+                trajectory << ", \"pitch_cents_a4\": ";
                 if (record.estimate.voiced) {
                     trajectory << 1200.0 * std::log2(record.estimate.frequency_hz / 440.0);
                 } else {
                     trajectory << "null";
                 }
-                trajectory << ", \\"confidence\\": " << record.estimate.confidence
-                           << ", \\"rms\\": " << record.estimate.rms << "}";
+                trajectory << ", \"confidence\": " << record.estimate.confidence
+                           << ", \"rms\": " << record.estimate.rms << "}";
                 if (index + 1 < frame_records.size()) trajectory << ",";
-                trajectory << "\\n";
+                trajectory << "\n";
             }
-            trajectory << "  ]\\n}\\n";
+            trajectory << "  ]\n}\n";
             if (!trajectory) {
                 throw std::runtime_error("Failed while writing trajectory JSON");
             }
