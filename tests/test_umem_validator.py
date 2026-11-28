@@ -89,6 +89,12 @@ class UmemDraftValidatorTests(unittest.TestCase):
         errors = validate(document)
         self.assertTrue(any("unknown provenance id" in error for error in errors))
 
+    def test_unhashable_track_id_is_rejected_without_crashing(self):
+        document = example_document()
+        document["tracks"][0]["id"] = ["not-a-track-id"]
+        errors = validate(document)
+        self.assertTrue(any("track" in error for error in errors))
+
     def test_unhashable_source_id_is_rejected_without_crashing(self):
         document = example_document()
         document["sources"][0]["id"] = ["not-a-string-id"]
