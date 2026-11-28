@@ -25,7 +25,7 @@
 | G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; synthetic fixture generator added; consented pilot corpus, human annotations, and thresholds pending |
 | G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
 | G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed boundaries documented; formal ADR confirmation pending |
-| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; toolchain spike committed and CI execution pending; production implementation not authorized yet |
+| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; toolchain spike passed on Windows and Ubuntu (C++ configure/build/CTest and Python fixture reproducibility); exact version logging is being added; production implementation not authorized yet |
 
 ## 3. Current technical direction (not final adoption)
 1. Framework-independent native C++ core; C++17 is the starting compatibility baseline.
@@ -47,7 +47,7 @@
 - Documentation does not mean the product is implemented.
 - The historical prototype is not accepted as production architecture.
 - No library, model, dataset, or external code is adopted by this review.
-- No production build, audio/DSP test, latency, audio-quality, or FL Studio result is claimed. The minimal toolchain CI run is pending.
+- No production audio build, DSP test, latency, audio-quality, or FL Studio result is claimed. The minimal cross-platform toolchain CI passed; compiler/CMake version capture remains pending.
 - The evaluation corpus and thresholds do not yet exist.
 
 ## 6. Closure rule
