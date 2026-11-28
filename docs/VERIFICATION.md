@@ -23,7 +23,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Experimental WAV reader | Tested | Mono PCM16 WAV accepted; malformed RIFF/WAVE, stereo PCM16, and mono PCM8 rejected |
 | Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents; silence/noise remain unvoiced |
 | Experimental note hypotheses | Tested | Two-note separated phrase yields two hypotheses; glide/vibrato remain one expressive hypothesis; silence yields none |
-| Experimental MIDI projection | Implemented; CI pending | Nearest-semitone MIDI 1.0 projection with explicit loss report and independent parse-back test |
+| Experimental MIDI projection | Tested | Two-note synthetic phrase exported to MIDI 1.0 Type 0; independent parser verifies keys, timing, note pairs, and projection-loss report on Windows/Ubuntu |
 | Real human humming | Not tested | No consented/annotated human corpus available |
 | pYIN / CREPE comparison | Not tested | Candidates only; no identical-fixture comparator run recorded |
 | UMEM v0.2 draft schema/reference validator | Implemented + tested as research tooling | Example and negative semantic cases pass; not a production C++ validator or full JSON Schema validator |
