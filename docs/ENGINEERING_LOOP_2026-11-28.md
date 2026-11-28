@@ -46,6 +46,9 @@ The expanded Python unit-test files now contain 64 test methods in total across 
 6. Continue UMEM contract review; do not freeze it without an explicit architecture decision.
 
 
+## Static review addendum — YIN numeric configuration
+
+A further source review found that `estimate_yin` validated parameter ordering but did not explicitly reject non-finite configuration values before floating-point lag calculations and integer conversion. The estimator now rejects non-finite configuration parameters and checks calculated lag bounds before converting to `size_t`. Regression cases cover NaN/infinite sample rates and a finite but implausibly small minimum frequency. The C++ changes are committed but have not been compiled or executed because the runner-dispatch issue remains unresolved.
 ## 5. Follow-up review and CI dispatch investigation
 
 1. Inspected the actual job records for runs 169–171. All six Windows/Ubuntu jobs terminated in approximately 2–3 seconds with `runner_id=0`, an empty runner name, and no steps. The latest job-log request returned `BlobNotFound`. The failure is pre-runner; no compiler, dependency, or HMS test command ran.
