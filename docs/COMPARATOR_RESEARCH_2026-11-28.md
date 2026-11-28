@@ -18,7 +18,7 @@
 - No result in this document is a benchmark result for version 1.0.1.
 
 ### Next reproducible run
-Run the existing script in an isolated Python >=3.12 environment with exact package versions recorded. Compare identical fixture hashes and explicitly record frame length 2048, hop 512, fmin 80 Hz, fmax 800 Hz, resolution 0.05 semitone, center=False, and voiced-probability threshold 0.5. Do not change these settings silently between versions.
+Run `python tools/compare_pyin.py --fixture-dir build/fixtures --require-librosa-version 1.0.1 --output build/pyin-1.0.1-report.json` in an isolated Python >=3.12 environment. The script now applies the shared HMS frame-level evaluator to each pYIN trajectory, checks frame count/alignment, records exact librosa/NumPy/Python versions, fixture and manifest SHA-256 values, per-fixture runtime, and the explicit window-start/window-center convention. Defaults are frame length 2048, hop 512, fmin 80 Hz, fmax 800 Hz, resolution 0.05 semitone, center=False, and voiced-probability threshold 0.5. Do not change these settings silently between versions.
 
 ## 2. CREPE
 
