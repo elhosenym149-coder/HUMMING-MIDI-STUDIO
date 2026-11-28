@@ -53,7 +53,7 @@ def main() -> int:
     for fixture_id in fixtures:
         path = args.fixture_dir / f"{fixture_id}.wav"
         audio, sample_rate = librosa.load(path, sr=None, mono=True)
-        f0, voiced_flag, voiced_probability = librosa.pyin(
+        f0, _voiced_flag, voiced_probability = librosa.pyin(
             audio,
             fmin=args.minimum_frequency,
             fmax=args.maximum_frequency,
@@ -67,7 +67,6 @@ def main() -> int:
 
         raw_mask = np.isfinite(f0)
         gated_mask = raw_mask & (voiced_probability >= args.minimum_voiced_probability)
-        raw_values = f0[raw_mask]
         gated_values = f0[gated_mask]
         record = {
             "fixture_id": fixture_id,
