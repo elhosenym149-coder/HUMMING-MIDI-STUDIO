@@ -25,6 +25,32 @@ class UmemDraftSmokeTests(unittest.TestCase):
         for required in schema["required"]:
             self.assertIn(required, document)
 
+    def test_all_local_definition_references_resolve(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        references = []
+
+        def visit(value):
+            if isinstance(value, dict):
+                reference = value.get("$ref")
+                if isinstance(reference, str) and reference.startswith("#/$defs/"):
+                    references.append(reference.removeprefix("#/$defs/"))
+                for child in value.values():
+                    visit(child)
+            elif isinstance(value, list):
+                for child in value:
+                    visit(child)
+
+        visit(schema)
+        for definition in references:
+            self.assertIn(definition, schema["$defs"])
+
+    def test_schema_declares_closed_objects_for_contract_envelope(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        self.assertFalse(schema["additionalProperties"])
+        self.assertFalse(schema["$defs"]["noteEvent"]["additionalProperties"])
+        self.assertFalse(schema["$defs"]["sourceSpan"]["additionalProperties"])
+        self.assertEqual(schema["$defs"]["pitchCurve"]["properties"]["interpolation"]["const"], "linear")
+
     def test_example_resolves_audio_and_provenance_references(self):
         document = json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
         source_ids = {source["id"] for source in document["sources"]}
