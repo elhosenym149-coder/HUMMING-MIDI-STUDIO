@@ -3,6 +3,8 @@
 **Version:** Conceptual proposal 0.1  
 **Status:** Proposed contract for architecture review; not frozen and not implemented.
 
+> A detailed semantics proposal has since been drafted in [UMEM_CONTRACT_DECISIONS.md](UMEM_CONTRACT_DECISIONS.md). That document proposes cents relative to A4, nanosecond timeline coordinates, curve ownership, event lifecycle, confidence/provenance rules, MIDI projection boundaries, and JSON serialization. It remains a review draft pending ADR approval and schema tests.
+
 ## 1. Purpose
 UMEM is the canonical, DAW-independent representation between analysis/interpretation engines and musical output. It preserves what was observed, inferred, and interpreted. MIDI is an output target, not the only internal truth.
 
@@ -61,7 +63,6 @@ Confidence is method-specific and is not automatically a calibrated probability.
 A MIDI adapter maps UMEM to target capabilities: basic note-on/off; pitch bend and channel allocation; MPE or other per-note expression where supported; documented fallback/quantization where unsupported. Projection reports lossy conversions and never mutates source UMEM.
 
 ## 12. Illustrative example (not a finalized serialization schema)
-
 ~~~json
 {
   "schema_version": "0.1-draft",
@@ -96,14 +97,7 @@ A MIDI adapter maps UMEM to target capabilities: basic note-on/off; pitch bend a
 ~~~
 
 ## 13. Decisions required before schema freeze
-- Primary canonical pitch unit and reference convention.
-- Canonical time representation and tempo-map semantics.
-- Whether note-owned curves are nested, referenced, or both.
-- Curve interpolation and sampling/resampling rules.
-- Event hypothesis lifecycle and editing semantics.
-- Maqam definition/version registry and modulation representation.
-- MPE, channel allocation, and fallback projection rules.
-- Serialization format, validation, and migration policy.
+Detailed proposals and their rationale are maintained in UMEM_CONTRACT_DECISIONS.md. Remaining review items include signed timestamp semantics, mandatory source sample references, exact validator implementation, and whether cubic interpolation belongs in v0.
 
 ## 14. Acceptance tests for UMEM v0
 - Round-trip serialization preserves defined fields.
