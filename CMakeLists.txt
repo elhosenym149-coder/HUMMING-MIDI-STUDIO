@@ -9,9 +9,6 @@ project(HummingMidiStudioToolchainSpike
 message(STATUS "HMS C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
-message(STATUS "HMS C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
-message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
-
 include(CTest)
 
 add_executable(hms_toolchain_probe src/toolchain_probe.cpp)
