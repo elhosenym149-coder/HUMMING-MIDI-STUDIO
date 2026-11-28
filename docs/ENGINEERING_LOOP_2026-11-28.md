@@ -26,7 +26,7 @@
 - `experiments/yin_baseline/src/yin_probe.cpp` and `tools/test_yin_probe.py`
 - Evaluation, comparator, toolchain, Stage 0, and decision-log documentation.
 
-The newly expanded Python unit-test files contain 60 test methods in total across the UMEM validator, pitch evaluator, schema-reference checks, synthetic annotation metadata, and pYIN alignment tests. This is a test inventory count, **not a passing test result**.
+The expanded Python unit-test files now contain 64 test methods in total across the UMEM validator, pitch evaluator, schema-reference checks, synthetic annotation metadata, and pYIN alignment tests. Four additional pYIN comparator tests were added during the follow-up review. This is a test inventory count, **not a passing test result**.
 
 ## 3. Verification state
 
@@ -44,3 +44,15 @@ The newly expanded Python unit-test files contain 60 test methods in total acros
 4. Run pYIN 1.0.1 in an isolated Python 3.12+ environment using `--require-librosa-version 1.0.1`; retain the JSON report and compare against HMS YIN on identical fixture hashes.
 5. Review CREPE model-weight provenance and licensing before any execution/adoption.
 6. Continue UMEM contract review; do not freeze it without an explicit architecture decision.
+
+
+## 5. Follow-up review and CI dispatch investigation
+
+1. Inspected the actual job records for runs 169–171. All six Windows/Ubuntu jobs terminated in approximately 2–3 seconds with `runner_id=0`, an empty runner name, and no steps. The latest job-log request returned `BlobNotFound`. The failure is pre-runner; no compiler, dependency, or HMS test command ran.
+2. Checked GitHub's public status history for 2026-11-28: no Actions incident was reported on that date at the time checked. This does not rule out owner-account billing, repository policy, or an account-specific dispatch restriction.
+3. Added `docs/CI_RUNNER_DISPATCH_INCIDENT_2026-11-28.md` with exact run/job evidence, a cautious root-cause assessment, and the required owner-side billing/policy/annotation checks. No repeated marker PR was created.
+4. Static review of `tools/compare_pyin.py` found that its frame adapter trusted pYIN's numeric ranges and direct callers' frame configuration. It now rejects invalid sample/frame/hop settings, non-finite/out-of-range probability thresholds, non-positive or infinite F0 values, out-of-range finite voiced probabilities, and numeric conversion overflow. The pYIN unit tests now cover these cases, including extreme integers.
+5. Updated `docs/VERIFICATION.md` so the latest expanded evaluator and UMEM suite is explicitly pending execution rather than implying that the new tests passed.
+
+**Verification boundary:** These latest edits and the newly added pYIN tests have not been executed. The GitHub Actions runner-dispatch blocker remains unresolved and must not be represented as an HMS code failure or a passing test run.
+
