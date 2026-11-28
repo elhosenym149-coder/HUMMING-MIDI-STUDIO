@@ -12,6 +12,7 @@
 - Initial comparative technology and licensing assessment.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
 - UMEM v0.2 contract-semantics proposal.
+- Minimal C++17/CMake toolchain probe, CTest contract test, and Windows/Ubuntu GitHub Actions workflow.
 
 ## 2. Gate status
 | Gate | Required evidence | Current status |
@@ -23,7 +24,7 @@
 | G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; pilot corpus, annotations, and thresholds pending |
 | G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
 | G0-07 Architecture approval | Review module boundaries, live/offline split, DAW boundaries | Proposed boundaries documented; formal ADR confirmation pending |
-| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; compiler/CI spike and authorization to start implementation pending |
+| G0-08 Implementation plan | Approved vertical slice, repository structure, build/test strategy | Detailed plan drafted in VERTICAL_SLICE_PLAN.md; toolchain spike committed and CI execution pending; production implementation not authorized yet |
 
 ## 3. Current technical direction (not final adoption)
 1. Framework-independent native C++ core; C++17 is the starting compatibility baseline.
@@ -36,7 +37,7 @@
 ## 4. Next execution sequence
 1. Reacquire the original prototype archive and record SHA-256, size, source, and exact contents.
 2. Create synthetic pitch fixtures and the annotation/manifest tooling.
-3. Establish Windows compiler/build/CI feasibility and a minimal native project skeleton only after the UMEM contract review.
+3. Complete Windows/Ubuntu toolchain spike; review compiler/CMake versions and logs.
 4. Compare YIN baseline, pYIN, and CREPE on identical fixtures.
 5. Finalize UMEM schema, serialization validator, and contract tests.
 6. Approve the first vertical-slice task plan linked to HMS-REQ IDs.
@@ -45,7 +46,7 @@
 - Documentation does not mean the product is implemented.
 - The historical prototype is not accepted as production architecture.
 - No library, model, dataset, or external code is adopted by this review.
-- No build, automated test, latency, audio-quality, or FL Studio result is claimed.
+- No production build, audio/DSP test, latency, audio-quality, or FL Studio result is claimed. The minimal toolchain CI run is pending.
 - The evaluation corpus and thresholds do not yet exist.
 
 ## 6. Closure rule
