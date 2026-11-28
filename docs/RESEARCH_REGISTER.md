@@ -48,6 +48,10 @@
 | Drawing | Map geometry, speed, curvature to musical gestures? | Reproducible gesture suite |
 | Plugin framework | Best support for audio/MIDI/host workflows? | Build, license, host review |
 
+## Experimental pitch estimator
+- Isolated C++17 YIN baseline and controlled synthetic tests: [YIN_BASELINE_EXPERIMENT.md](YIN_BASELINE_EXPERIMENT.md).
+- This is an experiment only; it is not the selected or production estimator. Real humming evaluation and comparator benchmarks remain pending.
+
 ## Synthetic fixture tooling
 - Deterministic WAV fixture generator and reproducibility test: [SYNTHETIC_FIXTURES.md](SYNTHETIC_FIXTURES.md).
 - Fixtures are synthetic-only plumbing/algorithm test inputs, not a substitute for human humming recordings or musician-reviewed annotations.
