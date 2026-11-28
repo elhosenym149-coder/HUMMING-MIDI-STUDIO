@@ -44,6 +44,13 @@
 - **Rationale:** These choices preserve microtonal pitch, sample provenance, deterministic time conversion, clear curve ownership, and a manageable first implementation.
 - **Consequences:** See UMEM_CONTRACT_DECISIONS.md. Contract approval, schema validation, and round-trip tests are still required before freezing production interfaces.
 
+## ADR-0009 — UMEM JSON serialization library candidate
+- **Status:** Proposed candidate; not adopted | **Date:** 2026-11-28
+- **Decision proposal:** Evaluate nlohmann/json v3.12.0 as the UMEM JSON parser/serializer, with project-owned semantic validation and no separate JSON Schema runtime dependency in the first slice.
+- **Evidence:** Official v3.12.0 release and tag-specific MIT license inspected; release asset SHA-256 values recorded in TECHNOLOGY_ASSESSMENT.md.
+- **Rationale:** Header-only C++ library with a permissive MIT license and C++17 support; keeps serialization implementation manageable without making the UMEM domain depend on the parser API.
+- **Consequences:** No dependency is adopted by this proposal. Before adoption, choose vendoring or package management, verify archive/signature/checksum, record notices, and test Windows/Ubuntu builds. UMEM invariants must be validated independently of JSON parsing.
+
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
 - Exact audio decoder and file-format support.
