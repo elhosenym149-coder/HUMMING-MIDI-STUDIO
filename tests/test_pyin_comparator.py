@@ -38,7 +38,7 @@ class PyinComparatorAlignmentTests(unittest.TestCase):
 
     def test_glide_reference_is_sampled_at_window_center(self):
         report = build_aligned_metrics(
-            [222.55328798],
+            [222.55419501],
             [0.99],
             44_100,
             2048,
