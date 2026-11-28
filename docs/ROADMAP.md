@@ -19,7 +19,7 @@
 - [x] Add cross-platform C++17/CMake toolchain spike and CI workflow (execution result pending).
 - [x] Add deterministic synthetic WAV fixture generator and reproducibility test (human-vocal corpus still pending).
 - [x] Add isolated experimental YIN baseline and controlled-signal tests (passed Windows/Ubuntu CI; not production-adopted).
-- [ ] Complete end-to-end WAV reader / YIN probe CI and malformed-input tests.
+- [x] Complete end-to-end WAV reader / YIN probe CI, continuous-pitch trajectory checks, and malformed-input rejection tests (Windows/Ubuntu).
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
 - [ ] Record exact compiler/CMake versions from the updated CI logs, then authorize implementation start.
 
