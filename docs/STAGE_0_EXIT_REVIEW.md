@@ -17,7 +17,7 @@
 - Experimental MIDI 1.0 projection and independent parse-back tests pass on Windows and Ubuntu; two synthetic notes map to MIDI keys 57 and 64 with explicit projection-loss reporting. No FL Studio test is claimed.
 - Successful end-to-end MIDI run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
-- Dependency-free frame-level pitch/voicing evaluation harness and positive/negative unit tests; initial CI tests passed, latest expanded timestamp cases checked locally; real annotations and numeric acceptance thresholds remain pending.
+- Dependency-free frame-level pitch/voicing evaluation harness and positive/negative unit tests; deterministic synthetic annotation generation and end-to-end metric checks have been added, with cross-platform CI validation pending; real annotations and numeric acceptance thresholds remain pending.
 - UMEM v0.2 contract-semantics proposal, review-only JSON Schema/example, dependency-free reference semantic validator, and positive/negative smoke tests; explicit proposals cover audio source spans, signed nanosecond time, linear-only v0 curves, and JSON validation boundaries.
 - nlohmann/json v3.12.0 official release, tag-specific MIT license, and published artifact checksums reviewed as a candidate only.
 - Minimal C++17/CMake toolchain probe, CTest contract test, and Windows/Ubuntu GitHub Actions workflow.
