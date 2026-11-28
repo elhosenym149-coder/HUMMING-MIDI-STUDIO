@@ -35,7 +35,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 
 **Last successful full synthetic CI evidence (predates the latest evaluator/UMEM changes):** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
 
-**Latest CI dispatch incident:** Runs 169–171 created Windows and Ubuntu jobs but failed before runner assignment (`runner_id=0`, `steps=[]`). See [CI runner dispatch incident record](CI_RUNNER_DISPATCH_INCIDENT_2026-11-28.md). The expanded evaluator, synthetic annotation, UMEM semantic/schema, and pYIN comparator tests remain implemented but not verified by a fresh CI execution.
+**Latest CI dispatch incident:** Runs 169–172 created Windows and Ubuntu jobs but failed before runner assignment (`runner_id=0`, `steps=[]`). Run 172 was triggered by a direct push to `main`, confirming the issue is not limited to pull-request events. See [CI runner dispatch incident record](CI_RUNNER_DISPATCH_INCIDENT_2026-11-28.md). The expanded evaluator, synthetic annotation, UMEM semantic/schema, and pYIN comparator tests remain implemented but not verified by a fresh CI execution.
 
 ## Test layers
 1. Unit tests: pitch conversion, time mapping, event construction, maqam interval logic.
