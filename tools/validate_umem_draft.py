@@ -43,6 +43,35 @@ def _positive_integer(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
+def _validate_confidence(value: Any, label: str, errors: list[str]) -> None:
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        errors.append(f"{label} must be an object or null")
+        return
+    required = ("kind", "value", "scale", "method", "method_version", "calibrated_probability")
+    for field in required:
+        if field not in value:
+            errors.append(f"{label} requires {field}")
+    if value.get("kind") not in ("pitch", "voicing", "onset", "event", "maqam"):
+        errors.append(f"{label} kind is unsupported")
+    if not _finite_number(value.get("value")):
+        errors.append(f"{label} value must be finite")
+    if not isinstance(value.get("scale"), str) or not value["scale"]:
+        errors.append(f"{label} scale must be a non-empty string")
+    for field in ("method", "method_version"):
+        if not isinstance(value.get(field), str) or not value[field]:
+            errors.append(f"{label} {field} must be a non-empty string")
+    calibrated = value.get("calibrated_probability")
+    if not isinstance(calibrated, bool):
+        errors.append(f"{label} calibrated_probability must be boolean")
+    elif calibrated:
+        confidence_value = value.get("value")
+        if value.get("scale") != "0..1":
+            errors.append(f"{label} calibrated probability must use scale 0..1")
+        if _finite_number(confidence_value) and not 0.0 <= confidence_value <= 1.0:
+            errors.append(f"{label} calibrated probability must be within 0..1")
+
 def validate(document: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     if not isinstance(document, dict):
@@ -158,16 +187,7 @@ def validate(document: dict[str, Any]) -> list[str]:
             if frequency is not None and (not _finite_number(frequency) or frequency <= 0):
                 errors.append(f"event {event_id} frequency_hz must be finite and positive")
 
-            confidence = event.get("confidence")
-            if confidence is not None:
-                if not isinstance(confidence, dict):
-                    errors.append(f"event {event_id} confidence must be an object or null")
-                else:
-                    value = confidence.get("value")
-                    if not _finite_number(value):
-                        errors.append(f"event {event_id} confidence value must be finite")
-                    elif confidence.get("scale") == "0..1" and not 0.0 <= value <= 1.0:
-                        errors.append(f"event {event_id} confidence value is outside 0..1")
+            _validate_confidence(event.get("confidence"), f"event {event_id} confidence", errors)
 
             refs = event.get("provenance_refs", [])
             if not isinstance(refs, list) or not refs:
@@ -236,15 +256,7 @@ def validate(document: dict[str, Any]) -> list[str]:
                             point_frequency = point.get("frequency_hz")
                             if point_frequency is not None and (not _finite_number(point_frequency) or point_frequency <= 0):
                                 errors.append(f"event {event_id} pitch_curve frequency_hz must be finite and positive")
-                            point_confidence = point.get("confidence")
-                            if point_confidence is not None and not isinstance(point_confidence, dict):
-                                errors.append(f"event {event_id} pitch_curve confidence must be an object or null")
-                            elif isinstance(point_confidence, dict):
-                                point_value = point_confidence.get("value")
-                                if not _finite_number(point_value):
-                                    errors.append(f"event {event_id} pitch_curve confidence value must be finite")
-                                elif point_confidence.get("scale") == "0..1" and not 0.0 <= point_value <= 1.0:
-                                    errors.append(f"event {event_id} pitch_curve confidence is outside 0..1")
+                            _validate_confidence(point.get("confidence"), f"event {event_id} pitch_curve confidence", errors)
 
             expression_curves = event.get("expression_curves", [])
             if not isinstance(expression_curves, list):
