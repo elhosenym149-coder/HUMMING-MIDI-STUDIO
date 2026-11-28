@@ -52,6 +52,10 @@
 - Isolated C++17 YIN baseline, PCM16 WAV reader, and offline diagnostic CLI: [YIN_BASELINE_EXPERIMENT.md](YIN_BASELINE_EXPERIMENT.md).
 - This is an experiment only; it is not the selected or production estimator. Real humming evaluation and comparator benchmarks remain pending.
 
+## Serialization library research
+- nlohmann/json v3.12.0 was inspected at its official GitHub release and tag-specific MIT license. Release asset checksums are recorded in TECHNOLOGY_ASSESSMENT.md.
+- Status: candidate only; not vendored, linked, or adopted. The library provides JSON parsing/serialization, not UMEM semantic validation; HMS must own the invariant checks.
+
 ## Synthetic fixture tooling
 - Deterministic WAV fixture generator and reproducibility test: [SYNTHETIC_FIXTURES.md](SYNTHETIC_FIXTURES.md).
 - Fixtures are synthetic-only plumbing/algorithm test inputs, not a substitute for human humming recordings or musician-reviewed annotations.
