@@ -33,5 +33,10 @@ A domain validator must additionally check:
 - Polyphonic voice graphs, MPE routing, MIDI projection, drawing gestures, and full maqam modulation graphs are deferred extensions.
 - The schema does not dictate a DAW or plugin SDK.
 
+## Current smoke-test coverage
+- `tests/test_umem_draft.py` parses the schema and example as JSON.
+- It checks the schema identifier/version, required document envelope fields, source/provenance reference resolution, event time ordering, source sample-span ordering, and pitch-curve time ordering.
+- This is a project-specific smoke test, not a complete JSON Schema validator. Full schema validation and semantic contract tests remain required before freeze.
+
 ## Review gate
 The schema must be reviewed against the requirements and the first audio-derived trajectory. Any changes require an ADR update and corresponding positive/negative tests. Do not freeze application interfaces against this draft.
