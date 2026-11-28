@@ -39,9 +39,13 @@ jobs:
           python-version: '3.12'
       - name: Generate synthetic fixtures
         run: python tools/generate_synthetic_fixtures.py --output-dir build/fixtures
+      - name: Generate frame-aligned synthetic annotations
+        run: python tools/generate_synthetic_annotations.py --fixture-dir build/fixtures --output-dir build/annotations
       - name: Test synthetic fixture generator
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Test end-to-end WAV-to-pitch probe
         run: python tools/test_yin_probe.py --fixture-dir build/fixtures
+      - name: Test synthetic pitch evaluation
+        run: python tools/test_synthetic_evaluation.py --fixture-dir build/fixtures --annotation-dir build/annotations --output-dir build/evaluation
       - name: Test experimental MIDI projection
         run: python tools/test_midi_projection.py --fixture-dir build/fixtures
