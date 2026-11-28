@@ -49,6 +49,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Exploratory pYIN Comparison](docs/PYIN_EXPLORATORY_COMPARISON.md)
 - [Note Hypothesis Experiment](docs/NOTE_HYPOTHESIS_EXPERIMENT.md)
 - [MIDI Projection Experiment](docs/MIDI_PROJECTION_EXPERIMENT.md)
+- [Experimental Pipeline Report](docs/EXPERIMENTAL_PIPELINE_REPORT.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
