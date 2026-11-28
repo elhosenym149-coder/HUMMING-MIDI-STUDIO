@@ -24,6 +24,7 @@
 - [x] Validate experimental gap-based note hypothesis segmentation on two-note, glide, vibrato, and silence fixtures (Windows/Ubuntu CI).
 - [x] Validate experimental MIDI 1.0 projection, loss report, and parse-back tests on Windows/Ubuntu.
 - [x] Inspect exact nlohmann/json v3.12.0 release, tag-specific MIT license, and release checksums as a non-adopted UMEM serialization candidate.
+- [x] Add a dependency-free frame-level pitch/voicing evaluation harness with positive and negative unit tests.
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
 - [x] Capture compiler identity/version and CMake version in CI logs.
 - [ ] Review and freeze UMEM contract through explicit ADR and full schema/semantic tests, then authorize production implementation.
