@@ -10,6 +10,9 @@
 - Traceable draft product requirements.
 - UMEM v0 conceptual proposal.
 - Initial comparative technology and licensing assessment.
+- Cross-platform C++17/CMake/CTest toolchain passed on Windows and Ubuntu.
+- Deterministic synthetic WAV generator passed reproducibility tests on both CI platforms.
+- Isolated YIN baseline compiled and passed controlled synthetic tone/harmonic/silence/noise tests on both CI platforms.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
 - UMEM v0.2 contract-semantics proposal.
 - Minimal C++17/CMake toolchain probe, CTest contract test, and Windows/Ubuntu GitHub Actions workflow.
@@ -20,7 +23,7 @@
 |---|---|---|
 | G0-01 Requirements baseline | Requirements reviewed and priorities confirmed | Draft exists; user/product review and numeric acceptance targets pending |
 | G0-02 UMEM contract | Pitch/time/curve semantics and serialization resolved | Detailed proposal exists; ADR approval and schema tests pending |
-| G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Initial desk research recorded; controlled benchmark and toolchain spike pending |
+| G0-03 Technology research | Comparative study of audio/pitch/MIDI/plugin technologies | Desk research recorded; isolated YIN baseline passes controlled synthetic tests; pYIN/CREPE comparison and real-humming benchmark pending |
 | G0-04 License review | Exact license/provenance review for dependencies, models, datasets | Major candidate license constraints identified; exact-version/transitive review pending; no dependencies adopted |
 | G0-05 Evaluation plan | Annotated corpus, metrics, fixture governance, thresholds | Protocol and governance documented; synthetic fixture generator added; consented pilot corpus, human annotations, and thresholds pending |
 | G0-06 Prototype inventory | Exact artifact versions, hashes, source status, inspection notes | Historical inspection notes exist; original archive reacquisition and SHA-256 pending |
