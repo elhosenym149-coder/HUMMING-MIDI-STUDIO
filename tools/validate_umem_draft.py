@@ -87,7 +87,7 @@ def validate(document: dict[str, Any]) -> list[str]:
         if not isinstance(track, dict):
             errors.append("track entries must be objects")
             continue
-        if track.get("id") not in track_ids:
+        if not isinstance(track.get("id"), str) or track.get("id") not in track_ids:
             continue
         events = track.get("events")
         if not isinstance(events, list):
