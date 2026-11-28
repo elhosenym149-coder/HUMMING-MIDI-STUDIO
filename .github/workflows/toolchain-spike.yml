@@ -41,3 +41,5 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Test end-to-end WAV-to-pitch probe
         run: python tools/test_yin_probe.py --fixture-dir build/fixtures
+      - name: Test experimental MIDI projection
+        run: python tools/test_midi_projection.py --fixture-dir build/fixtures
