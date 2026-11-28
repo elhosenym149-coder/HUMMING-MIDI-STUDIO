@@ -30,7 +30,7 @@ class SyntheticFixtureGeneratorTests(unittest.TestCase):
             first_manifest = json.loads((Path(first) / "manifest.json").read_text())
             second_manifest = json.loads((Path(second) / "manifest.json").read_text())
             self.assertEqual(first_manifest, second_manifest)
-            self.assertEqual(len(first_manifest["fixtures"]), 7)
+            self.assertEqual(len(first_manifest["fixtures"]), 8)
 
             for record in first_manifest["fixtures"]:
                 first_file = Path(first) / record["file"]
