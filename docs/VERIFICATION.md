@@ -19,7 +19,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 | C++17 / CMake toolchain | Built + tested | Windows and Ubuntu CI pass |
 | C++17 runtime contract | Tested | CTest contract passes on both CI platforms |
 | Synthetic WAV generator | Tested | Repeated generation produces identical files and SHA-256 manifest |
-| Frame-level evaluation harness | Implemented + tested | Reports voicing precision/recall/F1, cents error, gross/octave errors, and unmatched frames from frame-aligned annotations |
+| Frame-level evaluation harness | Implemented; initial tests passed, expanded cases locally checked | Reports voicing precision/recall/F1, cents error, gross/octave errors, and unmatched frames; latest cross-platform rerun pending |
 | Experimental YIN estimator | Built + tested | 220 Hz, 440 Hz, harmonic-rich 220 Hz, silence, and noise fixtures |
 | Experimental WAV reader | Tested | Mono PCM16 WAV accepted; malformed RIFF/WAVE, stereo PCM16, and mono PCM8 rejected |
 | Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents; silence/noise remain unvoiced |
