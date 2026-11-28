@@ -68,6 +68,11 @@ class UmemDraftValidatorTests(unittest.TestCase):
         }]
         self.assertTrue(any("expression curve times must be integer" in error for error in validate(document)))
 
+    def test_invalid_source_duration_is_rejected(self):
+        document = example_document()
+        document["sources"][0]["duration_ns"] = -1
+        self.assertTrue(any("duration_ns must be a non-negative signed int64" in error for error in validate(document)))
+
     def test_boolean_event_timestamps_are_rejected(self):
         document = example_document()
         document["tracks"][0]["events"][0]["start_ns"] = True
