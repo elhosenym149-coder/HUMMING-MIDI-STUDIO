@@ -50,7 +50,8 @@ Maqam labels, modulation graphs, polyphonic candidate graphs, MPE routing, and d
 ## 11. Open review points
 - Signed versus unsigned timestamps (proposal: signed for pre-roll/offsets).
 - Whether source sample references are mandatory for every audio-derived event.
-- Exact JSON validator/serialization library.
+- JSON parser/serializer candidate: nlohmann/json v3.12.0 (MIT, header-only); adoption and vendoring strategy require an ADR. UMEM semantic validation remains HMS-owned.
+- Exact JSON Schema validation strategy (proposal: do not add a separate runtime schema dependency in v0; validate invariants in the HMS domain layer).
 - Whether cubic interpolation belongs in v0 (proposal: defer).
 
 Until accepted in an ADR, this remains a proposal and production interfaces must not be frozen.
