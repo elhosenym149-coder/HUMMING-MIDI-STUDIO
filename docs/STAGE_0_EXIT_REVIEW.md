@@ -12,7 +12,8 @@
 - Initial comparative technology and licensing assessment.
 - Cross-platform C++17/CMake/CTest toolchain passed on Windows and Ubuntu.
 - Deterministic synthetic WAV generator passed reproducibility tests on both CI platforms.
-- Isolated YIN baseline compiled and passed controlled synthetic tone/harmonic/silence/noise tests on both CI platforms.
+- Isolated YIN baseline, PCM16 WAV reader, diagnostic CLI, continuous pitch trajectory JSON, and malformed-input rejection passed CI on both platforms.
+- Successful end-to-end run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46177709000.
 - Initial offline evaluation protocol, corpus governance, annotation fields, and metric definitions.
 - UMEM v0.2 contract-semantics proposal.
 - Minimal C++17/CMake toolchain probe, CTest contract test, and Windows/Ubuntu GitHub Actions workflow.
