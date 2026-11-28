@@ -143,6 +143,20 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_ground_truth(path)
 
+    def test_incomplete_csv_rows_are_rejected_as_value_errors(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "ground_truth.csv"
+            path.write_text("time_ns,voiced,f0_hz\n0\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_ground_truth(path)
+
+    def test_non_integer_csv_timestamp_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "ground_truth.csv"
+            path.write_text("time_ns,voiced,f0_hz\n1.5,false,\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_ground_truth(path)
+
     def test_csv_requires_expected_columns_and_valid_voiced_frequency(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "ground_truth.csv"
