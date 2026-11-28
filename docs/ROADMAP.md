@@ -17,7 +17,6 @@
 - [ ] Inventory prototype artifacts with hashes and versions; original archive must be reacquired.
 - [ ] Confirm measurable acceptance thresholds using a reviewed pilot corpus.
 - [ ] Complete exact-version/transitive-license review for any selected dependencies/models.
-- [ ] Freeze UMEM contract through reviewed ADR and schema tests.
 - [x] Pass cross-platform C++17/CMake toolchain spike and CI workflow on Windows and Ubuntu.
 - [x] Add deterministic synthetic WAV fixture generator and reproducibility test (human-vocal corpus still pending).
 - [x] Add isolated experimental YIN baseline and controlled-signal tests (passed Windows/Ubuntu CI; not production-adopted).
@@ -25,7 +24,7 @@
 - [x] Inspect exact nlohmann/json v3.12.0 release, tag-specific MIT license, and release checksums as a non-adopted UMEM serialization candidate.
 - [x] Pass Windows and Ubuntu C++17/CMake/CTest and Python fixture-generator CI jobs.
 - [x] Capture compiler identity/version and CMake version in CI logs.
-- [ ] Freeze UMEM contract through reviewed ADR and schema tests, then authorize production implementation.
+- [ ] Review and freeze UMEM contract through explicit ADR and full schema/semantic tests, then authorize production implementation.
 
 **Exit gate:** approved requirements, architecture, dependency shortlist, evaluation plan, prototype inventory, and frozen UMEM contract—or explicit approved deferrals with rationale and impact.
 
