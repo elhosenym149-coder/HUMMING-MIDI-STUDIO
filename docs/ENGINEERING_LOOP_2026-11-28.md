@@ -12,7 +12,8 @@
 4. The cents evaluator now computes logarithmic pitch differences without forming a potentially overflowing frequency ratio; extreme finite F0 inputs remain representable in the report.
 5. The trajectory format previously exposed a single frame timestamp, while synthetic reference pitch was evaluated at the center of the analysis window. The experimental format now distinguishes the window-start grid anchor from the nominal window-center pitch-reference time.
 6. Synthetic annotation sidecars now preserve fixture and annotation hashes, sample rate, frame size/hop, timestamp convention, and pitch-reference convention.
-7. pYIN comparison previously reported mostly summary statistics. It now uses the same frame-level evaluator as HMS, verifies frame-count alignment, records exact runtime/package/fixture provenance, and supports an explicit required librosa version.
+7. Full Draft 2020-12 schema validation is now wired into CI using a pinned and hash-verified test-only dependency set; it does not enter the HMS runtime.
+8. pYIN comparison previously reported mostly summary statistics. It now uses the same frame-level evaluator as HMS, verifies frame-count alignment, records exact runtime/package/fixture provenance, and supports an explicit required librosa version.
 
 ## 2. Files and tests changed
 
@@ -24,7 +25,7 @@
 - `experiments/yin_baseline/src/yin_probe.cpp` and `tools/test_yin_probe.py`
 - Evaluation, comparator, toolchain, Stage 0, and decision-log documentation.
 
-The newly expanded Python unit-test files contain 54 test methods in total across the UMEM validator, pitch evaluator, schema-reference checks, synthetic annotation metadata, and pYIN alignment tests. This is a test inventory count, **not a passing test result**.
+The newly expanded Python unit-test files contain 60 test methods in total across the UMEM validator, pitch evaluator, schema-reference checks, synthetic annotation metadata, and pYIN alignment tests. This is a test inventory count, **not a passing test result**.
 
 ## 3. Verification state
 
