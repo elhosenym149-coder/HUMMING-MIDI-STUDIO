@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(HummingMidiStudioToolchainSpike
+    VERSION 0.1.0
+    DESCRIPTION "HMS C++17 toolchain feasibility spike"
+    LANGUAGES CXX
+)
+
+include(CTest)
+
+add_executable(hms_toolchain_probe src/toolchain_probe.cpp)
+target_compile_features(hms_toolchain_probe PRIVATE cxx_std_17)
+set_target_properties(hms_toolchain_probe PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO
+)
+
+if(MSVC)
+    target_compile_options(hms_toolchain_probe PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_toolchain_probe PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(hms_toolchain_test tests/toolchain_test.cpp)
+    target_compile_features(hms_toolchain_test PRIVATE cxx_std_17)
+    set_target_properties(hms_toolchain_test PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO
+    )
+    if(MSVC)
+        target_compile_options(hms_toolchain_test PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(hms_toolchain_test PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME hms_cpp17_contract COMMAND hms_toolchain_test)
+endif()
