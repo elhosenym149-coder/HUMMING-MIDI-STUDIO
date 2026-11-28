@@ -1,6 +1,6 @@
 # HMS — Experimental MIDI Projection
 
-**Status:** Experimental adapter and integration test added; cross-platform CI result pending. Not a production MIDI exporter.
+**Status:** Experimental adapter and independent parse-back integration test passed on Windows and Ubuntu CI. Not a production MIDI exporter.
 
 ## Pipeline
 Synthetic PCM16 WAV → experimental YIN F0 trajectory → gap-based uncommitted note hypotheses → MIDI 1.0 SMF Type 0 → independent parse-back test.
@@ -18,6 +18,13 @@ The two-note fixture should produce:
 - 330 Hz → MIDI key 64 (E4).
 
 The test parses the generated SMF bytes independently, checks header/track/timing, pairs note-on/off events, verifies the expected keys and positive durations, and confirms the loss report is present.
+
+Successful CI run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
+
+Observed synthetic output at 120 BPM / PPQ 480:
+- MIDI key 57: tick 0 to 368.
+- MIDI key 64: tick 502 to 903.
+- Projection errors: -0.008 cents and -1.985 cents respectively.
 
 ## Explicit losses and limits
 - Continuous pitch curves are not exported; each hypothesis is reduced to one nearest MIDI key.
