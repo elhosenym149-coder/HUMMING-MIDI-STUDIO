@@ -49,7 +49,7 @@
 | Plugin framework | Best support for audio/MIDI/host workflows? | Build, license, host review |
 
 ## Experimental pitch estimator
-- Isolated C++17 YIN baseline and controlled synthetic tests: [YIN_BASELINE_EXPERIMENT.md](YIN_BASELINE_EXPERIMENT.md).
+- Isolated C++17 YIN baseline, PCM16 WAV reader, and offline diagnostic CLI: [YIN_BASELINE_EXPERIMENT.md](YIN_BASELINE_EXPERIMENT.md).
 - This is an experiment only; it is not the selected or production estimator. Real humming evaluation and comparator benchmarks remain pending.
 
 ## Synthetic fixture tooling
