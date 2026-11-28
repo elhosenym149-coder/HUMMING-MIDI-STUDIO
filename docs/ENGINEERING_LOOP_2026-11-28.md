@@ -31,7 +31,7 @@ The expanded Python unit-test files now contain 64 test methods in total across 
 ## 3. Verification state
 
 - Earlier successful cross-platform run: [Actions run 46179218283](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283). It predates the changes listed in this loop.
-- Later validation runs 169, 170, 171, and 172 created Windows and Ubuntu jobs, but all eight jobs ended before runner assignment with empty step lists and `runner_id: 0`. Run 171 included the full-schema dependency install and latest suite, but no workflow step executed. The evidence does not identify a root cause.
+- Later validation runs 169–175 created Windows and Ubuntu jobs, but all fourteen jobs ended before runner assignment with empty step lists and `runner_id: 0`. Run 171 included the full-schema dependency install and latest suite, but no workflow step executed. The evidence does not identify a root cause.
 - Therefore the latest evaluator, UMEM, full-schema validator, trajectory metadata, and comparator changes have **not** been verified by a fresh Windows/Ubuntu CI run.
 - librosa 1.0.1 and CREPE have not been executed in this environment. No comparator dependency is adopted.
 - No human recordings, human annotations, production UMEM contract, real-time latency result, or FL Studio compatibility result is claimed.
@@ -52,8 +52,8 @@ The expanded Python unit-test files now contain 64 test methods in total across 
 2. Checked GitHub's public status history for 2026-11-28: no Actions incident was reported on that date at the time checked. This does not rule out owner-account billing, repository policy, or an account-specific dispatch restriction.
 3. Added `docs/CI_RUNNER_DISPATCH_INCIDENT_2026-11-28.md` with exact run/job evidence, a cautious root-cause assessment, and the required owner-side billing/policy/annotation checks. No repeated marker PR was created.
 4. Static review of `tools/compare_pyin.py` found that its frame adapter trusted pYIN's numeric ranges and direct callers' frame configuration. It now rejects invalid sample/frame/hop settings, non-finite/out-of-range probability thresholds, non-positive or infinite F0 values, out-of-range finite voiced probabilities, and numeric conversion overflow. The pYIN unit tests now cover these cases, including extreme integers.
-5. Added a normal `push: branches: [main]` trigger to the existing workflow. This is a durable CI behavior improvement and provides an independent event-path check without creating another temporary PR.
-6. Run 172, triggered by a direct push to `main`, reproduced the same pre-runner failure on both standard hosted labels. This rules out a PR-only trigger problem, but does not distinguish billing/quota, account/repository policy, or GitHub-side dispatch causes. Its Windows check-run exposes one annotation; its text still needs owner-side inspection.
+5. Temporarily added a `push: branches: [main]` trigger and confirmed run 172 reproduced the same pre-runner failure on a direct push. This rules out a PR-only trigger problem, but does not distinguish billing/quota, account/repository policy, or GitHub-side dispatch causes. Its Windows check-run exposes one annotation; its text still needs owner-side inspection.
+6. Documentation commits produced runs 173–175 with the same zero-runner failure. The push trigger was then removed to avoid creating a new failed run for every subsequent main-branch documentation commit; the final workflow retains `pull_request` and `workflow_dispatch` triggers.
 7. Updated `docs/VERIFICATION.md` so the latest expanded evaluator and UMEM suite is explicitly pending execution rather than implying that the new tests passed.
 
 **Verification boundary:** These latest edits and the newly added pYIN tests have not been executed. The GitHub Actions runner-dispatch blocker remains unresolved and must not be represented as an HMS code failure or a passing test run.
