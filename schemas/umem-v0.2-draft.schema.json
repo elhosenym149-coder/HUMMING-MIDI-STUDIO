@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hms.invalid/schemas/umem-v0.2-draft.schema.json",
+  "$id": "urn:hms:umem:v0.2-draft",
   "title": "HMS UMEM v0.2 Draft",
   "description": "Review-only schema. Not frozen and not a production contract.",
   "type": "object",
