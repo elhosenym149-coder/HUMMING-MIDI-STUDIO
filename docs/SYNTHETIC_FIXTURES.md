@@ -17,6 +17,7 @@ The generator writes seven mono PCM16 WAV files and a JSON manifest containing s
 - `glide_220_330`: continuous ascending pitch trajectory.
 - `vibrato_220`: frequency modulation around 220 Hz.
 - `seeded_noise`: deterministic low-level noise.
+- `two_note_phrase`: two stable notes separated by a silent gap, for note-hypothesis segmentation tests.
 
 ## Verification
 `tests/test_fixture_generator.py` generates the corpus twice and verifies identical manifests, file bytes, SHA-256 values, and WAV metadata.
