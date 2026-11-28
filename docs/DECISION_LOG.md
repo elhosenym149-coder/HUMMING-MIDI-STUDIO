@@ -53,21 +53,27 @@
 
 ## ADR-0010 — Experimental trajectory frame-time semantics
 - **Status:** Accepted for the experimental trajectory format only; not a UMEM decision | **Date:** 2026-11-28
-- **Decision:** In `hms.pitch_trajectory.experimental.v0`, `time_ns` identifies the analysis-window start and `pitch_reference_time_ns` identifies the nominal window center. The document declares both conventions, records frame size/hop and estimator identity/parameters, and includes a fixture ID. Synthetic annotation CSVs use the same window-start key while their reference F0 is evaluated at the window center; a sidecar records both conventions and SHA-256 hashes.
+- **Decision:** In hms.pitch_trajectory.experimental.v0, time_ns identifies the analysis-window start and pitch_reference_time_ns identifies the nominal window center. The document declares both conventions, records frame size/hop and estimator identity/parameters, and includes a fixture ID. Synthetic annotation CSVs use the same window-start key while their reference F0 is evaluated at the window center; a sidecar records both conventions and SHA-256 hashes.
 - **Rationale:** The estimator consumes a finite analysis window, so a single timestamp ambiguously conflates the frame's grid anchor with the nominal instant represented by the pitch estimate. Separate fields prevent silent alignment shifts in offline comparisons.
 - **Consequences:** Evaluators continue to join on the exact window-start grid key. Reports and human annotation adapters must preserve the center-reference semantics. This is experimental metadata only; UMEM time semantics remain under ADR-0008 review.
 
 ## ADR-0011 — Full JSON Schema validation in CI (test-only)
 - **Status:** Accepted for CI/test tooling only; not a product dependency | **Date:** 2026-11-28
-- **Decision:** Use a hash-pinned Python `jsonschema` Draft 2020-12 validator in CI to validate the UMEM draft schema and example, alongside HMS-owned semantic validation. The exact direct/transitive versions and licenses are recorded in `SCHEMA_VALIDATOR_DEPENDENCIES.md` and `requirements-ci-schema.txt`.
+- **Decision:** Use a hash-pinned Python jsonschema Draft 2020-12 validator in CI to validate the UMEM draft schema and example, alongside HMS-owned semantic validation. The exact direct/transitive versions and licenses are recorded in SCHEMA_VALIDATOR_DEPENDENCIES.md and requirements-ci-schema.txt.
 - **Rationale:** JSON parsing and local-reference checks do not prove that the schema itself is valid or that documents conform to its declared constraints. A standards-based validator catches schema and structural failures without introducing a runtime dependency.
-- **Consequences:** The packages are installed only in the CI test job; they are excluded from the native core, application runtime, and end-user packaging. Changing this set requires a version/license/hash review. UMEM remains a draft and this ADR does not freeze its contract.
+- **Consequences:** The packages are installed only in the toolchain CI job; they are excluded from the native core, application runtime, and end-user packaging. Changing this set requires a version/license/hash review. UMEM remains a draft and this ADR does not freeze its contract.
 
 ## ADR-0012 — UMEM provenance graph and calibrated confidence constraints
 - **Status:** Proposed for contract review; not accepted/frozen | **Date:** 2026-11-29
 - **Decision proposal:** Require at least one track in a UMEM document; allow provenance inputs to reference source records or other provenance records; reject self-reference and cycles; when confidence is marked as a calibrated probability, require the 0..1 scale and a value in [0, 1].
 - **Rationale:** These rules make the first document useful for musical content, preserve multi-stage processing lineage without permitting cyclic provenance, and prevent arbitrary confidence scores from being mislabeled as probabilities.
 - **Consequences:** Implemented in the draft semantic validator and schema tests only. Review the graph semantics and confidence calibration contract before any UMEM freeze; no production C++ validator is implied.
+
+## ADR-0013 — Parser-independent C++ UMEM boundary
+- **Status:** Proposed for architecture review; not accepted/frozen | **Date:** 2026-11-29
+- **Decision proposal:** Keep the UMEM domain model and semantic validator independent of JSON libraries. Place UTF-8 JSON syntax and structural decoding/encoding behind a narrow codec adapter. Separate syntax/structural diagnostics from cross-record and musical-domain diagnostics. Preserve explicit extension values through a library-neutral domain representation.
+- **Rationale:** HMS must preserve continuous pitch, microtonal values, expression curves, sample provenance, confidence semantics, and stable IDs without binding the core to a serialization implementation. This also permits a future parser replacement without changing analysis or MIDI adapters.
+- **Consequences:** No C++ UMEM implementation or JSON dependency is adopted by this proposal. nlohmann/json v3.12.0 remains a candidate only. The detailed boundary, validation ownership, test matrix, and unresolved draft-contract points are recorded in UMEM_CPP_BOUNDARY_DESIGN_2026-11-29.md. Implementation begins only after the UMEM contract review resolves the listed blockers.
 
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
@@ -76,3 +82,4 @@
 - Exact pitch estimator after controlled evaluation.
 - Microtonal MIDI transport: MPE, pitch bend/channel allocation, fallback.
 - Corpus annotations and quantitative thresholds.
+- Adoption and packaging of a C++ JSON codec dependency.
