@@ -1,0 +1,72 @@
+# Build output
+build/
+_build/
+cmake-build-*/
+out/
+bin/
+obj/
+Debug/
+Release/
+x64/
+x86/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+*.app/
+*.vst3/
+*.component/
+*.aaxplugin/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+CTestTestfile.cmake
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+
+# Generated and local state
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# Audio and private test material (store approved fixtures deliberately)
+*.wav
+*.wave
+*.aif
+*.aiff
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.mid
+*.midi
+*.sf2
+*.sfz
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
