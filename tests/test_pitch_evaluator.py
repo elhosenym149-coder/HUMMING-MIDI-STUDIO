@@ -84,6 +84,21 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
                 {},
             )
 
+    def test_extremely_large_frequency_is_rejected_without_crashing(self):
+        with self.assertRaises(ValueError):
+            evaluate(
+                {"frames": [{"time_ns": 0, "voiced": True, "f0_hz": 10**1000}]},
+                {0: {"voiced": True, "f0_hz": 220.0}},
+            )
+
+    def test_boolean_gross_error_threshold_is_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(
+                {"frames": []},
+                {},
+                gross_error_threshold_cents=True,
+            )
+
     def test_prediction_timestamps_must_be_strictly_increasing(self):
         with self.assertRaises(ValueError):
             evaluate(
