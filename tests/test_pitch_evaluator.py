@@ -65,10 +65,36 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
                 {0: {"voiced": False, "f0_hz": None}},
             )
 
-    def test_csv_requires_expected_columns_and_valid_voiced_frequency(self):
+    def test_non_boolean_prediction_voicing_is_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(
+                {"frames": [{"time_ns": 0, "voiced": "false", "f0_hz": None}]},
+                {0: {"voiced": False, "f0_hz": None}},
+            )
+
+    def test_fractional_and_out_of_range_timestamps_are_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(
+                {"frames": [{"time_ns": 0.5, "voiced": False, "f0_hz": None}]},
+                {},
+            )
+        with self.assertRaises(ValueError):
+            evaluate(
+                {"frames": [{"time_ns": 2**63, "voiced": False, "f0_hz": None}]},
+                {},
+            )
+
+    def test_invalid_frequency_is_rejected_even_on_unvoiced_csv_row(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "ground_truth.csv"
-            path.write_text("time_ns,voiced,f0_hz\n0,true,\n", encoding="utf-8")
+            path.write_text("time_ns,voiced,f0_hz\n0,false,nan\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_ground_truth(path)
+
+    def test_unvoiced_rows_must_not_carry_frequency(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "ground_truth.csv"
+            path.write_text("time_ns,voiced,f0_hz\n0,false,220\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_ground_truth(path)
 
@@ -79,6 +105,13 @@ class PitchTrajectoryEvaluatorTests(unittest.TestCase):
                 "time_ns,voiced,f0_hz\n0,true,220\n0,false,\n",
                 encoding="utf-8",
             )
+            with self.assertRaises(ValueError):
+                load_ground_truth(path)
+
+    def test_csv_requires_expected_columns_and_valid_voiced_frequency(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "ground_truth.csv"
+            path.write_text("time_ns,voiced,f0_hz\n0,true,\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_ground_truth(path)
 
