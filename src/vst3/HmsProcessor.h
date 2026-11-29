@@ -20,7 +20,7 @@ public:
     Steinberg::tresult PLUGIN_API canProcessSampleSize(Steinberg::int32 symbolicSampleSize) SMTG_OVERRIDE;
 
 private:
-    static constexpr std::size_t kFrameSize = 2048;
+    static constexpr std::size_t kFrameSize = 4096;
     static constexpr std::size_t kHopSize = 512;
     static constexpr double kMinimumFrequencyHz = 80.0;
     static constexpr double kMaximumFrequencyHz = 800.0;
