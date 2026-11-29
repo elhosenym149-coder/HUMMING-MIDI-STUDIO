@@ -4,7 +4,20 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Experimental offline WAV-to-pitch-to-note-hypothesis-to-MIDI research pipeline.** The mainline Python UMEM draft validator, C++ UMEM extension-graph hardening, and microtonal synthetic validation have passed Windows/Ubuntu CI. A separate open draft PR (#12) is testing legato-aware note segmentation; its first run exposed over-segmentation (3 hypotheses instead of 2), and a guard against unstable short pitch segments is under re-test. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
+ > **Current status: Native VST3 implementation is under active build verification in draft PR #14.** The feature branch now contains a live mono-audio-to-MIDI VST3 processor, streaming YIN-family pitch tracking, VST3 controller parameters for maqam/tonic/interpretation/gate/bend range/bypass, and continuous pitch-bend output. An earlier iteration built and passed the Steinberg VST3 validator and native tests on Linux; the newest bypass/RPN changes are being revalidated, and the Windows bundle is still pending. FL Studio routing, real-humming accuracy, and end-to-end latency are not yet verified.
+
+## Build the native VST3
+
+The default CMake build now includes the VST3 plug-in and fetches the pinned Steinberg VST3 SDK on first configure (internet is required once).
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --config Release --parallel
+
+To build only the non-plugin research/tests without downloading the VST3 SDK:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
+
+The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
