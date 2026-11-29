@@ -194,6 +194,12 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
             case kBypassParameter:
                 bypass_ = value >= 0.5;
                 break;
+            case kMidiChannelParameter:
+                midiChannel_ = static_cast<int>(std::lround(value * 15.0));
+                break;
+            case kMidiVelocityParameter:
+                midiVelocity_ = 1 + static_cast<int>(std::lround(value * 126.0));
+                break;
             default:
                 break;
             }
@@ -208,10 +214,10 @@ void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
     event.busIndex = 0;
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kNoteOnEvent;
-    event.noteOn.channel = 0;
+    event.noteOn.channel = static_cast<Steinberg::int16>(midiChannel_);
     event.noteOn.pitch = static_cast<Steinberg::int16>(note);
     event.noteOn.tuning = 0.0f;
-    event.noteOn.velocity = 0.8f;
+    event.noteOn.velocity = static_cast<Steinberg::Vst::ParamValue>(midiVelocity_) / 127.0;
     event.noteOn.length = 0;
     event.noteOn.noteId = -1;
     events->addEvent(event);
@@ -224,7 +230,7 @@ void HmsProcessor::emitNoteOff(Steinberg::Vst::IEventList* events,
     event.busIndex = 0;
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kNoteOffEvent;
-    event.noteOff.channel = 0;
+    event.noteOff.channel = static_cast<Steinberg::int16>(midiChannel_);
     event.noteOff.pitch = static_cast<Steinberg::int16>(activeNote_);
     event.noteOff.velocity = 0.0f;
     event.noteOff.noteId = -1;
@@ -245,7 +251,7 @@ void HmsProcessor::emitPitchBend(Steinberg::Vst::IEventList* events,
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
     event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
-    event.midiCCOut.channel = 0;
+    event.midiCCOut.channel = static_cast<Steinberg::uint8>(midiChannel_);
     event.midiCCOut.value = static_cast<Steinberg::int8>(bend14 & 0x7f);
     event.midiCCOut.value2 = static_cast<Steinberg::int8>((bend14 >> 7) & 0x7f);
     events->addEvent(event);
