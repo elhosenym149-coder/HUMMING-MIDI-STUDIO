@@ -67,12 +67,15 @@ Steinberg::tresult PLUGIN_API HmsProcessor::canProcessSampleSize(Steinberg::int3
 }
 
 Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
-    return static_cast<Steinberg::uint32>(pitchTracker_.latencySamples());
+    const auto analysisLatency = pitchTracker_.latencySamples();
+    return static_cast<Steinberg::uint32>(analysisLatency + analysisLatency / 4);
 }
 
 void HmsProcessor::resetTracker() noexcept {
     pitchTracker_.reset();
     activeNote_ = -1;
+    candidateNote_ = -1;
+    candidateNoteFrames_ = 0;
     unvoicedFrames_ = 0;
     lastSentPitchBendRange_ = 0;
 }
@@ -124,7 +127,10 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
                                  Steinberg::Vst::IEventList* events) {
     hms::dsp::PitchEstimate pitch{};
     if (!pitchTracker_.pushSample(sample, minimumRms_, pitch)) return;
+
     if (!pitch.voiced || pitch.confidence < kMinimumConfidence) {
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
         if (++unvoicedFrames_ >= 2 && activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
             emitPitchBendCenter(events, sampleOffset);
@@ -140,6 +146,8 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     const int note = static_cast<int>(std::lround(
         69.0 + 12.0 * std::log2(interpretedFrequency / 440.0)));
     if (note < 0 || note > 127) {
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
         if (activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
             emitPitchBendCenter(events, sampleOffset);
@@ -148,15 +156,51 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         return;
     }
 
-    if (activeNote_ != note) {
-        if (activeNote_ >= 0) emitNoteOff(events, sampleOffset);
-        emitPitchBend(events, sampleOffset, note, interpretedFrequency);
-        emitNoteOn(events, sampleOffset, note);
+    // Require two consecutive analysis hops before changing MIDI note numbers.
+    // Keep the current note and express the transition with pitch bend meanwhile.
+    if (activeNote_ < 0) {
+        if (candidateNote_ == note) {
+            ++candidateNoteFrames_;
+        } else {
+            candidateNote_ = note;
+            candidateNoteFrames_ = 1;
+        }
+        if (candidateNoteFrames_ < 2) return;
+
         activeNote_ = note;
-    } else {
-        // Preserve glides and quarter-tone offsets at every analysis hop.
-        emitPitchBend(events, sampleOffset, note, interpretedFrequency);
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
+        emitNoteOn(events, sampleOffset, activeNote_);
+        emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
+        return;
     }
+
+    if (note != activeNote_) {
+        if (candidateNote_ == note) {
+            ++candidateNoteFrames_;
+        } else {
+            candidateNote_ = note;
+            candidateNoteFrames_ = 1;
+        }
+
+        const bool largeJump = std::abs(note - activeNote_) >= 4;
+        if (candidateNoteFrames_ < 2 && !largeJump) {
+            emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
+            return;
+        }
+
+        emitNoteOff(events, sampleOffset);
+        activeNote_ = note;
+        emitNoteOn(events, sampleOffset, activeNote_);
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
+    } else {
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
+    }
+
+    // Preserve glides and quarter-tone offsets at every analysis hop.
+    emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
 }
 
 void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept {
