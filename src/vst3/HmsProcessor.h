@@ -30,7 +30,6 @@ private:
     static constexpr double kYinThreshold = 0.15;
     static constexpr double kMaximumAcceptedCmnd = 0.35;
     static constexpr double kMinimumConfidence = 0.65;
-    static constexpr int kPitchBendRangeSemitones = 2;
 
     struct Pitch {
         bool voiced{false};
