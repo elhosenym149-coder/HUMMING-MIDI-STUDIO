@@ -1,12 +1,12 @@
 # HMS — Exploratory pYIN Comparison
 
-**Status:** Exploratory offline research note; not a release benchmark and not a dependency adoption.
+**Status:** Exploratory offline research note; pYIN 0.11.0 and 1.0.1 have been run on deterministic synthetic fixtures. Not a release benchmark and not a dependency adoption.
 
 ## Environment and provenance
 - Local research runtime: Python 3.13.5, NumPy 2.3.5, librosa 0.11.0.
 - librosa 0.11.0 release: https://github.com/librosa/librosa/releases/tag/0.11.0
 - Tag-specific license inspected: ISC — https://github.com/librosa/librosa/blob/0.11.0/LICENSE.md
-- The current upstream release at review time is librosa 1.0.1 (2026-11-12); it was not installed or tested in this run: https://github.com/librosa/librosa/releases/tag/1.0.1
+- librosa 1.0.1 (released 2026-11-12) was subsequently installed and tested in isolated GitHub Actions research run 46217205233: https://github.com/librosa/librosa/releases/tag/1.0.1
 - No librosa code or package was added to HMS or the production dependency graph.
 
 ## Reproducible comparator script
@@ -60,3 +60,24 @@ These synthetic results are not evidence that the current YIN baseline is genera
 - Do not ship or link librosa in the native runtime.
 - Repeat this comparison using the current upstream librosa 1.0.1 and consented human humming fixtures before any estimator selection.
 - CREPE comparison remains pending.
+
+
+## Revalidation with librosa 1.0.1 — 2026-11-29
+
+A separate research-only workflow installed the exact librosa version gate and ran the comparator on the same deterministic fixture set. The complete JSON report and resolved environment were retained as the GitHub Actions artifact `hms-pyin-1.0.1-research` (artifact SHA-256 `efc87d1b55e40ee1748fa247298e28df587070bb2b48311a2bb62eaff6e51d00`). Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217205233
+
+**Environment:** Python 3.12.16, librosa 1.0.1, NumPy 2.5.5, SciPy 1.18.1, Numba 0.68.1, llvmlite 0.50.0. The workflow stores the complete resolved `pip freeze` list with the report; this one-off research environment is not a production lockfile.
+
+| Fixture | Median absolute pitch error | Mean absolute pitch error | Voicing result |
+|---|---:|---:|---|
+| 220 Hz sine | 3.68 cents | 5.07 cents | 83/83 voiced |
+| 440 Hz sine | 3.68 cents | 3.63 cents | 83/83 voiced |
+| Harmonic-rich 220 Hz | 3.68 cents | 3.68 cents | 83/83 voiced |
+| 220→330 Hz glide | 3.82 cents | 3.75 cents | 83/83 voiced |
+| 220 Hz vibrato | 4.98 cents | 5.03 cents | 83/83 voiced |
+| Silence | — | — | 0 false positives; 83 true negatives |
+| Seeded low-level noise | — | — | 38 raw finite F0 candidates; probability gate 0.5 reduced this to 0/83 voiced |
+
+The noise fixture's voiced probability was 0.01 across frames. The first fixture took about 5.96 seconds, consistent with one-time JIT warm-up; later fixtures took roughly 0.06–0.07 seconds each. These are single-run timings, not a benchmark. The `0.5` voiced-probability threshold is an explicit experiment parameter and is not claimed to be calibrated.
+
+**Interpretation:** pYIN 1.0.1 reproduced stable-tone and expressive synthetic trajectories with low cents error and rejected the seeded-noise fixture after applying its voiced-probability output. The raw F0/voiced flag alone still yielded 38 candidate frames on noise. This supports keeping pYIN as a useful offline comparator, not choosing it as the final HMS estimator. Human humming, Arabic quarter-tone behavior, breathy voices, octave transitions, and cross-device generalization remain untested.
