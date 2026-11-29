@@ -18,7 +18,8 @@
 | Plugin SDK | Steinberg VST3 SDK 3.8+ | Official VST3 API; current SDK is MIT-licensed | VST3 is only an adapter; track SDK version and trademark/logo guidance | Preferred candidate for later thin VST3 adapter; not needed for offline slice |
 | JSON parse/serialize | nlohmann/json v3.12.0 | Header-only C++ JSON library; MIT; C++17 support; official release includes pinned single-header and include archive checksums | No JSON Schema validator is included; adds a third-party header to the core; exact vendoring/package strategy and security/update policy still needed | Candidate for UMEM serialization adapter; project-owned validators enforce UMEM invariants; not adopted |
 | Audio capture | miniaudio | C library, cross-platform backends, public-domain or MIT No Attribution option | Capture/device layer only; not a transcription engine | Candidate for later capture adapter; not needed for offline file-only slice |
-| Pitch comparator | librosa pYIN (current upstream 1.0.1; exploratory run used 0.11.0) | ISC license; probabilistic F0 and voicing output; useful offline comparator | Python/NumPy/Numba and other transitive packages; version/runtime must be pinned; voicing probability must be interpreted explicitly | Evaluation-only; no native runtime dependency; repeat on 1.0.1 and consented corpus |
+| Pitch comparator | librosa pYIN 1.0.1 | ISC license; probabilistic F0 and voicing output; useful offline comparator | Python/NumPy/Numba and other transitive packages; research environment must be recorded; voicing probability must be interpreted explicitly | Synthetic 1.0.1 comparison completed; evaluation-only, no native runtime dependency; human corpus comparison pending |
+| CREPE comparator | crepe-predictor 0.2.0 / ONNX tiny | MIT-licensed wrapper; ONNX Runtime inference with NumPy/SciPy; tiny checkpoint is ~2.0 MB and SHA-256 checked by package | Only tiny capacity tested; checkpoint provenance and upstream training-dataset licensing still need independent review; Python/ONNX Runtime are research-only | Synthetic comparator passed; no runtime adoption; evaluate only on consented corpus and quarter-tone tests |
 | Pitch baseline | Independently authored YIN-family estimator | Small footprint; transparent; preserves raw F0 and diagnostics; no third-party runtime dependency | Must be independently implemented/tested; vulnerable to weak fundamentals, octave errors, breathy/noisy humming and transitions | Preferred baseline experiment, not yet accepted as final estimator |
 | Offline reference | librosa YIN/pYIN | pYIN combines YIN candidate probabilities with Viterbi decoding and voicing estimates | Python/NumPy stack heavier than native runtime | Evaluation comparator only initially |
 | Pitch alternative | CREPE | Learned F0 estimator; project packaging states MIT | TensorFlow/model runtime, compute footprint, domain bias, model-weight provenance | Evaluation-only candidate; not selected for first production dependency |
@@ -58,7 +59,7 @@ Re-check exact release/tag, bundled files, model weights, transitive dependencie
 
 ## Open checks
 - Confirm Windows compiler/toolchain and CI availability.
-- Compare YIN, pYIN, and CREPE on identical consented humming fixtures.
+- Compare YIN, pYIN 1.0.1, and CREPE tiny on identical consented humming fixtures and quarter-tone cases; synthetic pYIN/CREPE baselines are now recorded.
 - Measure octave error, voiced/unvoiced behavior, pitch deviation, note boundaries, runtime, and memory.
 - Inspect exact licenses for model weights, datasets, and transitive libraries.
 - Verify FL Studio only when an actual adapter exists.

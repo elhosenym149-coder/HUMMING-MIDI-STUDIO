@@ -52,7 +52,7 @@ class UmemDraftValidatorTests(unittest.TestCase):
     def test_provenance_rejects_dangling_input_source_reference(self):
         document = example_document()
         document["provenance"][0]["input_refs"] = ["missing-source"]
-        self.assertTrue(any("unknown input source id" in error for error in validate(document)))
+        self.assertTrue(any("references unknown input id" in error for error in validate(document)))
 
     def test_uncalibrated_confidence_still_obeys_declared_zero_to_one_scale(self):
         document = example_document()
@@ -233,8 +233,51 @@ class UmemDraftValidatorTests(unittest.TestCase):
     def test_confidence_outside_declared_zero_to_one_scale_is_rejected(self):
         document = example_document()
         document["tracks"][0]["events"][0]["confidence"]["value"] = 1.5
-        self.assertTrue(any("outside 0..1" in error for error in validate(document)))
+        self.assertTrue(any("outside declared 0..1 scale" in error for error in validate(document)))
 
+
+    def test_malformed_provenance_input_refs_are_rejected_without_crashing(self):
+        for malformed in (None, 17):
+            with self.subTest(input_refs=malformed):
+                document = example_document()
+                document["provenance"][0]["input_refs"] = malformed
+                errors = validate(document)
+                self.assertTrue(any("input_refs must be an array" in error for error in errors))
+
+    def test_source_and_provenance_ids_cannot_be_ambiguous(self):
+        document = example_document()
+        document["sources"][0]["id"] = "analysis-001"
+        errors = validate(document)
+        self.assertTrue(any("ambiguous across source and provenance" in error for error in errors))
+
+    def test_long_provenance_chain_does_not_depend_on_python_recursion(self):
+        document = example_document()
+        for index in range(1100):
+            current_id = f"stage-{index:04d}"
+            next_id = f"stage-{index + 1:04d}" if index < 1099 else "analysis-001"
+            document["provenance"].append({
+                "id": current_id,
+                "method": "processing-stage",
+                "method_version": "1",
+                "parameters": {},
+                "input_refs": [next_id],
+            })
+        document["tracks"][0]["events"][0]["provenance_refs"] = ["stage-0000"]
+        self.assertEqual(validate(document), [])
+
+    def test_malformed_provenance_input_ref_entries_are_rejected_without_crashing(self):
+        document = example_document()
+        document["provenance"][0]["input_refs"] = ["audio-001", None, {"id": "nested"}]
+        errors = validate(document)
+        self.assertTrue(any("input_refs must be an array of non-empty strings" in error for error in errors))
+
+    def test_empty_provenance_id_is_not_used_as_a_graph_node(self):
+        document = example_document()
+        document["provenance"][0]["id"] = ""
+        document["provenance"][0]["input_refs"] = [""]
+        errors = validate(document)
+        self.assertTrue(any("has no non-empty id" in error for error in errors))
+        self.assertFalse(any("dependency cycle detected" in error for error in errors))
 
 if __name__ == "__main__":
     unittest.main()

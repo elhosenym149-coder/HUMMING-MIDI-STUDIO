@@ -146,33 +146,55 @@ def validate(document: dict[str, Any]) -> list[str]:
                 errors.append(f"tempo_map[{index}] bpm must be finite and positive")
         if tempo_times != sorted(set(tempo_times)):
             errors.append("tempo_map timestamps must be strictly increasing")
+    # Source and provenance IDs share the same untyped input_refs namespace.
+    # Reject collisions rather than allowing a reference to resolve ambiguously.
+    ambiguous_ids = source_ids & provenance_ids
+    for ambiguous_id in sorted(ambiguous_ids):
+        errors.append(f"identifier is ambiguous across source and provenance records: {ambiguous_id}")
+
     # Provenance may depend on source records or earlier provenance records.
-    # Reject cycles so processing lineage remains a directed acyclic graph.
-    provenance_inputs = {
-        record["id"]: [
-            ref for ref in record.get("input_refs", [])
+    # Build the graph defensively: malformed input_refs were already diagnosed
+    # above and must never make validation raise a TypeError.
+    provenance_inputs: dict[str, list[str]] = {}
+    for record in provenance:
+        if (
+            not isinstance(record, dict)
+            or not isinstance(record.get("id"), str)
+            or record["id"] not in provenance_ids
+        ):
+            continue
+        input_refs = record.get("input_refs", [])
+        if not isinstance(input_refs, list):
+            continue
+        provenance_inputs[record["id"]] = [
+            ref for ref in input_refs
             if isinstance(ref, str) and ref in provenance_ids
         ]
-        for record in provenance
-        if isinstance(record, dict) and isinstance(record.get("id"), str)
-    }
-    visiting: set[str] = set()
-    visited: set[str] = set()
 
-    def visit_provenance(node_id: str) -> None:
-        if node_id in visiting:
-            errors.append(f"provenance dependency cycle detected at: {node_id}")
-            return
-        if node_id in visited:
-            return
-        visiting.add(node_id)
-        for dependency in provenance_inputs.get(node_id, []):
-            visit_provenance(dependency)
-        visiting.remove(node_id)
-        visited.add(node_id)
+    # Iterative three-colour DFS avoids Python recursion limits on long but
+    # otherwise valid processing chains.
+    visit_state: dict[str, int] = {}  # 0/unseen, 1/visiting, 2/complete
+    for root_id in provenance_inputs:
+        if visit_state.get(root_id, 0) != 0:
+            continue
+        visit_state[root_id] = 1
+        stack: list[tuple[str, int]] = [(root_id, 0)]
+        while stack:
+            node_id, next_index = stack[-1]
+            dependencies = provenance_inputs.get(node_id, [])
+            if next_index >= len(dependencies):
+                visit_state[node_id] = 2
+                stack.pop()
+                continue
 
-    for provenance_id in provenance_inputs:
-        visit_provenance(provenance_id)
+            dependency = dependencies[next_index]
+            stack[-1] = (node_id, next_index + 1)
+            state = visit_state.get(dependency, 0)
+            if state == 1:
+                errors.append(f"provenance dependency cycle detected at: {dependency}")
+            elif state == 0:
+                visit_state[dependency] = 1
+                stack.append((dependency, 0))
 
     for source in sources:
         if not isinstance(source, dict):

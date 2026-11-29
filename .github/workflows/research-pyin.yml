@@ -1,0 +1,93 @@
+name: HMS pYIN Research Comparator
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/compare_pyin.py'
+      - 'tools/compare_crepe.py'
+      - 'tools/generate_synthetic_fixtures.py'
+      - 'tools/generate_synthetic_annotations.py'
+      - 'tools/evaluate_pitch_trajectory.py'
+      - '.github/workflows/research-pyin.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hms-pyin-research-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pyin-research:
+    name: pYIN 1.0.1 synthetic research (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research-only comparator
+        run: python -m pip install --disable-pip-version-check 'librosa==1.0.1'
+      - name: Record exact resolved research environment
+        run: |
+          mkdir -p build/research
+          python --version > build/research/environment.txt
+          python -m pip freeze >> build/research/environment.txt
+      - name: Generate deterministic synthetic fixtures
+        run: python tools/generate_synthetic_fixtures.py --output-dir build/fixtures
+      - name: Run pYIN comparator with exact librosa version gate
+        run: >-
+          python tools/compare_pyin.py
+          --fixture-dir build/fixtures
+          --output build/research/pyin-1.0.1-report.json
+          --require-librosa-version 1.0.1
+      - name: Upload pYIN research report and environment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-pyin-1.0.1-research
+          path: build/research/
+          if-no-files-found: warn
+          retention-days: 14
+
+  crepe-research:
+    name: CREPE ONNX tiny synthetic research (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research-only comparator
+        run: python -m pip install --disable-pip-version-check 'librosa==1.0.1' 'crepe-predictor==0.2.0'
+      - name: Record exact resolved research environment
+        run: |
+          mkdir -p build/research
+          python --version > build/research/crepe-environment.txt
+          python -m pip freeze >> build/research/crepe-environment.txt
+      - name: Generate deterministic synthetic fixtures
+        run: python tools/generate_synthetic_fixtures.py --output-dir build/fixtures
+      - name: Run CREPE ONNX tiny comparator
+        env:
+          CREPE_CACHE_DIR: ${{ runner.temp }}/hms-crepe-cache
+        run: >-
+          python tools/compare_crepe.py
+          --fixture-dir build/fixtures
+          --output build/research/crepe-onnx-tiny-report.json
+          --model-capacity tiny
+          --require-crepe-predictor-version 0.2.0
+      - name: Upload CREPE research report and environment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-crepe-onnx-tiny-research
+          path: build/research/crepe-*
+          if-no-files-found: warn
+          retention-days: 14

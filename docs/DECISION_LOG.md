@@ -75,6 +75,12 @@
 - **Rationale:** HMS must preserve continuous pitch, microtonal values, expression curves, sample provenance, confidence semantics, and stable IDs without binding the core to a serialization implementation. This also permits a future parser replacement without changing analysis or MIDI adapters.
 - **Consequences:** No C++ UMEM implementation or JSON dependency is adopted by this proposal. nlohmann/json v3.12.0 remains a candidate only. The detailed boundary, validation ownership, test matrix, and unresolved draft-contract points are recorded in UMEM_CPP_BOUNDARY_DESIGN_2026-11-29.md. Implementation begins only after the UMEM contract review resolves the listed blockers.
 
+## ADR-0014 — UMEM v0.2 contract review recommendations
+- **Status:** Proposed for review; not accepted/frozen | **Date:** 2026-11-29
+- **Decision proposal:** Define document-wide uniqueness for track/event IDs; prohibit collisions between source and provenance IDs because their input-reference namespace is untyped; permit empty tracks but require at least one track; permit empty source/provenance collections only when no committed event requires them; treat absent/null confidence as equivalent unknown; require offline audio sources to carry duration; define source spans as end-exclusive with the current floor-duration/ceiling-sample-end convention; reject duplicate JSON keys and unknown fields outside explicit extensions; preserve array order and use a provenance DAG independent of record-array order.
+- **Rationale:** These decisions remove ambiguity in reference resolution, project initialization, confidence semantics, sample boundaries, strict decoding, and provenance execution.
+- **Consequences:** No schema change or implementation is implied by this proposal. Detailed reasoning and current implementation gaps are recorded in UMEM_V0.2_CONTRACT_REVIEW_2026-11-29.md. Accept or revise each rule before freezing UMEM or implementing a contract-conformant C++ codec.
+
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
 - Exact audio decoder and file-format support.

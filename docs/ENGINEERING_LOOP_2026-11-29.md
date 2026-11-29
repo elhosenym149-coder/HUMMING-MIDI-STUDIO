@@ -2,7 +2,7 @@
 
 **Scope:** UMEM v0.2 draft semantic review, provenance lineage, calibrated confidence constraints, and schema consistency audit.  
 **Repository:** `elhosenym149-coder/HUMMING-MIDI-STUDIO`  
-**Status:** Source and draft-contract changes committed to `main`; Python/C++ execution remains pending because GitHub Actions jobs are still failing before runner assignment.
+**Status:** PR #5 head `9625e4277181559849adf47a855b0c5e063aea44` passed CI run 225 on Windows and Ubuntu. PR #7's separate C++ extension hardening head passed CI run 213 on both platforms.
 
 ## 1. Findings and changes
 
@@ -23,25 +23,25 @@ The following checks were performed against the current GitHub file contents:
 - The example remains compatible with the revised confidence rule.
 - The semantic validator contains provenance cycle and calibrated-confidence checks.
 
-These are source/structure checks only. They are not a substitute for executing Draft 2020-12 validation or the Python unit tests.
+These are source/structure checks only. Separately, PR #5 CI run 225 executed Draft 2020-12 schema validation and all 86 Python tests successfully on Windows and Ubuntu.
 
 ## 3. Test inventory
 
-The repository currently contains **74 Python test methods** across the seven `tests/test_*.py` modules. This is a static inventory count, not a passing-test count.
+The repository currently contains **86 Python test methods** across the seven `tests/test_*.py` modules. CI run 223 executed all 86 successfully on both Windows and Ubuntu.
 
 ## 4. Verification boundary
 
 - UMEM v0.2 remains a review draft; no contract freeze.
 - The Python semantic validator is a reference/test oracle, not the production C++ validator.
 - No production JSON parser/serializer dependency has been adopted.
-- The expanded Python suite has not been executed on the latest commit.
-- The C++ YIN numeric-guard changes have not been freshly compiled or tested.
+- CI run 223 executed the 86-test Python suite successfully on Windows and Ubuntu for the recorded PR #5 head SHA.
+- CMake build and CTest (3/3) passed on Windows and Ubuntu in CI run 223.
 - No real humming corpus, measured humming accuracy, live latency, production MIDI, or FL Studio compatibility is claimed.
 
 ## 5. Next engineering actions
 
-1. Obtain the actual GitHub Actions check annotation / runner-dispatch diagnostic and resolve the service/account-level execution blocker without repeated blind workflow runs.
-2. Execute the full pinned Python suite and C++ build/CTest on Windows and Ubuntu through a genuine runner.
-3. Add UMEM round-trip tests once the serialization boundary and stable field semantics have been reviewed.
-4. Conduct formal review of ADR-0008 / proposed ADR-0012 before any schema freeze.
-5. Keep the C++ production UMEM validator strategy open; compare a dependency-free domain validator with a narrowly scoped JSON parser adapter after license and packaging review.
+1. Complete formal review of ADR-0008, proposed ADR-0012, and proposed ADR-0014; keep UMEM v0.2 explicitly draft until the decisions are accepted.
+2. After contract approval, select and license-review a JSON adapter, then implement a real C++ encode/decode round-trip including microtonal values and provenance.
+3. Use the consent template and capture protocol to collect a small adult-only, explicitly consented humming pilot; keep raw audio out of Git and CI artifacts.
+4. Evaluate YIN, pYIN 1.0.1, and CREPE on the same annotated human clips with matched sample rate, frame grid, and timestamp conventions; include quarter-tone, vibrato, breathy, and noisy cases.
+5. Only after offline accuracy evidence, implement production note segmentation/MIDI export, then live latency and FL Studio host validation.

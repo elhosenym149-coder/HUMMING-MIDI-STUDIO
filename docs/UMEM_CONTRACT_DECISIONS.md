@@ -62,6 +62,11 @@ The schema does not replace domain validation. Relational constraints and source
 - **JSON Schema runtime:** proposal is to avoid a second runtime dependency in v0 and validate required UMEM invariants in the domain layer. A schema file may still be used for documentation/interchange tests.
 - **Interpolation:** linear interpolation only in v0; cubic/spline interpolation deferred until there is a use case and numerical/round-trip test coverage.
 
+## 14. Detailed contract review
+A focused review of implementation-sensitive ambiguities has been recorded in [UMEM_V0.2_CONTRACT_REVIEW_2026-11-29.md](UMEM_V0.2_CONTRACT_REVIEW_2026-11-29.md). It proposes document-wide track/event identity, collision-free source/provenance IDs, empty-collection semantics, absent/null confidence behavior, required offline audio duration, end-exclusive sample spans, strict duplicate-key/unknown-field handling, and provenance DAG ordering.
+
+These are recommendations only. They do not amend the schema or freeze v0.2 until ADR-0014 is explicitly accepted and the schema, example, semantic validator, and contract tests are updated together.
+
 ## 13. Contract freeze gate
 Before production interfaces are frozen:
 1. Review and accept or revise the proposals above in an explicit ADR.
