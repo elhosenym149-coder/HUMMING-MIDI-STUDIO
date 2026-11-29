@@ -37,8 +37,10 @@ def main() -> int:
     thresholds = {
         "tone_220": 1.0,
         "tone_440": 1.0,
+        "microtone_440_plus_50c": 1.0,
         "harmonic_220": 1.0,
         "glide_220_330": 8.0,
+        "microtonal_glide_220_plus_100c": 8.0,
         "vibrato_220": 8.0,
     }
     reports = {}
