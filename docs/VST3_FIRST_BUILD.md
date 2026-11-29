@@ -7,7 +7,7 @@
 - Native VST3 target built with the official Steinberg VST3 SDK (MIT-licensed SDK).
 - One mono audio input bus for a microphone/voice signal.
 - One 16-channel VST3 event output bus.
-- Streaming monophonic YIN-family pitch tracking with a 2048-sample frame and 512-sample hop.
+- Streaming monophonic YIN-family pitch tracking with a 4096-sample frame and 512-sample hop.
 - Note-on/note-off events with continuous pitch-bend events at each analysis hop.
 - Pitch-bend range is currently ±2 semitones; this preserves quarter-tone offsets and glides in MIDI-capable hosts that honor outgoing pitch-bend events.
 - No audio output is generated; this is an audio-to-MIDI effect.
