@@ -97,6 +97,31 @@ if(HMS_BUILD_VST3)
     set(pluginterfaces_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/pluginterfaces)
 
     add_subdirectory(src/vst3)
+
+    if(BUILD_TESTING)
+        add_executable(hms_vst3_processor_event_test
+            tests/vst3_processor_event_test.cpp
+            src/vst3/HmsProcessor.cpp
+            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp
+        )
+        target_include_directories(hms_vst3_processor_event_test PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3
+            ${vst3sdk_SOURCE_DIR}
+            ${vst3sdk_SOURCE_DIR}/public.sdk
+            ${vst3sdk_SOURCE_DIR}/pluginterfaces
+        )
+        target_link_libraries(hms_vst3_processor_event_test PRIVATE
+            sdk hms_pitch_tracker hms_maqam_interpreter
+        )
+        target_compile_features(hms_vst3_processor_event_test PRIVATE cxx_std_17)
+        set_target_properties(hms_vst3_processor_event_test PROPERTIES
+            CXX_STANDARD 17
+            CXX_STANDARD_REQUIRED YES
+            CXX_EXTENSIONS NO
+        )
+        add_test(NAME hms_vst3_processor_midi_event_integration
+                 COMMAND hms_vst3_processor_event_test)
+    endif()
 endif()
 
 add_executable(hms_toolchain_probe src/toolchain_probe.cpp)
