@@ -58,6 +58,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Schema Validator Dependency Review](docs/SCHEMA_VALIDATOR_DEPENDENCIES.md)
 - [Engineering Loop Report — 2026-11-28](docs/ENGINEERING_LOOP_2026-11-28.md)
 - [Technology Assessment](docs/TECHNOLOGY_ASSESSMENT.md)
+- [ML Model Inventory & Integration](docs/ML_MODEL_INVENTORY_AND_INTEGRATION.md)
+- [Machine-Readable ML Model Registry](config/ml/model_registry.json)
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
 - [C++17 Toolchain Spike](docs/TOOLCHAIN_SPIKE.md)
