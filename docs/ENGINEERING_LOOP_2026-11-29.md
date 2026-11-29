@@ -2,7 +2,7 @@
 
 **Scope:** UMEM v0.2 draft semantic review, provenance lineage, calibrated confidence constraints, and schema consistency audit.  
 **Repository:** `elhosenym149-coder/HUMMING-MIDI-STUDIO`  
-**Status:** PR #5 head `b525da0705bf78bee833fc5a972fdde6961208e5` passed CI run 223 on Windows and Ubuntu. PR #7's separate C++ extension hardening head passed CI run 213 on both platforms.
+**Status:** PR #5 head `9625e4277181559849adf47a855b0c5e063aea44` passed CI run 225 on Windows and Ubuntu. PR #7's separate C++ extension hardening head passed CI run 213 on both platforms.
 
 ## 1. Findings and changes
 
@@ -23,7 +23,7 @@ The following checks were performed against the current GitHub file contents:
 - The example remains compatible with the revised confidence rule.
 - The semantic validator contains provenance cycle and calibrated-confidence checks.
 
-These are source/structure checks only. Separately, PR #5 CI run 223 executed Draft 2020-12 schema validation and all 86 Python tests successfully on Windows and Ubuntu.
+These are source/structure checks only. Separately, PR #5 CI run 225 executed Draft 2020-12 schema validation and all 86 Python tests successfully on Windows and Ubuntu.
 
 ## 3. Test inventory
 

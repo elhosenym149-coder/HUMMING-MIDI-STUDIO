@@ -19,7 +19,7 @@ Never infer one status from another. Verification is always scoped to the exact 
 | C++17 / CMake toolchain | Built + tested | Windows and Ubuntu CI pass |
 | C++17 runtime contract | Tested | CTest contract passes on both CI platforms |
 | Synthetic WAV generator | Tested | Repeated generation produces identical files and SHA-256 manifest |
-| Frame-level evaluation harness | Tested on synthetic fixtures | Reports voicing precision/recall/F1, cents error, gross/octave errors, and unmatched frames; PR #5 CI run 223 passed on Windows and Ubuntu |
+| Frame-level evaluation harness | Tested on synthetic fixtures | Reports voicing precision/recall/F1, cents error, gross/octave errors, and unmatched frames; PR #5 CI run 225 passed on Windows and Ubuntu |
 | Experimental YIN estimator | Built + tested | 220 Hz, 440 Hz, harmonic-rich 220 Hz, silence, and noise fixtures |
 | Experimental WAV reader | Tested | Mono PCM16 WAV accepted; malformed RIFF/WAVE, stereo PCM16, and mono PCM8 rejected |
 | Experimental pitch trajectory JSON | Tested | Stable tone, ascending glide, and vibrato trajectories retain frame timestamps, raw Hz, and continuous cents; silence/noise remain unvoiced |
@@ -34,9 +34,9 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Live performance / latency | Not implemented or measured | No live capture path |
 | FL Studio integration | Not tested | No plugin/DAW adapter exists |
 
-**Latest successful full synthetic + UMEM CI evidence for PR #5:** run 223, commit b525da0705bf78bee833fc5a972fdde6961208e5. Windows and Ubuntu both passed CMake build, CTest 3/3, Python unittest 86/86, full Draft 2020-12 schema tests, synthetic WAV-to-pitch, pitch evaluation, and MIDI projection: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217569937
+**Latest successful full synthetic + UMEM CI evidence for PR #5:** run 225, commit 9625e4277181559849adf47a855b0c5e063aea44. Windows and Ubuntu both passed CMake build, CTest 3/3, Python unittest 86/86, full Draft 2020-12 schema tests, synthetic WAV-to-pitch, pitch evaluation, and MIDI projection: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217729455
 
-**Latest pYIN/CREPE synthetic research:** workflow run 10, same PR #5 head, both jobs passed; pYIN 1.0.1 and CREPE ONNX tiny reports and resolved environments are retained as artifacts: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217569903
+**Latest pYIN/CREPE synthetic research:** workflow run 12, same PR #5 head, both jobs passed; pYIN 1.0.1 and CREPE ONNX tiny reports and resolved environments are retained as artifacts: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217729447
 
 **PR #7 C++ extension hardening:** separate head 1fe7765f77459b1b5153c6350edeb9c9c448a57e passed Windows/Ubuntu build and CTest 3/3, plus Python 74/74 per platform in run 213: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217044296
 

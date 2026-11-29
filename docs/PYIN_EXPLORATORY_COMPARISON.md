@@ -64,7 +64,7 @@ These synthetic results are not evidence that the current YIN baseline is genera
 
 ## Revalidation with librosa 1.0.1 — 2026-11-29
 
-A separate research-only workflow installed the exact librosa version gate and ran the comparator on the same deterministic fixture set. The complete JSON report and resolved environment were retained as the GitHub Actions artifact `hms-pyin-1.0.1-research` (artifact SHA-256 `efc87d1b55e40ee1748fa247298e28df587070bb2b48311a2bb62eaff6e51d00`). Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217569903 (combined pYIN + CREPE research run; exact current PR head). Artifact SHA-256: `801fb851b249748ed7157f4b7b76c1c1e80cca7d81f49a7aee23b5f84814adde`
+A separate research-only workflow installed the exact librosa version gate and ran the comparator on the same deterministic fixture set. The complete JSON report and resolved environment were retained as the GitHub Actions artifact `hms-pyin-1.0.1-research` (artifact SHA-256 `efc87d1b55e40ee1748fa247298e28df587070bb2b48311a2bb62eaff6e51d00`). Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217729447 (combined pYIN + CREPE research run; exact current PR head). Artifact SHA-256: `e6cd498700a5109f21347dc3a85417ef04644dd131223e2fadb438751c2a242f`
 
 **Environment:** Python 3.12.16, librosa 1.0.1, NumPy 2.5.5, SciPy 1.18.1, Numba 0.68.1, llvmlite 0.50.0. The workflow stores the complete resolved `pip freeze` list with the report; this one-off research environment is not a production lockfile.
 
