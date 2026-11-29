@@ -2,6 +2,11 @@
 #include "HmsIds.h"
 #include "pluginterfaces/base/ibstream.h"
 
+#if defined(HMS_ENABLE_VSTGUI)
+#include "vstgui/plugin-bindings/vst3editor.h"
+#include <cstring>
+#endif
+
 #include <algorithm>
 
 namespace hms::vst3 {
@@ -74,6 +79,18 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     return Steinberg::kResultOk;
 }
 
+
+
+Steinberg::IPlugView* PLUGIN_API HmsController::createView(const char* name) {
+#if defined(HMS_ENABLE_VSTGUI)
+    if (name != nullptr && std::strcmp(name, Steinberg::Vst::ViewType::kEditor) == 0) {
+        return new VSTGUI::VST3Editor(this, "view", "hms.uidesc");
+    }
+#else
+    (void)name;
+#endif
+    return nullptr;
+}
 
 Steinberg::tresult PLUGIN_API HmsController::getState(Steinberg::IBStream* state) {
     if (state == nullptr) return Steinberg::kInvalidArgument;
