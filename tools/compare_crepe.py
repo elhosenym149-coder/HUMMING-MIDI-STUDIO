@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional offline CREPE-ONNX comparison on deterministic HMS synthetic fixtures."""
+"""Research-only offline CREPE-ONNX comparison on deterministic HMS synthetic fixtures."""
 
 from __future__ import annotations
 
