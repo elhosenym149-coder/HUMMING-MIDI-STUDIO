@@ -43,6 +43,8 @@ ctest --test-dir /tmp/hms-umem/build-release --output-on-failure
 
 Result: 1/1 CTest passed. The test executable uses explicit REQUIRE checks rather than assert, so its checks remain active in Release builds.
 
+A second CMake integration harness used the repository CMakeLists structure and the exact new UMEM target/test declarations. Unrelated pre-existing YIN/toolchain source files were stubbed only to allow CMake generation; the UMEM library and test target themselves used the actual prototype files. The UMEM target built and its registered CTest passed (1/1). This verifies the new target wiring and CMake syntax, but is not a full repository build.
+
 Covered cases include a valid draft document, preserving a 50-cent pitch offset in memory, confidence range rejection, dangling source rejection, provenance cycle rejection, source/provenance ID collision, unordered curve rejection, duplicate tempo timestamp rejection, the fractional-duration sample boundary (44,101 accepted; 44,102 rejected), and a 5,000-node provenance chain.
 
 ## Verification limits
