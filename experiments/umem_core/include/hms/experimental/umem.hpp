@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <variant>
@@ -11,7 +12,7 @@ namespace hms::experimental::umem {
 
 struct ExtensionValue;
 using ExtensionArray = std::vector<ExtensionValue>;
-using ExtensionObject = std::map<std::string, ExtensionValue>;
+using ExtensionObject = std::map<std::string, std::shared_ptr<ExtensionValue>>;
 
 // JSON-library-neutral value tree for provenance parameters and explicit extensions.
 struct ExtensionValue {
