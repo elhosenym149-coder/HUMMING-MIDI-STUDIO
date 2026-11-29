@@ -101,5 +101,18 @@ int main() {
     deep_chain.tracks[0].events[0].provenance_refs = {"stage-0"};
     REQUIRE(validate(deep_chain).ok());
 
+    auto null_extension = document;
+    null_extension.extensions["null-value"] = nullptr;
+    REQUIRE(has_code(validate(null_extension), DiagnosticCode::InvalidExtension));
+
+    auto cyclic_extension = document;
+    auto cyclic_node = std::make_shared<ExtensionValue>();
+    ExtensionObject cyclic_object;
+    cyclic_object.emplace("self", cyclic_node);
+    cyclic_node->value = cyclic_object;
+    cyclic_extension.extensions["cycle"] = cyclic_node;
+    REQUIRE(has_code(validate(cyclic_extension), DiagnosticCode::InvalidExtension));
+    std::get<ExtensionObject>(cyclic_node->value).clear(); // Break the test-owned shared_ptr cycle.
+
     std::cout << "HMS experimental UMEM domain tests passed\n";
 }
