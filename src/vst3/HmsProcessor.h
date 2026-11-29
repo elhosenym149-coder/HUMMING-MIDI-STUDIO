@@ -44,6 +44,7 @@ private:
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
     int activeNote_{-1};
+    int activeNoteChannel_{0};
     int candidateNote_{-1};
     int candidateNoteFrames_{0};
     int noteStabilityFrames_{2};
