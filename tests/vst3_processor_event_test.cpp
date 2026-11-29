@@ -29,6 +29,7 @@ int main() {
     setup.maxSamplesPerBlock = blockSize;
     setup.sampleRate = sampleRate;
     if (processor.setupProcessing(setup) != kResultOk ||
+        processor.getLatencySamples() != 2560 ||
         processor.setActive(true) != kResultOk) {
         std::cerr << "Processor activation failed\n";
         return 1;
