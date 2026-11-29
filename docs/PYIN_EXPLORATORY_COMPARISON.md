@@ -62,11 +62,15 @@ These synthetic results are not evidence that the current YIN baseline is genera
 - CREPE comparison remains pending.
 
 
-## Revalidation with librosa 1.0.1 — 2026-11-29
 
-A separate research-only workflow installed the exact librosa version gate and ran the comparator on the same deterministic fixture set. The complete JSON report and resolved environment were retained as the GitHub Actions artifact `hms-pyin-1.0.1-research` (artifact SHA-256 `efc87d1b55e40ee1748fa247298e28df587070bb2b48311a2bb62eaff6e51d00`). Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217729447 (combined pYIN + CREPE research run; exact current PR head). Artifact SHA-256: `e6cd498700a5109f21347dc3a85417ef04644dd131223e2fadb438751c2a242f`
+## Revalidation with librosa 1.0.1 — final PR #5 head
 
-**Environment:** Python 3.12.16, librosa 1.0.1, NumPy 2.5.5, SciPy 1.18.1, Numba 0.68.1, llvmlite 0.50.0. The workflow stores the complete resolved `pip freeze` list with the report; this one-off research environment is not a production lockfile.
+The exact PR #5 head `3dac845d373adabb60ea7d273a1300dba370f0cf` was tested by research workflow run 13:
+https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217840199
+
+The pYIN job completed successfully with the exact version gate `librosa==1.0.1`. Its report and resolved environment are in artifact `hms-pyin-1.0.1-research` (artifact ID `15292571525`; archive SHA-256 `00ca23166b3b98bca7b9884aa0286007096f002227220f9c7db918d7ba90dffa`). The extracted report SHA-256 is `1760113dfc83aaf47758fd38059e27ce63f4e79fc58b9c39c1b96356a5c2a526`; the environment file SHA-256 is `93f436c5297869e4ab2b695adc83c3765236fd357af344cf1d634cd3e4a49156`. The artifact is retained by GitHub Actions until 2026-12-13.
+
+**Environment:** Python 3.12.16, librosa 1.0.1, NumPy 2.5.5, SciPy 1.18.1, Numba 0.68.1, llvmlite 0.50.0. The artifact includes the complete resolved `pip freeze`; it is a one-off research environment, not a production lockfile.
 
 | Fixture | Median absolute pitch error | Mean absolute pitch error | Voicing result |
 |---|---:|---:|---|
@@ -78,6 +82,6 @@ A separate research-only workflow installed the exact librosa version gate and r
 | Silence | — | — | 0 false positives; 83 true negatives |
 | Seeded low-level noise | — | — | 38 raw finite F0 candidates; probability gate 0.5 reduced this to 0/83 voiced |
 
-The noise fixture's voiced probability was 0.01 across frames. The first fixture took about 5.96 seconds, consistent with one-time JIT warm-up; later fixtures took roughly 0.06–0.07 seconds each. These are single-run timings, not a benchmark. The `0.5` voiced-probability threshold is an explicit experiment parameter and is not claimed to be calibrated.
+The noise fixture's voiced probability was 0.01 across frames. The first fixture took about 8.64 seconds, consistent with one-time JIT warm-up; later fixtures took roughly 0.13–0.17 seconds each. These are single-run timings, not a benchmark. The `0.5` voiced-probability threshold is an explicit experiment parameter and is not claimed to be calibrated.
 
-**Interpretation:** pYIN 1.0.1 reproduced stable-tone and expressive synthetic trajectories with low cents error and rejected the seeded-noise fixture after applying its voiced-probability output. The raw F0/voiced flag alone still yielded 38 candidate frames on noise. This supports keeping pYIN as a useful offline comparator, not choosing it as the final HMS estimator. Human humming, Arabic quarter-tone behavior, breathy voices, octave transitions, and cross-device generalization remain untested.
+**Interpretation:** pYIN 1.0.1 tracked the synthetic stable tones, glide, and vibrato with low cents error and rejected seeded noise after applying its voiced-probability output. Raw finite F0 alone still produced 38 candidate frames on noise. This supports keeping pYIN as a useful offline comparator, not choosing it as the final HMS estimator. Human humming, Arabic quarter-tone behavior, breathy voices, octave transitions, and cross-device generalization remain untested.
