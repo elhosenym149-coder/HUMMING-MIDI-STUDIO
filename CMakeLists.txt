@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 project(HummingMidiStudioExperimental
     VERSION 0.1.0
-    DESCRIPTION "HMS experimental offline pitch analysis and toolchain verification"
+    DESCRIPTION "Live voice-to-MIDI VST3 studio with Arabic maqam interpretation"
     LANGUAGES CXX
 )
 
@@ -11,7 +11,7 @@ message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
 include(CTest)
 
-option(HMS_BUILD_VST3 "Build the native HUMMING MIDI STUDIO VST3 plug-in" OFF)
+option(HMS_BUILD_VST3 "Build the native HUMMING MIDI STUDIO VST3 plug-in" ON)
 
 if(HMS_BUILD_VST3)
     include(FetchContent)
