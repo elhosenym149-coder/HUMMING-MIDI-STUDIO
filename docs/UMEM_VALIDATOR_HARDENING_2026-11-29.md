@@ -25,6 +25,7 @@ A source review of tools/validate_umem_draft.py found three issues in the proven
 - The source and test changes are present on branch fix/umem-provenance-validator-robustness.
 - A focused local Python check of an isolated reproduction of the graph algorithm passed for malformed null/integer inputs, a 1,100-node reverse-ordered chain, a cycle, and a source/provenance ID collision.
 - A focused local Draft 2020-12 validator check passed for exact int64 minimum/maximum acceptance and one-beyond-boundary rejection. These checks exercised isolated reproductions of the changed logic, not the repository module or full unittest suite.
-- GitHub Actions execution has not yet been verified for this branch; the commit currently has no reported workflow run/status.
+- GitHub Actions run 181 (46204450306) was created for this PR. Both Windows and Ubuntu jobs failed with empty step lists; fetching either job log returned BlobNotFound. No checkout, build, or test step is evidenced as executed.
+- This is consistent with the repository's previously documented pre-runner dispatch failure, but the exact runner/account root cause remains unconfirmed.
 - No claim is made that the repository Python test suite passes until the actual tests run on an execution environment.
 - This is a hardening change to the Python reference validator only. It does not implement the production C++ UMEM validator and does not freeze UMEM v0.2.
