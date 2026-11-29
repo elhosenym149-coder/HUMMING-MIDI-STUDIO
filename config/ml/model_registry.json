@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "project": "HUMMING MIDI STUDIO",
+  "policy": {
+    "no_implicit_model_downloads": true,
+    "preserve_raw_pitch_trajectory": true,
+    "model_outputs_are_hypotheses": true,
+    "live_audio_thread_must_not_run_python_or_network": true,
+    "weights_require_separate_provenance_review": true
+  },
+  "models": [
+    {
+      "id": "hms.yin.baseline",
+      "role": "monophonic_f0_baseline",
+      "kind": "classical_dsp",
+      "status": "experimental_in_repository",
+      "runtime": "native_cpp",
+      "source": "HMS-owned implementation",
+      "license": "HMS repository license",
+      "checkpoint": null,
+      "required_for_release": false
+    },
+    {
+      "id": "librosa.pyin",
+      "role": "offline_f0_comparator",
+      "kind": "probabilistic_signal_model",
+      "status": "research_only_in_repository",
+      "runtime": "python_offline",
+      "source": "https://github.com/librosa/librosa",
+      "version_tested": "1.0.1",
+      "license": "ISC",
+      "checkpoint": null,
+      "required_for_release": false
+    },
+    {
+      "id": "crepe.tiny.onnx",
+      "role": "neural_monophonic_f0_comparator",
+      "kind": "neural_pitch_estimator",
+      "status": "research_only_in_repository",
+      "runtime": "onnxruntime_cpu",
+      "source": "https://github.com/mxmpl/crepe-predictor",
+      "version_tested": "0.2.0",
+      "checkpoint_sha256": "345b8ed787dc94236f237f234c6fb3f3f389291315b44909643c011b7a16f8c7",
+      "license": "MIT wrapper; checkpoint redistribution terms require separate verification",
+      "required_for_release": false
+    },
+    {
+      "id": "rmvpe",
+      "role": "offline_vocal_f0_candidate",
+      "kind": "neural_vocal_pitch_estimator",
+      "status": "external_candidate_not_integrated",
+      "runtime": "isolated_python_research",
+      "source": "https://github.com/Dream-High/RMVPE",
+      "license": "Apache-2.0 source; exact checkpoint terms and hash must be verified",
+      "checkpoint": null,
+      "required_for_release": false
+    },
+    {
+      "id": "spotify.basic_pitch",
+      "role": "offline_polyphonic_note_transcription_candidate",
+      "kind": "neural_automatic_music_transcription",
+      "status": "external_candidate_not_integrated",
+      "runtime": "onnx_or_tflite_or_coreml_or_tensorflow",
+      "source": "https://github.com/spotify/basic-pitch",
+      "license": "Apache-2.0",
+      "checkpoint": null,
+      "required_for_release": false
+    },
+    {
+      "id": "demucs",
+      "role": "optional_audio_source_separation",
+      "kind": "neural_source_separation",
+      "status": "blocked_pending_weight_and_dataset_rights_review",
+      "runtime": "python_torch_offline",
+      "source": "https://github.com/facebookresearch/demucs",
+      "license": "MIT source; pretrained-weight/data rights not cleared for HMS distribution",
+      "checkpoint": null,
+      "required_for_release": false
+    }
+  ]
+}

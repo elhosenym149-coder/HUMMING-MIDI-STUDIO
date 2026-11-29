@@ -1,0 +1,58 @@
+#pragma once
+
+#include "public.sdk/source/vst/vstaudioeffect.h"
+#include "dsp/PitchTracker.h"
+#include "pluginterfaces/vst/ivstparameterchanges.h"
+#include "pluginterfaces/base/ibstream.h"
+
+namespace hms::vst3 {
+
+class HmsProcessor final : public Steinberg::Vst::AudioEffect {
+public:
+    HmsProcessor();
+
+    static Steinberg::FUnknown* createInstance(void*);
+
+    Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API setupProcessing(Steinberg::Vst::ProcessSetup& setup) SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API setActive(Steinberg::TBool state) SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API process(Steinberg::Vst::ProcessData& data) SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API setState(Steinberg::IBStream* state) SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API getState(Steinberg::IBStream* state) SMTG_OVERRIDE;
+    Steinberg::uint32 PLUGIN_API getLatencySamples() SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API canProcessSampleSize(Steinberg::int32 symbolicSampleSize) SMTG_OVERRIDE;
+
+private:
+    static constexpr double kMinimumConfidence = 0.65;
+
+    void resetTracker() noexcept;
+    void closeActiveNote(Steinberg::Vst::IEventList* events, Steinberg::int32 offset) noexcept;
+    void processFloat(const float* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
+    void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
+    void processSample(double sample, Steinberg::int32 sampleOffset, Steinberg::Vst::IEventList* events);
+    void updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept;
+    void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note);
+    void emitNoteOff(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
+    void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
+    void emitPitchBendCenter(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
+    void emitPitchBendRange(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
+
+    hms::dsp::PitchTracker pitchTracker_{};
+    double minimumRms_{0.008};
+    int maqamIndex_{0};
+    int tonic_{0};
+    int interpretationMode_{1};
+    int pitchBendRangeSemitones_{2};
+    int midiChannel_{0};
+    int midiVelocity_{80};
+    int lastSentPitchBendRange_{0};
+    bool bypass_{false};
+    int activeNote_{-1};
+    int activeNoteChannel_{0};
+    int candidateNote_{-1};
+    int candidateNoteFrames_{0};
+    int noteStabilityFrames_{2};
+    int unvoicedFrames_{0};
+};
+
+} // namespace hms::vst3

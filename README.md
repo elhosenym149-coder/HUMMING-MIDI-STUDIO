@@ -4,7 +4,20 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Experimental offline WAV-to-pitch-to-note-hypothesis-to-MIDI research pipeline.** The mainline Python UMEM draft validator, C++ UMEM extension-graph hardening, and microtonal synthetic validation have passed Windows/Ubuntu CI. A separate open draft PR (#12) is testing legato-aware note segmentation; its first run exposed over-segmentation (3 hypotheses instead of 2), and a guard against unstable short pitch segments is under re-test. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
+ > **Current status: Native Windows and Linux VST3 builds pass in draft PR #14.** Both platforms pass the Steinberg VST3 Validator (47/47) and all six native tests. The plugin accepts mono voice audio, passes the audio through unchanged, and emits live MIDI notes plus continuous pitch bend for glides and quarter tones. It includes eight maqam choices, tonic selection, Raw / Expressive / Strict interpretation, gate, pitch-bend range, MIDI channel, velocity, note stability, bypass, a Windows VSTGUI editor, and saved controller/processor state. FL Studio discovery/routing, real-humming accuracy, and measured end-to-end latency remain unverified.
+
+## Build the native VST3
+
+The default CMake build now includes the VST3 plug-in and fetches the pinned Steinberg VST3 SDK on first configure (internet is required once).
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --config Release --parallel
+
+To build only the non-plugin research/tests without downloading the VST3 SDK:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
+
+The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. Windows build: [Open latest VST3 workflow and download the Windows artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). Linux build: [Open latest VST3 workflow and download the Linux artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). These are CI artifacts, not a tagged production release.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
@@ -31,6 +44,9 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - No cross-project code or dependency transfer without explicit review and approval.
 
 ## Documentation
+ - [Offline Pitch-to-Hypothesis Pipeline](docs/OFFLINE_PITCH_TO_HYPOTHESES_PIPELINE.md)
+- [UI Design System](docs/UI_DESIGN_SYSTEM.md)
+- [Windows VST3 Installation](docs/INSTALL_WINDOWS_VST3.md)
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Product Requirements](docs/REQUIREMENTS.md)
 - [Requirements Traceability](docs/TRACEABILITY_MATRIX.md)
@@ -43,6 +59,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Schema Validator Dependency Review](docs/SCHEMA_VALIDATOR_DEPENDENCIES.md)
 - [Engineering Loop Report — 2026-11-28](docs/ENGINEERING_LOOP_2026-11-28.md)
 - [Technology Assessment](docs/TECHNOLOGY_ASSESSMENT.md)
+- [ML Model Inventory & Integration](docs/ML_MODEL_INVENTORY_AND_INTEGRATION.md)
+- [Machine-Readable ML Model Registry](config/ml/model_registry.json)
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
 - [C++17 Toolchain Spike](docs/TOOLCHAIN_SPIKE.md)

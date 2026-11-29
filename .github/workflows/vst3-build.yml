@@ -1,0 +1,69 @@
+name: HMS VST3 Build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hms-vst3-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vst3:
+    name: VST3 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Checkout HMS
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=ON
+
+      - name: Build plugin and native tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run native tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Run offline pitch pipeline tests
+        run: python -m unittest tests/test_hms_pitch_consensus.py tests/test_hms_consensus_to_hypotheses.py -v
+
+      - name: Locate VST3 bundle
+        shell: bash
+        run: |
+          find build -type d -name '*.vst3' -print
+          find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
+
+      - name: Build branded Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer/HMS-Setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows Setup.exe
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-windows-installer
+          path: dist/HMS-Voice-to-MIDI-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload VST3 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-vst3-${{ matrix.os }}
+          path: build/VST3/
+          if-no-files-found: error
+          retention-days: 14

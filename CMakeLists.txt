@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 
 project(HummingMidiStudioExperimental
     VERSION 0.1.0
-    DESCRIPTION "HMS experimental offline pitch analysis and toolchain verification"
+    DESCRIPTION "Live voice-to-MIDI VST3 studio with Arabic maqam interpretation"
     LANGUAGES CXX
 )
 
@@ -10,6 +10,119 @@ message(STATUS "HMS C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_
 message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
 include(CTest)
+
+add_library(hms_pitch_tracker
+    src/dsp/PitchTracker.cpp
+)
+target_include_directories(hms_pitch_tracker PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_features(hms_pitch_tracker PUBLIC cxx_std_17)
+set_target_properties(hms_pitch_tracker PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO
+)
+if(MSVC)
+    target_compile_options(hms_pitch_tracker PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_pitch_tracker PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(hms_maqam_interpreter_test tests/maqam_interpreter_test.cpp)
+    target_link_libraries(hms_maqam_interpreter_test PRIVATE hms_maqam_interpreter)
+    target_compile_features(hms_maqam_interpreter_test PRIVATE cxx_std_17)
+    set_target_properties(hms_maqam_interpreter_test PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO
+    )
+    add_test(NAME hms_maqam_interpreter_synthetic COMMAND hms_maqam_interpreter_test)
+
+    add_executable(hms_pitch_tracker_test tests/pitch_tracker_test.cpp)
+    target_link_libraries(hms_pitch_tracker_test PRIVATE hms_pitch_tracker)
+    target_compile_features(hms_pitch_tracker_test PRIVATE cxx_std_17)
+    set_target_properties(hms_pitch_tracker_test PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO
+    )
+    add_test(NAME hms_live_pitch_tracker_synthetic COMMAND hms_pitch_tracker_test)
+endif()
+
+add_library(hms_maqam_interpreter
+    src/dsp/MaqamInterpreter.cpp
+)
+target_include_directories(hms_maqam_interpreter PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_features(hms_maqam_interpreter PUBLIC cxx_std_17)
+set_target_properties(hms_maqam_interpreter PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO
+)
+if(MSVC)
+    target_compile_options(hms_maqam_interpreter PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_maqam_interpreter PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+option(HMS_BUILD_VST3 "Build the native HUMMING MIDI STUDIO VST3 plug-in" ON)
+
+if(HMS_BUILD_VST3)
+    include(FetchContent)
+    set(SMTG_ENABLE_VST3_PLUGIN_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(SMTG_ENABLE_VST3_HOSTING_EXAMPLES OFF CACHE BOOL "" FORCE)
+    if(WIN32)
+        set(SMTG_ENABLE_VSTGUI_SUPPORT ON CACHE BOOL "" FORCE)
+    else()
+        set(SMTG_ENABLE_VSTGUI_SUPPORT OFF CACHE BOOL "" FORCE)
+    endif()
+
+    FetchContent_Declare(vst3sdk
+        GIT_REPOSITORY https://github.com/steinbergmedia/vst3sdk.git
+        GIT_TAG 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+        GIT_SUBMODULES_RECURSE TRUE
+        GIT_SHALLOW FALSE
+    )
+    FetchContent_MakeAvailable(vst3sdk)
+
+    # The SDK's plug-in helper functions are defined in its directory scope.
+    # Export these source roots into our sibling plug-in directory so the
+    # helper adds the platform ModuleEntry implementation to our target.
+    set(SDK_ROOT ${vst3sdk_SOURCE_DIR})
+    set(public_sdk_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/public.sdk)
+    set(pluginterfaces_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/pluginterfaces)
+
+    add_subdirectory(src/vst3)
+
+    if(BUILD_TESTING)
+        add_executable(hms_vst3_processor_event_test
+            tests/vst3_processor_event_test.cpp
+            src/vst3/HmsProcessor.cpp
+            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp
+        )
+        target_include_directories(hms_vst3_processor_event_test PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3
+            ${vst3sdk_SOURCE_DIR}
+            ${vst3sdk_SOURCE_DIR}/public.sdk
+            ${vst3sdk_SOURCE_DIR}/pluginterfaces
+        )
+        target_link_libraries(hms_vst3_processor_event_test PRIVATE
+            sdk hms_pitch_tracker hms_maqam_interpreter
+        )
+        target_compile_features(hms_vst3_processor_event_test PRIVATE cxx_std_17)
+        set_target_properties(hms_vst3_processor_event_test PROPERTIES
+            CXX_STANDARD 17
+            CXX_STANDARD_REQUIRED YES
+            CXX_EXTENSIONS NO
+        )
+        add_test(NAME hms_vst3_processor_midi_event_integration
+                 COMMAND hms_vst3_processor_event_test)
+    endif()
+endif()
 
 add_executable(hms_toolchain_probe src/toolchain_probe.cpp)
 target_compile_features(hms_toolchain_probe PRIVATE cxx_std_17)
