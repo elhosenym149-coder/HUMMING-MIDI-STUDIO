@@ -76,6 +76,7 @@ Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
 void HmsProcessor::resetTracker() noexcept {
     pitchTracker_.reset();
     activeNote_ = -1;
+    activeNoteChannel_ = midiChannel_;
     candidateNote_ = -1;
     candidateNoteFrames_ = 0;
     unvoicedFrames_ = 0;
@@ -170,6 +171,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         if (candidateNoteFrames_ < noteStabilityFrames_) return;
 
         activeNote_ = note;
+        activeNoteChannel_ = midiChannel_;
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
         emitNoteOn(events, sampleOffset, activeNote_);
@@ -193,6 +195,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
 
         emitNoteOff(events, sampleOffset);
         activeNote_ = note;
+        activeNoteChannel_ = midiChannel_;
         emitNoteOn(events, sampleOffset, activeNote_);
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
@@ -263,7 +266,7 @@ void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
     event.busIndex = 0;
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kNoteOnEvent;
-    event.noteOn.channel = static_cast<Steinberg::int16>(midiChannel_);
+    event.noteOn.channel = static_cast<Steinberg::int16>(activeNoteChannel_);
     event.noteOn.pitch = static_cast<Steinberg::int16>(note);
     event.noteOn.tuning = 0.0f;
     event.noteOn.velocity = static_cast<Steinberg::Vst::ParamValue>(midiVelocity_) / 127.0;
@@ -279,7 +282,7 @@ void HmsProcessor::emitNoteOff(Steinberg::Vst::IEventList* events,
     event.busIndex = 0;
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kNoteOffEvent;
-    event.noteOff.channel = static_cast<Steinberg::int16>(midiChannel_);
+    event.noteOff.channel = static_cast<Steinberg::int16>(activeNoteChannel_);
     event.noteOff.pitch = static_cast<Steinberg::int16>(activeNote_);
     event.noteOff.velocity = 0.0f;
     event.noteOff.noteId = -1;
@@ -300,7 +303,7 @@ void HmsProcessor::emitPitchBend(Steinberg::Vst::IEventList* events,
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
     event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
-    event.midiCCOut.channel = static_cast<Steinberg::uint8>(midiChannel_);
+    event.midiCCOut.channel = static_cast<Steinberg::uint8>(activeNoteChannel_);
     event.midiCCOut.value = static_cast<Steinberg::int8>(bend14 & 0x7f);
     event.midiCCOut.value2 = static_cast<Steinberg::int8>((bend14 >> 7) & 0x7f);
     events->addEvent(event);
@@ -314,7 +317,7 @@ void HmsProcessor::emitPitchBendCenter(Steinberg::Vst::IEventList* events,
     event.sampleOffset = offset;
     event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
     event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
-    event.midiCCOut.channel = 0;
+    event.midiCCOut.channel = static_cast<Steinberg::uint8>(activeNoteChannel_);
     event.midiCCOut.value = 0;
     event.midiCCOut.value2 = 64;
     events->addEvent(event);
@@ -340,7 +343,7 @@ void HmsProcessor::emitPitchBendRange(Steinberg::Vst::IEventList* events,
         event.sampleOffset = offset;
         event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
         event.midiCCOut.controlNumber = controls[i];
-        event.midiCCOut.channel = 0;
+        event.midiCCOut.channel = static_cast<Steinberg::uint8>(midiChannel_);
         event.midiCCOut.value = values[i];
         event.midiCCOut.value2 = 0;
         events->addEvent(event);
