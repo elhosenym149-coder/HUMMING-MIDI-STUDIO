@@ -1,6 +1,8 @@
 #include "HmsController.h"
 #include "HmsIds.h"
 
+#include <algorithm>
+
 namespace hms::vst3 {
 
 Steinberg::FUnknown* HmsController::createInstance(void*) {
@@ -66,6 +68,62 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         Steinberg::Vst::ParameterInfo::kCanAutomate |
             Steinberg::Vst::ParameterInfo::kIsBypass));
 
+    return Steinberg::kResultOk;
+}
+
+
+Steinberg::tresult PLUGIN_API HmsController::getState(Steinberg::IBStream* state) {
+    if (state == nullptr) return Steinberg::kInvalidArgument;
+    constexpr Steinberg::int32 magic = 0x484D5331; // HMS1
+    constexpr Steinberg::int32 version = 1;
+    const Steinberg::int32 count = getParameterCount();
+    Steinberg::int32 written = 0;
+
+    if (state->write(const_cast<Steinberg::int32*>(&magic), sizeof(magic), &written) != Steinberg::kResultOk ||
+        written != sizeof(magic)) return Steinberg::kResultFalse;
+    if (state->write(const_cast<Steinberg::int32*>(&version), sizeof(version), &written) != Steinberg::kResultOk ||
+        written != sizeof(version)) return Steinberg::kResultFalse;
+    if (state->write(const_cast<Steinberg::int32*>(&count), sizeof(count), &written) != Steinberg::kResultOk ||
+        written != sizeof(count)) return Steinberg::kResultFalse;
+
+    for (Steinberg::int32 i = 0; i < count; ++i) {
+        auto* parameter = parameters.getParameterByIndex(i);
+        if (parameter == nullptr) continue;
+        const Steinberg::Vst::ParamID id = parameter->getInfo().id;
+        const Steinberg::Vst::ParamValue value = parameter->getNormalized();
+        if (state->write(const_cast<Steinberg::Vst::ParamID*>(&id), sizeof(id), &written) != Steinberg::kResultOk ||
+            written != sizeof(id)) return Steinberg::kResultFalse;
+        if (state->write(const_cast<Steinberg::Vst::ParamValue*>(&value), sizeof(value), &written) != Steinberg::kResultOk ||
+            written != sizeof(value)) return Steinberg::kResultFalse;
+    }
+    return Steinberg::kResultOk;
+}
+
+Steinberg::tresult PLUGIN_API HmsController::setState(Steinberg::IBStream* state) {
+    if (state == nullptr) return Steinberg::kInvalidArgument;
+    Steinberg::int32 magic = 0;
+    Steinberg::int32 version = 0;
+    Steinberg::int32 count = 0;
+    Steinberg::int32 read = 0;
+
+    if (state->read(&magic, sizeof(magic), &read) != Steinberg::kResultOk ||
+        read != sizeof(magic) || magic != 0x484D5331) return Steinberg::kResultFalse;
+    if (state->read(&version, sizeof(version), &read) != Steinberg::kResultOk ||
+        read != sizeof(version) || version != 1) return Steinberg::kResultFalse;
+    if (state->read(&count, sizeof(count), &read) != Steinberg::kResultOk ||
+        read != sizeof(count) || count < 0 || count > 1024) return Steinberg::kResultFalse;
+
+    for (Steinberg::int32 i = 0; i < count; ++i) {
+        Steinberg::Vst::ParamID id = 0;
+        Steinberg::Vst::ParamValue value = 0.0;
+        if (state->read(&id, sizeof(id), &read) != Steinberg::kResultOk ||
+            read != sizeof(id)) return Steinberg::kResultFalse;
+        if (state->read(&value, sizeof(value), &read) != Steinberg::kResultOk ||
+            read != sizeof(value)) return Steinberg::kResultFalse;
+        if (auto* parameter = parameters.getParameter(id)) {
+            parameter->setNormalized(std::clamp(value, 0.0, 1.0));
+        }
+    }
     return Steinberg::kResultOk;
 }
 
