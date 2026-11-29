@@ -4,7 +4,7 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Native VST3 implementation is under active build verification in draft PR #14.** The feature branch now contains a live mono-audio-to-MIDI VST3 processor, streaming YIN-family pitch tracking, VST3 controller parameters for maqam/tonic/interpretation/gate/bend range/bypass, and continuous pitch-bend output. An earlier iteration built and passed the Steinberg VST3 validator and native tests on Linux; the newest bypass/RPN changes are being revalidated, and the Windows bundle is still pending. FL Studio routing, real-humming accuracy, and end-to-end latency are not yet verified.
+ > **Current status: Native Windows and Linux VST3 builds pass in draft PR #14.** Both platforms pass the Steinberg VST3 Validator (47/47) and all six native tests. The plugin accepts mono voice audio, passes the audio through unchanged, and emits live MIDI notes plus continuous pitch bend for glides and quarter tones. It includes eight maqam choices, tonic selection, Raw / Expressive / Strict interpretation, gate, pitch-bend range, MIDI channel, velocity, note stability, bypass, a Windows VSTGUI editor, and saved controller/processor state. FL Studio discovery/routing, real-humming accuracy, and measured end-to-end latency remain unverified.
 
 ## Build the native VST3
 
@@ -17,7 +17,7 @@ To build only the non-plugin research/tests without downloading the VST3 SDK:
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
 
-The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output.
+The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. Current Windows and Linux build artifacts are published in GitHub Actions for draft PR #14.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
