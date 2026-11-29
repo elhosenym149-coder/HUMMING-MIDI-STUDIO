@@ -1,8 +1,8 @@
 #include "hms/experimental/umem.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <cmath>
+#include <cctype>
 #include <limits>
 #include <set>
 #include <unordered_map>
@@ -46,6 +46,17 @@ bool valid_sha256(const std::string& value) {
     });
 }
 
+std::string escape_pointer_segment(const std::string& segment) {
+    std::string escaped;
+    escaped.reserve(segment.size());
+    for (const char ch : segment) {
+        if (ch == '~') escaped += "~0";
+        else if (ch == '/') escaped += "~1";
+        else escaped += ch;
+    }
+    return escaped;
+}
+
 void validate_extension_value(const ExtensionValue& value, const std::string& path, ValidationResult& result) {
     if (const auto* number = std::get_if<double>(&value.value)) {
         if (!finite(*number)) add(result, DiagnosticCode::InvalidProvenance, path, "extension numeric value must be finite");
@@ -53,8 +64,11 @@ void validate_extension_value(const ExtensionValue& value, const std::string& pa
         for (std::size_t i = 0; i < array->size(); ++i)
             validate_extension_value((*array)[i], path + "/" + std::to_string(i), result);
     } else if (const auto* object = std::get_if<ExtensionObject>(&value.value)) {
-        for (const auto& entry : *object)
-            validate_extension_value(entry.second, path + "/" + entry.first, result);
+        for (const auto& entry : *object) {
+            const auto child_path = path + "/" + escape_pointer_segment(entry.first);
+            if (!entry.second) add(result, DiagnosticCode::InvalidProvenance, child_path, "extension value must not be null pointer");
+            else validate_extension_value(*entry.second, child_path, result);
+        }
     }
 }
 
@@ -127,15 +141,17 @@ ValidationResult validate(const Document& document) {
             add(result, DiagnosticCode::DuplicateId, path + "/id", "provenance id must be non-empty and unique");
         if (record.method.empty() || record.method_version.empty())
             add(result, DiagnosticCode::InvalidProvenance, path, "provenance requires method and method_version");
-        for (const auto& parameter : record.parameters)
-            validate_extension_value(parameter.second, path + "/parameters/" + parameter.first, result);
+        for (const auto& parameter : record.parameters) {
+            const auto parameter_path = path + "/parameters/" + escape_pointer_segment(parameter.first);
+            if (!parameter.second) add(result, DiagnosticCode::InvalidProvenance, parameter_path, "parameter value must not be null pointer");
+            else validate_extension_value(*parameter.second, parameter_path, result);
+        }
     }
 
     for (const auto& id : source_ids) {
         if (provenance_ids.count(id) != 0)
             add(result, DiagnosticCode::AmbiguousSourceProvenanceId, "/", "source and provenance IDs must not collide: " + id);
     }
-
     std::unordered_map<std::string, std::vector<std::string>> provenance_graph;
     for (std::size_t i = 0; i < document.provenance.size(); ++i) {
         const auto& record = document.provenance[i];
@@ -189,8 +205,11 @@ ValidationResult validate(const Document& document) {
         std::adjacent_find(tempo_times.begin(), tempo_times.end()) != tempo_times.end())
         add(result, DiagnosticCode::InvalidTempo, "/tempo_map", "tempo timestamps must be strictly increasing");
 
-    for (const auto& extension : document.extensions)
-        validate_extension_value(extension.second, "/extensions/" + extension.first, result);
+    for (const auto& extension : document.extensions) {
+        const auto extension_path = "/extensions/" + escape_pointer_segment(extension.first);
+        if (!extension.second) add(result, DiagnosticCode::InvalidProvenance, extension_path, "extension value must not be null pointer");
+        else validate_extension_value(*extension.second, extension_path, result);
+    }
 
     if (document.interpretation) {
         const auto& interpretation = *document.interpretation;
