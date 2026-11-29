@@ -1,0 +1,40 @@
+name: HMS VST3 Build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hms-vst3-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vst3:
+    name: VST3 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Checkout HMS
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=ON
+
+      - name: Build plugin and native tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run native tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Locate VST3 bundle
+        shell: bash
+        run: |
+          find build -type d -name '*.vst3' -print
+          find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
