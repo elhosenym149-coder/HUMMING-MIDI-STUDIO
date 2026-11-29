@@ -201,7 +201,7 @@ ValidationResult validate(const Document& document) {
             add(result, DiagnosticCode::InvalidProvenance, path, "provenance requires method and method_version");
         for (const auto& parameter : record.parameters) {
             const auto parameter_path = path + "/parameters/" + escape_pointer_segment(parameter.first);
-            if (!parameter.second) add(result, DiagnosticCode::InvalidProvenance, parameter_path, "parameter value must not be null pointer");
+            if (!parameter.second) add(result, DiagnosticCode::InvalidExtension, parameter_path, "extension value must not be null pointer");
             else validate_extension_value(*parameter.second, parameter_path, result);
         }
     }
@@ -265,7 +265,7 @@ ValidationResult validate(const Document& document) {
 
     for (const auto& extension : document.extensions) {
         const auto extension_path = "/extensions/" + escape_pointer_segment(extension.first);
-        if (!extension.second) add(result, DiagnosticCode::InvalidProvenance, extension_path, "extension value must not be null pointer");
+        if (!extension.second) add(result, DiagnosticCode::InvalidExtension, extension_path, "extension value must not be null pointer");
         else validate_extension_value(*extension.second, extension_path, result);
     }
 
