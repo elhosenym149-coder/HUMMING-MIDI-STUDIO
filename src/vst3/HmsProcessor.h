@@ -1,6 +1,7 @@
 #pragma once
 
 #include "public.sdk/source/vst/vstaudioeffect.h"
+#include "pluginterfaces/vst/ivstparameterchanges.h"
 
 #include <array>
 #include <cstddef>
@@ -43,6 +44,8 @@ private:
     void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
     void processSample(double sample, Steinberg::int32 sampleOffset, Steinberg::Vst::IEventList* events);
     Pitch estimatePitch() noexcept;
+    void updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept;
+    double interpretFrequency(double frequencyHz) const noexcept;
     void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note);
     void emitNoteOff(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
@@ -55,6 +58,11 @@ private:
     std::size_t samplesSinceAnalysis_{0};
     std::size_t samplesCollected_{0};
     double sampleRateHz_{44100.0};
+    double minimumRms_{0.008};
+    int maqamIndex_{0};
+    int tonic_{0};
+    int interpretationMode_{1};
+    int pitchBendRangeSemitones_{2};
     int activeNote_{-1};
     int unvoicedFrames_{0};
 };
