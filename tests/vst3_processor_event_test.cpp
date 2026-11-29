@@ -42,14 +42,20 @@ int main() {
     Sample32* channel = audio.data();
     input.channelBuffers32 = &channel;
 
+    AudioBusBuffers output{};
+    output.numChannels = 1;
+    std::vector<Sample32> outputAudio(blockSize, 0.0f);
+    Sample32* outputChannel = outputAudio.data();
+    output.channelBuffers32 = &outputChannel;
+
     ProcessData data{};
     data.processMode = kRealtime;
     data.symbolicSampleSize = kSample32;
     data.numSamples = blockSize;
     data.numInputs = 1;
     data.inputs = &input;
-    data.numOutputs = 0;
-    data.outputs = nullptr;
+    data.numOutputs = 1;
+    data.outputs = &output;
     data.outputEvents = &events;
 
     bool sawNoteOn = false;
