@@ -2,7 +2,7 @@
 
 **Scope:** UMEM v0.2 draft semantic review, provenance lineage, calibrated confidence constraints, and schema consistency audit.  
 **Repository:** `elhosenym149-coder/HUMMING-MIDI-STUDIO`  
-**Status:** Draft-contract and validator changes are on the PR #5 review branch; CI run 208 completed successfully on Windows and Ubuntu for commit `05abaf565838d9d0e28ce0182ddbf27e6ff49b70`.
+**Status:** PR #5 head `b525da0705bf78bee833fc5a972fdde6961208e5` passed CI run 223 on Windows and Ubuntu. PR #7's separate C++ extension hardening head passed CI run 213 on both platforms.
 
 ## 1. Findings and changes
 
@@ -27,21 +27,21 @@ These are source/structure checks only. They are not a substitute for executing 
 
 ## 3. Test inventory
 
-The repository currently contains **86 Python test methods** across the seven `tests/test_*.py` modules. CI run 208 executed all 86 successfully on both Windows and Ubuntu.
+The repository currently contains **86 Python test methods** across the seven `tests/test_*.py` modules. CI run 223 executed all 86 successfully on both Windows and Ubuntu.
 
 ## 4. Verification boundary
 
 - UMEM v0.2 remains a review draft; no contract freeze.
 - The Python semantic validator is a reference/test oracle, not the production C++ validator.
 - No production JSON parser/serializer dependency has been adopted.
-- CI run 208 executed the 86-test Python suite successfully on Windows and Ubuntu for the recorded PR #5 head SHA.
-- CMake build and CTest (3/3) passed on Windows and Ubuntu in CI run 208.
+- CI run 223 executed the 86-test Python suite successfully on Windows and Ubuntu for the recorded PR #5 head SHA.
+- CMake build and CTest (3/3) passed on Windows and Ubuntu in CI run 223.
 - No real humming corpus, measured humming accuracy, live latency, production MIDI, or FL Studio compatibility is claimed.
 
 ## 5. Next engineering actions
 
-1. Run the same full CI matrix against PR #7's independent head after reconciling the branch's older test/schema baseline.
-2. Conduct formal review of ADR-0008 / proposed ADR-0012 / proposed ADR-0014 before any schema freeze.
-3. Add true codec encode/decode round-trip tests only after field semantics and the JSON adapter boundary are approved.
-4. Keep the C++ production UMEM validator strategy open; compare a dependency-free domain validator with a narrowly scoped JSON parser adapter after license and packaging review.
-5. Prepare a consented human-humming pilot without collecting or publishing voice data until explicit consent and access/retention rules are in place.
+1. Complete formal review of ADR-0008, proposed ADR-0012, and proposed ADR-0014; keep UMEM v0.2 explicitly draft until the decisions are accepted.
+2. After contract approval, select and license-review a JSON adapter, then implement a real C++ encode/decode round-trip including microtonal values and provenance.
+3. Use the consent template and capture protocol to collect a small adult-only, explicitly consented humming pilot; keep raw audio out of Git and CI artifacts.
+4. Evaluate YIN, pYIN 1.0.1, and CREPE on the same annotated human clips with matched sample rate, frame grid, and timestamp conventions; include quarter-tone, vibrato, breathy, and noisy cases.
+5. Only after offline accuracy evidence, implement production note segmentation/MIDI export, then live latency and FL Studio host validation.

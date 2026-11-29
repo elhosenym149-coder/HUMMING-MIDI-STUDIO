@@ -15,8 +15,8 @@
 
 ## Reproducibility
 
-GitHub Actions run 212 (combined pYIN + CREPE research run), exact HMS head `f35c3468df3f223b58e9e671892a4f3ca151dd06`:
-https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217454275
+GitHub Actions research workflow run 10 (combined pYIN + CREPE research run), exact HMS head `b525da0705bf78bee833fc5a972fdde6961208e5`:
+https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217569903
 
 Environment:
 - Python 3.12.16
@@ -26,7 +26,7 @@ Environment:
 - ONNX Runtime 1.32.0
 - SciPy 1.18.1
 
-The complete resolved environment and JSON report are stored in the GitHub Actions artifact `hms-crepe-onnx-tiny-research` (artifact SHA-256 `439049d75959a313a032330e473877f1e32735edb3d76c9d1596fd4d923a51cb`). The report records the fixture manifest hash, each fixture hash, exact checkpoint hash, parameters, frame counts, voicing metrics, cents errors, and single-run timings.
+The complete resolved environment and JSON report are stored in the GitHub Actions artifact `hms-crepe-onnx-tiny-research` (artifact SHA-256 `95c3aa1b8e114f3ca6feb274443449933265e23ea2d47220644490ced8825883`). The report records the fixture manifest hash, each fixture hash, exact checkpoint hash, parameters, frame counts, voicing metrics, cents errors, and single-run timings.
 
 Configuration:
 - Audio resampled to 16 kHz mono.
