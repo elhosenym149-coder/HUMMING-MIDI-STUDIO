@@ -68,7 +68,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::canProcessSampleSize(Steinberg::int3
 
 Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
     const auto analysisLatency = pitchTracker_.latencySamples();
-    return static_cast<Steinberg::uint32>(analysisLatency + analysisLatency / 4);
+    const auto hopLatency = analysisLatency / 4;
+    return static_cast<Steinberg::uint32>(
+        analysisLatency + hopLatency * static_cast<std::size_t>(noteStabilityFrames_ - 1));
 }
 
 void HmsProcessor::resetTracker() noexcept {
@@ -165,7 +167,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
             candidateNote_ = note;
             candidateNoteFrames_ = 1;
         }
-        if (candidateNoteFrames_ < 2) return;
+        if (candidateNoteFrames_ < noteStabilityFrames_) return;
 
         activeNote_ = note;
         candidateNote_ = -1;
@@ -184,7 +186,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         }
 
         const bool largeJump = std::abs(note - activeNote_) >= 4;
-        if (candidateNoteFrames_ < 2 && !largeJump) {
+        if (candidateNoteFrames_ < noteStabilityFrames_ && !largeJump) {
             emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
             return;
         }
@@ -243,6 +245,9 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
                 break;
             case kMidiVelocityParameter:
                 midiVelocity_ = 1 + static_cast<int>(std::lround(value * 126.0));
+                break;
+            case kNoteStabilityParameter:
+                noteStabilityFrames_ = 1 + static_cast<int>(std::lround(value * 4.0));
                 break;
             default:
                 break;
