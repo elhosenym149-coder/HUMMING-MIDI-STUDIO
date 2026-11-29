@@ -101,6 +101,10 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         STR16("MIDI Velocity"), kMidiVelocityParameter, STR16(""),
         1.0, 127.0, 80.0, 126));
 
+    parameters.addParameter(new Steinberg::Vst::RangeParameter(
+        STR16("Note Stability"), kNoteStabilityParameter, STR16("frames"),
+        1.0, 5.0, 2.0, 4));
+
     return Steinberg::kResultOk;
 }
 
