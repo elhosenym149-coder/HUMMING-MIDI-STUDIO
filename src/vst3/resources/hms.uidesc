@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vstgui-ui-description version="1">
+  <colors>
+    <color name="Panel" rgba="#151923ff"/>
+    <color name="Card" rgba="#252d3aff"/>
+    <color name="Text" rgba="#edf2f7ff"/>
+    <color name="Muted" rgba="#aab4c3ff"/>
+    <color name="Accent" rgba="#e6ad42ff"/>
+    <color name="Field" rgba="#10151dff"/>
+  </colors>
+  <fonts/>
+  <template background-color="Panel" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="580, 390" transparent="false">
+    <view back-color="Panel" class="CTextLabel" font="~ NormalFontVeryBig" font-color="Accent" origin="22, 18" size="536, 34" style-no-frame="true" text-alignment="center" title="HUMMING MIDI STUDIO" transparent="true"/>
+    <view back-color="Panel" class="CTextLabel" font="~ NormalFontSmall" font-color="Muted" origin="22, 52" size="536, 20" style-no-frame="true" text-alignment="center" title="VOICE INPUT  →  MICROTONAL MIDI OUTPUT" transparent="true"/>
+
+    <view background-color="Card" background-color-draw-style="filled" class="CViewContainer" origin="18, 88" size="544, 270" transparent="false">
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="18, 12" size="235, 22" style-no-frame="true" title="MAQAM" transparent="true"/>
+      <view class="CSlider" control-tag="Maqam" default-value="0" draw-value="true" max-value="1" min-value="0" mode="free click" origin="18, 40" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="Maqam" default-value="0" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="18, 68" size="220, 25" text-alignment="center" title="Rast" transparent="false"/>
+
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="282, 12" size="235, 22" style-no-frame="true" title="TONIC" transparent="true"/>
+      <view class="CSlider" control-tag="Tonic" default-value="0" draw-value="true" max-value="1" min-value="0" mode="free click" origin="282, 40" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="Tonic" default-value="0" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="282, 68" size="220, 25" text-alignment="center" title="C" transparent="false"/>
+
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="18, 112" size="235, 22" style-no-frame="true" title="INTERPRETATION" transparent="true"/>
+      <view class="CSlider" control-tag="Interpretation" default-value="0.5" draw-value="true" max-value="1" min-value="0" mode="free click" origin="18, 140" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="Interpretation" default-value="0.5" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="18, 168" size="220, 25" text-alignment="center" title="Expressive" transparent="false"/>
+
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="282, 112" size="235, 22" style-no-frame="true" title="INPUT GATE (dB)" transparent="true"/>
+      <view class="CSlider" control-tag="GateThreshold" default-value="0.428571" draw-value="true" max-value="1" min-value="0" mode="free click" origin="282, 140" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="GateThreshold" default-value="0.428571" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="282, 168" size="220, 25" text-alignment="center" title="-42 dB" transparent="false"/>
+
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="18, 212" size="235, 22" style-no-frame="true" title="PITCH BEND RANGE" transparent="true"/>
+      <view class="CSlider" control-tag="PitchBendRange" default-value="0.090909" draw-value="true" max-value="1" min-value="0" mode="free click" origin="18, 240" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="PitchBendRange" default-value="0.090909" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="282, 240" size="120, 25" text-alignment="center" title="2 semitones" transparent="false"/>
+      <view autosize="bottom " boxfill-color="Accent" boxframe-color="Muted" checkmark-color="Panel" class="CCheckBox" control-tag="Bypass" default-value="0" draw-crossbox="true" font="~ NormalFont" font-color="Text" frame-width="1" max-value="1" min-value="0" origin="420, 240" size="100, 25" title="MIDI Bypass" transparent="false"/>
+    </view>
+
+    <view back-color="Panel" class="CTextLabel" font="~ NormalFontSmall" font-color="Muted" origin="22, 366" size="536, 18" style-no-frame="true" text-alignment="center" title="MONOPHONIC • QUARTER-TONE PITCH BEND • RAW / EXPRESSIVE / STRICT" transparent="true"/>
+  </template>
+  <control-tags>
+    <control-tag name="Maqam" tag="1000"/>
+    <control-tag name="Tonic" tag="1001"/>
+    <control-tag name="Interpretation" tag="1002"/>
+    <control-tag name="GateThreshold" tag="1003"/>
+    <control-tag name="PitchBendRange" tag="1004"/>
+    <control-tag name="Bypass" tag="1005"/>
+  </control-tags>
+</vstgui-ui-description>
