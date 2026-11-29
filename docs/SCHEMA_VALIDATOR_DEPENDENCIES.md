@@ -30,12 +30,14 @@ All package versions are pinned in `requirements-ci-schema.txt`; wheel SHA-256 h
 `tests/test_umem_json_schema.py`:
 1. Checks the schema against the Draft 2020-12 metaschema.
 2. Validates the canonical example document.
-3. Rejects signed-int64 timestamp overflow.
-4. Rejects negative sample indices.
-5. Rejects unknown event properties.
-6. Rejects empty source references on audio-analysis events.
+3. Rejects signed-int64 timestamp overflow and underflow.
+4. Accepts the exact signed-int64 timestamp endpoints.
+5. Rejects sample-index overflow and negative sample indices.
+6. Rejects source-duration overflow.
+7. Rejects unknown event properties.
+8. Rejects empty source references on audio-analysis events.
 
-The independent project-owned semantic validator remains in place; JSON Schema validation does not replace cross-record and musical-domain invariants.
+The independent project-owned semantic validator remains in place; JSON Schema validation does not replace cross-record and musical-domain invariants. The current regression suite also verifies exact integer bounds rather than relying on rounded floating-point representations of the int64 endpoints. These tests are implemented but have not yet run in GitHub Actions because hosted-runner assignment fails before any workflow step.
 
 ## Sources
 
