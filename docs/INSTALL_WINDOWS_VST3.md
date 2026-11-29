@@ -29,11 +29,18 @@ If Windows asks for administrator permission, approve the copy. Close and reopen
 
 ## Important: MIDI routing is not yet host-verified
 
-The plugin is an audio-effect VST3 with a mono audio input/pass-through and a VST3 event output. Its binary passes the Steinberg VST3 Validator, but that does not prove FL Studio exposes the generated MIDI events to another instrument.
+The plugin is an audio-effect VST3 with a mono audio input/pass-through and a VST3 event output. Image-Line's current manual documents that VST/AU plug-ins can expose generated notes by selecting a MIDI Output port in the plug-in Wrapper Settings; the port can then be recorded or matched to a receiving plug-in's MIDI Input port. This is a documented host path, but HMS still needs a real FL Studio session test.
 
-For a first test, load it on an audio mixer insert that receives a microphone/input signal and confirm it appears and receives audio. Then inspect the FL Studio wrapper's MIDI output/routing options and route its output to a receiving instrument if FL Studio exposes that event output. Do not treat a visible plugin or moving pitch display as proof that MIDI reached the instrument.
+For the first host test:
+1. Add HMS as an effect on a Mixer insert and route a microphone/input source to that insert.
+2. Open the HMS wrapper menu/settings and set its MIDI Output port (for example, 1).
+3. If testing a receiving instrument, set that instrument's MIDI Input port to the same number. Alternatively, record the exposed MIDI output to a MIDI track.
+4. Enable the correct audio input and speak/hum a sustained note; verify note-on, note-off and pitch-bend data arrive at the target.
+5. Test a quarter-tone glide and confirm the receiving instrument is configured for the same pitch-bend range.
 
-If FL Studio does not expose the VST3 event output, the next engineering task is to add and test a dedicated FL Studio-compatible routing path rather than claiming MIDI routing works.
+Official FL Studio instructions: https://www.image-line.com/fl-studio-learning-content/html/channelrack.htm (VST/AU MIDI output port) and https://www.image-line.com/fl-studio-learning-content/html/plugins/MIDI%20Out.htm (port matching). Do not treat a visible plug-in or moving UI control as proof that MIDI reached the instrument.
+
+If FL Studio does not expose the event output despite the documented wrapper port setting, investigate the host-specific VST3 event-bus configuration before considering a different routing architecture.
 
 ## Current verified status
 
