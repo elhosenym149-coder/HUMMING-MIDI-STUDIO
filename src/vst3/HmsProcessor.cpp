@@ -160,12 +160,12 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
 
     if (activeNote_ != note) {
         if (activeNote_ >= 0) emitNoteOff(events, sampleOffset);
-        emitPitchBend(events, sampleOffset, note, pitch.frequencyHz);
+        emitPitchBend(events, sampleOffset, note, interpretedFrequency);
         emitNoteOn(events, sampleOffset, note);
         activeNote_ = note;
     } else {
         // Preserve glides and quarter-tone offsets at every analysis hop.
-        emitPitchBend(events, sampleOffset, note, pitch.frequencyHz);
+        emitPitchBend(events, sampleOffset, note, interpretedFrequency);
     }
 }
 
