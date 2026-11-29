@@ -181,6 +181,28 @@ def main() -> int:
         if abs(1200.0 * math.log2(phrase_pitches[1] / 330.0)) > 15.0:
             raise AssertionError("Second note hypothesis is not near 330 Hz")
 
+        legato_trajectory_path = temporary_dir / "legato_two_note_trajectory.json"
+        run_probe(
+            probe,
+            fixture_dir / "legato_two_note_phrase.wav",
+            "--trajectory-json",
+            str(legato_trajectory_path),
+        )
+        legato_hypotheses = segment(
+            legato_trajectory_path,
+            temporary_dir / "legato_two_note_hypotheses.json",
+        )["hypotheses"]
+        if len(legato_hypotheses) != 2:
+            raise AssertionError(
+                "A sustained legato pitch step without silence should split into two hypotheses; "
+                f"got {len(legato_hypotheses)}"
+            )
+        legato_pitches = sorted(item["median_f0_hz"] for item in legato_hypotheses)
+        if abs(1200.0 * math.log2(legato_pitches[0] / 220.0)) > 25.0:
+            raise AssertionError("First legato note hypothesis is not near 220 Hz")
+        if abs(1200.0 * math.log2(legato_pitches[1] / 330.0)) > 25.0:
+            raise AssertionError("Second legato note hypothesis is not near 330 Hz")
+
         glide_hypotheses = segment(
             glide_path,
             temporary_dir / "glide_hypotheses.json",
