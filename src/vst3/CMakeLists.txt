@@ -1,6 +1,9 @@
 set(HMS_VST3_SOURCES
     HmsProcessor.cpp
     HmsProcessor.h
+    HmsController.cpp
+    HmsController.h
+    HmsIds.h
     HmsEntry.cpp
 )
 
