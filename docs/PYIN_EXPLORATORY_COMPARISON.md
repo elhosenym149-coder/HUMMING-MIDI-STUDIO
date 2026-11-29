@@ -64,7 +64,7 @@ These synthetic results are not evidence that the current YIN baseline is genera
 
 ## Revalidation with librosa 1.0.1 — 2026-11-29
 
-A separate research-only workflow installed the exact librosa version gate and ran the comparator on the same deterministic fixture set. The complete JSON report and resolved environment were retained as the GitHub Actions artifact `hms-pyin-1.0.1-research` (artifact SHA-256 `efc87d1b55e40ee1748fa247298e28df587070bb2b48311a2bb62eaff6e51d00`). Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217205233
+A separate research-only workflow installed the exact librosa version gate and ran the comparator on the same deterministic fixture set. The complete JSON report and resolved environment were retained as the GitHub Actions artifact `hms-pyin-1.0.1-research` (artifact SHA-256 `efc87d1b55e40ee1748fa247298e28df587070bb2b48311a2bb62eaff6e51d00`). Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217454275 (combined pYIN + CREPE research run; exact current PR head). Artifact SHA-256: `e79a97cfa26fbba996909a4477465e02d7d45b538695efdbc0d5f80e28a72fdb`
 
 **Environment:** Python 3.12.16, librosa 1.0.1, NumPy 2.5.5, SciPy 1.18.1, Numba 0.68.1, llvmlite 0.50.0. The workflow stores the complete resolved `pip freeze` list with the report; this one-off research environment is not a production lockfile.
 
