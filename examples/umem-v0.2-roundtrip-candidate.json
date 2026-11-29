@@ -1,0 +1,231 @@
+{
+  "schema_version": "0.2-draft",
+  "document_id": "roundtrip-microtonal-candidate-001",
+  "timebase": {
+    "kind": "integer",
+    "unit": "nanoseconds",
+    "origin": "source_audio_start"
+  },
+  "sources": [
+    {
+      "id": "audio-main",
+      "type": "audio",
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "duration_ns": 1000000000,
+      "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "access_policy": "synthetic"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "lead",
+      "name": "Microtonal humming lead",
+      "role": "lead",
+      "events": [
+        {
+          "id": "note-quarter-tone",
+          "type": "note",
+          "origin": "audio_analysis",
+          "start_ns": 0,
+          "end_ns": 500000000,
+          "pitch_cents_a4": -1150,
+          "frequency_hz": 226,
+          "midi_key_hint": 57,
+          "velocity": 91,
+          "confidence": {
+            "kind": "pitch",
+            "value": 0.82,
+            "scale": "0..1",
+            "method": "yin-plus-refinement",
+            "method_version": "candidate-0.2",
+            "calibrated_probability": false
+          },
+          "source_refs": [
+            {
+              "source_id": "audio-main",
+              "start_sample": 0,
+              "end_sample": 22050,
+              "sample_rate_hz": 44100
+            }
+          ],
+          "pitch_curve": {
+            "interpolation": "linear",
+            "points": [
+              {
+                "time_ns": 0,
+                "pitch_cents_a4": -1150,
+                "frequency_hz": 226
+              },
+              {
+                "time_ns": 250000000,
+                "pitch_cents_a4": -1142.5,
+                "frequency_hz": 227
+              },
+              {
+                "time_ns": 500000000,
+                "pitch_cents_a4": -1150,
+                "frequency_hz": 226
+              }
+            ]
+          },
+          "expression_curves": [
+            {
+              "parameter": "velocity",
+              "unit": "midi_0_127",
+              "interpolation": "linear",
+              "points": [
+                {
+                  "time_ns": 0,
+                  "value": 72
+                },
+                {
+                  "time_ns": 500000000,
+                  "value": 91
+                }
+              ]
+            },
+            {
+              "parameter": "vibrato_depth",
+              "unit": "cents",
+              "interpolation": "linear",
+              "points": [
+                {
+                  "time_ns": 100000000,
+                  "value": 0
+                },
+                {
+                  "time_ns": 400000000,
+                  "value": 18
+                }
+              ]
+            }
+          ],
+          "provenance_refs": [
+            "analysis-root",
+            "pitch-refinement"
+          ]
+        },
+        {
+          "id": "note-following",
+          "type": "note",
+          "origin": "generated",
+          "start_ns": 500000000,
+          "end_ns": 1000000000,
+          "pitch_cents_a4": -1050,
+          "frequency_hz": 239,
+          "midi_key_hint": 58,
+          "velocity": 84,
+          "confidence": null,
+          "pitch_curve": {
+            "interpolation": "linear",
+            "points": [
+              {
+                "time_ns": 500000000,
+                "pitch_cents_a4": -1050,
+                "frequency_hz": 239
+              },
+              {
+                "time_ns": 1000000000,
+                "pitch_cents_a4": -1050,
+                "frequency_hz": 239
+              }
+            ]
+          },
+          "provenance_refs": [
+            "arrangement-derivation"
+          ]
+        }
+      ]
+    }
+  ],
+  "tempo_map": [
+    {
+      "time_ns": 0,
+      "bpm": 96
+    },
+    {
+      "time_ns": 500000000,
+      "bpm": 98
+    }
+  ],
+  "interpretation": {
+    "maqam_id": "rast-on-c",
+    "tonic_cents_a4": -900,
+    "tuning_profile_id": "arabic-quarter-tone-reference-a",
+    "policy": "expressive"
+  },
+  "provenance": [
+    {
+      "id": "analysis-root",
+      "method": "yin-analysis",
+      "method_version": "0.1",
+      "parameters": {
+        "frame_size": 2048,
+        "hop_size": 512,
+        "window": "hann",
+        "seed": 17,
+        "threshold": 0.15,
+        "enabled": true,
+        "optional": null
+      },
+      "input_refs": [
+        "audio-main"
+      ]
+    },
+    {
+      "id": "pitch-refinement",
+      "method": "microtonal-refiner",
+      "method_version": "0.2",
+      "parameters": {
+        "max_deviation_cents": 75,
+        "search_modes": [
+          "strict",
+          "expressive"
+        ],
+        "preserve_raw_hz": true
+      },
+      "input_refs": [
+        "analysis-root"
+      ]
+    },
+    {
+      "id": "arrangement-derivation",
+      "method": "phrase-arranger",
+      "method_version": "0.1",
+      "parameters": {
+        "style": "answer-phrase",
+        "variation": 0.35
+      },
+      "input_refs": [
+        "analysis-root",
+        "pitch-refinement"
+      ]
+    }
+  ],
+  "extensions": {
+    "org.hms.maqam-analysis": {
+      "confidence_band": [
+        0.72,
+        0.91
+      ],
+      "candidate_degrees": [
+        0,
+        200,
+        350,
+        500,
+        700
+      ],
+      "notes": "review-only metadata"
+    },
+    "org.hms.capture-context": {
+      "microphone": "generic",
+      "room_noise_db": -38.5,
+      "retake": false,
+      "channels": [
+        1
+      ]
+    },
+    "org.hms.null-semantics": null
+  }
+}
