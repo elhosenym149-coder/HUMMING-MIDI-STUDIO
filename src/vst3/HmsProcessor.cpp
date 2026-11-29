@@ -38,6 +38,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::initialize(Steinberg::FUnknown* cont
         return result;
     }
     addAudioInput(STR16("Voice Input"), Steinberg::Vst::SpeakerArr::kMono);
+    addAudioOutput(STR16("Voice Thru"), Steinberg::Vst::SpeakerArr::kMono);
     addEventOutput(STR16("MIDI Output"), 16);
     return Steinberg::kResultOk;
 }
@@ -170,20 +171,52 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
         lastSentPitchBendRange_ = pitchBendRangeSemitones_;
     }
     if (data.numSamples <= 0) return Steinberg::kResultOk;
+    const auto clearAudioOutput = [&data]() {
+        if (data.numOutputs < 1 || data.outputs == nullptr ||
+            data.outputs[0].numChannels < 1) return;
+        if (data.symbolicSampleSize == Steinberg::Vst::kSample32) {
+            auto* output = data.outputs[0].channelBuffers32[0];
+            if (output != nullptr) std::fill_n(output, data.numSamples, 0.0f);
+        } else if (data.symbolicSampleSize == Steinberg::Vst::kSample64) {
+            auto* output = data.outputs[0].channelBuffers64[0];
+            if (output != nullptr) std::fill_n(output, data.numSamples, 0.0);
+        }
+    };
     if (data.numInputs < 1 || data.inputs == nullptr ||
         data.inputs[0].numChannels < 1) {
         closeActiveNote(events, 0);
         resetTracker();
+        clearAudioOutput();
         return Steinberg::kResultOk;
     }
     if (data.symbolicSampleSize == Steinberg::Vst::kSample32) {
         const auto* samples = data.inputs[0].channelBuffers32[0];
-        if (samples != nullptr) processFloat(samples, data.numSamples, events);
-        else { closeActiveNote(events, 0); resetTracker(); }
+        if (samples != nullptr) {
+            processFloat(samples, data.numSamples, events);
+            if (data.numOutputs > 0 && data.outputs != nullptr &&
+                data.outputs[0].numChannels > 0 &&
+                data.outputs[0].channelBuffers32[0] != nullptr) {
+                std::copy_n(samples, data.numSamples, data.outputs[0].channelBuffers32[0]);
+            }
+        } else {
+            closeActiveNote(events, 0);
+            resetTracker();
+            clearAudioOutput();
+        }
     } else if (data.symbolicSampleSize == Steinberg::Vst::kSample64) {
         const auto* samples = data.inputs[0].channelBuffers64[0];
-        if (samples != nullptr) processDouble(samples, data.numSamples, events);
-        else { closeActiveNote(events, 0); resetTracker(); }
+        if (samples != nullptr) {
+            processDouble(samples, data.numSamples, events);
+            if (data.numOutputs > 0 && data.outputs != nullptr &&
+                data.outputs[0].numChannels > 0 &&
+                data.outputs[0].channelBuffers64[0] != nullptr) {
+                std::copy_n(samples, data.numSamples, data.outputs[0].channelBuffers64[0]);
+            }
+        } else {
+            closeActiveNote(events, 0);
+            resetTracker();
+            clearAudioOutput();
+        }
     }
     return Steinberg::kResultOk;
 }
