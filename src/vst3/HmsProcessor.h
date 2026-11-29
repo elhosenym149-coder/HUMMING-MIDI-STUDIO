@@ -20,7 +20,9 @@ public:
     Steinberg::tresult PLUGIN_API canProcessSampleSize(Steinberg::int32 symbolicSampleSize) SMTG_OVERRIDE;
 
 private:
-    static constexpr std::size_t kFrameSize = 4096;
+    static constexpr std::size_t kAnalysisFrameSize = 2048;
+    static constexpr std::size_t kMaximumDecimation = 4;
+    static constexpr std::size_t kFrameSize = kAnalysisFrameSize * kMaximumDecimation;
     static constexpr std::size_t kHopSize = 512;
     static constexpr double kMinimumFrequencyHz = 80.0;
     static constexpr double kMaximumFrequencyHz = 800.0;
@@ -46,9 +48,9 @@ private:
     void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
 
     std::array<double, kFrameSize> ring_{};
-    std::array<double, kFrameSize> orderedFrame_{};
-    std::array<double, kFrameSize / 2 + 1> difference_{};
-    std::array<double, kFrameSize / 2 + 1> normalized_{};
+    std::array<double, kAnalysisFrameSize> orderedFrame_{};
+    std::array<double, kAnalysisFrameSize / 2 + 1> difference_{};
+    std::array<double, kAnalysisFrameSize / 2 + 1> normalized_{};
     std::size_t writeIndex_{0};
     std::size_t samplesSinceAnalysis_{0};
     std::size_t samplesCollected_{0};
