@@ -52,8 +52,8 @@ def consensus_to_hypotheses(
         time_ns = frame.get("time_ns")
         if isinstance(time_ns, bool) or not isinstance(time_ns, int) or time_ns < 0 or time_ns <= previous_time:
             raise ValueError("consensus time_ns values must be strictly increasing non-negative integers")
-        if time_ns > duration_ns:
-            raise ValueError("consensus frame timestamp exceeds source duration")
+        if time_ns * sample_rate_hz >= sample_count * 1_000_000_000:
+            raise ValueError("consensus frame timestamp must fall before source end")
         previous_time = time_ns
         voiced = frame.get("voiced")
         if not isinstance(voiced, bool):
@@ -69,8 +69,8 @@ def consensus_to_hypotheses(
             raise ValueError("unvoiced consensus frames must have f0_hz=null")
 
         start_sample = int(round(time_ns * sample_rate_hz / 1_000_000_000))
-        if start_sample >= sample_count and time_ns != duration_ns:
-            raise ValueError("consensus frame maps outside source sample range")
+        # Rounding may reach the final boundary for a timestamp in the last
+        # fractional sample; keep the frame anchored to the final valid sample.
         normalized = {
             "time_ns": time_ns,
             "start_sample": min(start_sample, sample_count - 1),
