@@ -26,6 +26,14 @@ if(HMS_BUILD_VST3)
         GIT_SHALLOW FALSE
     )
     FetchContent_MakeAvailable(vst3sdk)
+
+    # The SDK's plug-in helper functions are defined in its directory scope.
+    # Export these source roots into our sibling plug-in directory so the
+    # helper adds the platform ModuleEntry implementation to our target.
+    set(SDK_ROOT ${vst3sdk_SOURCE_DIR})
+    set(public_sdk_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/public.sdk)
+    set(pluginterfaces_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/pluginterfaces)
+
     add_subdirectory(src/vst3)
 endif()
 
