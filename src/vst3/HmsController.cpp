@@ -62,7 +62,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
 
     parameters.addParameter(new Steinberg::Vst::Parameter(
         STR16("Bypass"), kBypassParameter, nullptr, 0.0,
-        Steinberg::Vst::kStepCountBoolean,
+        Steinberg::Vst::kStepCountToggle,
         Steinberg::Vst::ParameterInfo::kCanAutomate |
             Steinberg::Vst::ParameterInfo::kIsBypass));
 
