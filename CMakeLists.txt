@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 
 project(HummingMidiStudioExperimental
     VERSION 0.1.0
@@ -10,6 +10,24 @@ message(STATUS "HMS C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_
 message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
 include(CTest)
+
+option(HMS_BUILD_VST3 "Build the native HUMMING MIDI STUDIO VST3 plug-in" OFF)
+
+if(HMS_BUILD_VST3)
+    include(FetchContent)
+    set(SMTG_ENABLE_VST3_PLUGIN_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(SMTG_ENABLE_VST3_HOSTING_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(SMTG_ENABLE_VSTGUI_SUPPORT OFF CACHE BOOL "" FORCE)
+
+    FetchContent_Declare(vst3sdk
+        GIT_REPOSITORY https://github.com/steinbergmedia/vst3sdk.git
+        GIT_TAG 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+        GIT_SUBMODULES_RECURSE TRUE
+        GIT_SHALLOW FALSE
+    )
+    FetchContent_MakeAvailable(vst3sdk)
+    add_subdirectory(src/vst3)
+endif()
 
 add_executable(hms_toolchain_probe src/toolchain_probe.cpp)
 target_compile_features(hms_toolchain_probe PRIVATE cxx_std_17)
