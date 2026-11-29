@@ -32,7 +32,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut to the installation folder"; Flags: unchecked
 
 [Files]
-Source: "..\build\VST3\hms_voice_to_midi.vst3\*"; DestDir: "{commoncf64}\VST3\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\\build\\VST3\\Release\\hms_voice_to_midi.vst3\\*"; DestDir: "{commoncf64}\\VST3\\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\HMS VST3 installation folder"; Filename: "{commoncf64}\VST3"
