@@ -54,6 +54,13 @@ int main() {
     passed = expect_pitch("220 Hz sine", sine(220.0), 220.0, 5.0) && passed;
     passed = expect_pitch("440 Hz sine", sine(440.0), 440.0, 5.0) && passed;
 
+    const double quarter_tone_a4 = 440.0 * std::pow(2.0, 50.0 / 1200.0);
+    passed = expect_pitch("A4 plus 50 cents", sine(quarter_tone_a4),
+                          quarter_tone_a4, 2.0) && passed;
+    const double microtonal_pitch = 220.0 * std::pow(2.0, 150.0 / 1200.0);
+    passed = expect_pitch("A3 plus 150 cents", sine(microtonal_pitch),
+                          microtonal_pitch, 2.0) && passed;
+
     auto harmonic = sine(220.0);
     for (std::size_t index = 0; index < harmonic.size(); ++index) {
         const double time = static_cast<double>(index) / kSampleRate;
