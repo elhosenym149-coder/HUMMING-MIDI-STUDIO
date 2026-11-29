@@ -1,9 +1,14 @@
 #include "hms/experimental/umem.hpp"
 
 #include <cstdlib>
+#include <cstdint>
+#include <limits>
+#include <memory>
 #include <limits>
 #include <iostream>
 #include <string>
+#include <utility>
+#include <variant>
 
 using namespace hms::experimental::umem;
 
