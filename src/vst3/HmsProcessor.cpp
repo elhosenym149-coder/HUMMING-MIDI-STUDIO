@@ -34,7 +34,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::initialize(Steinberg::FUnknown* cont
         return result;
     }
     addAudioInput(STR16("Voice Input"), Steinberg::Vst::SpeakerArr::kMono);
-    addEventOutput(Steinberg::Vst::STR16("MIDI Output"), 16);
+    addEventOutput(STR16("MIDI Output"), 16);
     return Steinberg::kResultOk;
 }
 
@@ -111,9 +111,12 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     ring_[writeIndex_] = sample;
     writeIndex_ = (writeIndex_ + 1) % kFrameSize;
     samplesCollected_ = std::min(samplesCollected_ + 1, kFrameSize);
+    const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
+                                   (sampleRateHz_ > 48000.0 ? 2 : 1);
     ++samplesSinceAnalysis_;
 
-    if (samplesCollected_ < kFrameSize || samplesSinceAnalysis_ < kHopSize) return;
+    if (samplesCollected_ < kAnalysisFrameSize * decimation ||
+        samplesSinceAnalysis_ < kHopSize * decimation) return;
     samplesSinceAnalysis_ = 0;
 
     const Pitch pitch = estimatePitch();
@@ -149,13 +152,16 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
 
 HmsProcessor::Pitch HmsProcessor::estimatePitch() noexcept {
     Pitch result{};
-    constexpr std::size_t decimation = 2;
-    constexpr std::size_t frameSize = kFrameSize / decimation;
+    const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
+                                   (sampleRateHz_ > 48000.0 ? 2 : 1);
+    constexpr std::size_t frameSize = kAnalysisFrameSize;
     const double effectiveRate = sampleRateHz_ / static_cast<double>(decimation);
+    const std::size_t frameStart =
+        (writeIndex_ + kFrameSize - frameSize * decimation) % kFrameSize;
 
     double energy = 0.0;
     for (std::size_t i = 0; i < frameSize; ++i) {
-        const double value = ring_[(writeIndex_ + i * decimation) % kFrameSize];
+        const double value = ring_[(frameStart + i * decimation) % kFrameSize];
         orderedFrame_[i] = value;
         energy += value * value;
     }
