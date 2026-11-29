@@ -18,7 +18,8 @@ enum HmsParameterId : Steinberg::Vst::ParamID {
     kPitchBendRangeParameter = 1004,
     kBypassParameter = 1005,
     kMidiChannelParameter = 1006,
-    kMidiVelocityParameter = 1007
+    kMidiVelocityParameter = 1007,
+    kNoteStabilityParameter = 1008
 };
 
 } // namespace hms::vst3
