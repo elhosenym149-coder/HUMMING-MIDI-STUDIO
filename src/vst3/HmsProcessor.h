@@ -46,6 +46,7 @@ private:
     int activeNote_{-1};
     int candidateNote_{-1};
     int candidateNoteFrames_{0};
+    int noteStabilityFrames_{2};
     int unvoicedFrames_{0};
 };
 
