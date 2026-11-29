@@ -4,7 +4,7 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Foundation, engineering research, and isolated synthetic pitch-analysis experiments.** The earlier C++17/CMake and WAV-to-pitch baseline passed CI on Windows and Ubuntu. Expanded evaluator, UMEM semantic/schema validation, and trajectory-provenance changes are committed but awaiting a fresh run; three recent Actions attempts ended before runner assignment, with no workflow steps executed. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
+ > **Current status: Experimental offline WAV-to-pitch-to-note-hypothesis-to-MIDI research pipeline.** The mainline Python UMEM draft validator, C++ UMEM extension-graph hardening, and microtonal synthetic validation have passed Windows/Ubuntu CI. A separate open draft PR (#12) is testing legato-aware note segmentation; its first run exposed over-segmentation (3 hypotheses instead of 2), and a guard against unstable short pitch segments is under re-test. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
