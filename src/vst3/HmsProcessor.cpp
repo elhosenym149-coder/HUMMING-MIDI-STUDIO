@@ -33,7 +33,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::initialize(Steinberg::FUnknown* cont
     if (result != Steinberg::kResultOk) {
         return result;
     }
-    addAudioInput(Steinberg::Vst::STR16("Voice Input"), Steinberg::Vst::SpeakerArr::kMono);
+    addAudioInput(STR16("Voice Input"), Steinberg::Vst::SpeakerArr::kMono);
     addEventOutput(Steinberg::Vst::STR16("MIDI Output"), 16);
     return Steinberg::kResultOk;
 }
