@@ -65,6 +65,12 @@ Steinberg::tresult PLUGIN_API HmsProcessor::canProcessSampleSize(Steinberg::int3
         ? Steinberg::kResultTrue : Steinberg::kResultFalse;
 }
 
+Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
+    const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
+                                   (sampleRateHz_ > 48000.0 ? 2 : 1);
+    return static_cast<Steinberg::uint32>(kAnalysisFrameSize * decimation);
+}
+
 void HmsProcessor::resetTracker() noexcept {
     ring_.fill(0.0);
     orderedFrame_.fill(0.0);
@@ -177,12 +183,13 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
         if (queue == nullptr || queue->getPointCount() < 1) continue;
         Steinberg::Vst::ParamValue value = 0.0;
         Steinberg::int32 sampleOffset = 0;
-        if (queue->getPoint(queue->getPointCount() - 1, sampleOffset, value) != Steinberg::kResultTrue) {
-            continue;
-        }
-        (void)sampleOffset;
-        value = std::clamp(value, 0.0, 1.0);
-        switch (queue->getParameterId()) {
+        for (Steinberg::int32 point = 0; point < queue->getPointCount(); ++point) {
+            if (queue->getPoint(point, sampleOffset, value) != Steinberg::kResultTrue) {
+                continue;
+            }
+            (void)sampleOffset;
+            value = std::clamp(value, 0.0, 1.0);
+            switch (queue->getParameterId()) {
             case kMaqamParameter:
                 maqamIndex_ = static_cast<int>(std::lround(value * 7.0));
                 break;
@@ -205,6 +212,7 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
                 break;
             default:
                 break;
+            }
         }
     }
 }
