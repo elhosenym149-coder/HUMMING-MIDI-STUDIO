@@ -265,5 +265,19 @@ class UmemDraftValidatorTests(unittest.TestCase):
         document["tracks"][0]["events"][0]["provenance_refs"] = ["stage-0000"]
         self.assertEqual(validate(document), [])
 
+    def test_malformed_provenance_input_ref_entries_are_rejected_without_crashing(self):
+        document = example_document()
+        document["provenance"][0]["input_refs"] = ["audio-001", None, {"id": "nested"}]
+        errors = validate(document)
+        self.assertTrue(any("input_refs must be an array of non-empty strings" in error for error in errors))
+
+    def test_empty_provenance_id_is_not_used_as_a_graph_node(self):
+        document = example_document()
+        document["provenance"][0]["id"] = ""
+        document["provenance"][0]["input_refs"] = [""]
+        errors = validate(document)
+        self.assertTrue(any("has no non-empty id" in error for error in errors))
+        self.assertFalse(any("dependency cycle detected" in error for error in errors))
+
 if __name__ == "__main__":
     unittest.main()
