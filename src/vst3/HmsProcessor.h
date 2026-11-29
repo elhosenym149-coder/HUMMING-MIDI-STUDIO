@@ -27,7 +27,6 @@ private:
     void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
     void processSample(double sample, Steinberg::int32 sampleOffset, Steinberg::Vst::IEventList* events);
     void updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept;
-    double interpretFrequency(double frequencyHz) const noexcept;
     void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note);
     void emitNoteOff(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
