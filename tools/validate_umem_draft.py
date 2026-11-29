@@ -157,7 +157,11 @@ def validate(document: dict[str, Any]) -> list[str]:
     # above and must never make validation raise a TypeError.
     provenance_inputs: dict[str, list[str]] = {}
     for record in provenance:
-        if not isinstance(record, dict) or not isinstance(record.get("id"), str):
+        if (
+            not isinstance(record, dict)
+            or not isinstance(record.get("id"), str)
+            or record["id"] not in provenance_ids
+        ):
             continue
         input_refs = record.get("input_refs", [])
         if not isinstance(input_refs, list):
