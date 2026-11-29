@@ -63,11 +63,13 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         STR16("Pitch Bend Range"), kPitchBendRangeParameter, STR16("semitones"),
         1.0, 12.0, 2.0, 11));
 
-    parameters.addParameter(new Steinberg::Vst::Parameter(
-        STR16("Bypass"), kBypassParameter, nullptr, 0.0,
-        Steinberg::Vst::kStepCountToggle,
-        Steinberg::Vst::ParameterInfo::kCanAutomate |
-            Steinberg::Vst::ParameterInfo::kIsBypass));
+    auto* bypass = new Steinberg::Vst::StringListParameter(
+        STR16("Bypass"), kBypassParameter);
+    bypass->appendString(STR16("Off"));
+    bypass->appendString(STR16("On"));
+    bypass->getInfo().flags |= Steinberg::Vst::ParameterInfo::kIsBypass;
+    bypass->setNormalized(0.0);
+    parameters.addParameter(bypass);
 
     return Steinberg::kResultOk;
 }
