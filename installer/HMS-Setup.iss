@@ -1,0 +1,58 @@
+#define MyAppName "HUMMING MIDI STUDIO"
+#define MyAppVersion "0.1.0"
+#define MyAppPublisher "HUMMING MIDI STUDIO"
+#define MyAppExeName "hms_voice_to_midi.vst3"
+
+[Setup]
+AppId={{A7B7C5B9-4C19-4C86-9A36-0E9E7D41A1B2}
+AppName={#MyAppName} - Voice to MIDI
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={autopf}\Common Files\VST3
+DisableDirPage=yes
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=yes
+OutputDir=..\dist
+OutputBaseFilename=HMS-Voice-to-MIDI-Setup-x64
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+PrivilegesRequired=admin
+ArchitecturesAllowed=x64
+ArchitecturesInstallIn64BitMode=x64
+UninstallDisplayName={#MyAppName} - Voice to MIDI VST3
+Uninstallable=yes
+CloseApplications=no
+SetupLogging=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut to the installation folder"; Flags: unchecked
+
+[Files]
+Source: "..\build\VST3\hms_voice_to_midi.vst3\*"; DestDir: "{commoncf64}\VST3\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{group}\HMS VST3 installation folder"; Filename: "{commoncf64}\VST3"
+Name: "{commondesktop}\HMS VST3 folder"; Filename: "{commoncf64}\VST3"; Tasks: desktopicon
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{commoncf64}\VST3\hms_voice_to_midi.vst3"
+
+[Code]
+function InitializeSetup(): Boolean;
+begin
+  Result := True;
+  if not IsWin64 then
+  begin
+    MsgBox('HMS Voice to MIDI requires 64-bit Windows.', mbCriticalError, MB_OK);
+    Result := False;
+  end;
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+end;
