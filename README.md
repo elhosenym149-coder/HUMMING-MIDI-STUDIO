@@ -44,6 +44,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - No cross-project code or dependency transfer without explicit review and approval.
 
 ## Documentation
+- [UI Design System](docs/UI_DESIGN_SYSTEM.md)
 - [Windows VST3 Installation](docs/INSTALL_WINDOWS_VST3.md)
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Product Requirements](docs/REQUIREMENTS.md)
