@@ -135,6 +135,15 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     return Steinberg::kResultOk;
 }
 
+void HmsProcessor::closeActiveNote(Steinberg::Vst::IEventList* events,
+                                     Steinberg::int32 offset) noexcept {
+    if (activeNote_ >= 0) {
+        emitNoteOff(events, offset);
+        emitPitchBendCenter(events, offset);
+        activeNote_ = -1;
+    }
+}
+
 void HmsProcessor::resetTracker() noexcept {
     pitchTracker_.reset();
     activeNote_ = -1;
@@ -160,16 +169,21 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
         emitPitchBendRange(events, 0);
         lastSentPitchBendRange_ = pitchBendRangeSemitones_;
     }
+    if (data.numSamples <= 0) return Steinberg::kResultOk;
     if (data.numInputs < 1 || data.inputs == nullptr ||
-        data.inputs[0].numChannels < 1 || data.numSamples <= 0) {
+        data.inputs[0].numChannels < 1) {
+        closeActiveNote(events, 0);
+        resetTracker();
         return Steinberg::kResultOk;
     }
     if (data.symbolicSampleSize == Steinberg::Vst::kSample32) {
         const auto* samples = data.inputs[0].channelBuffers32[0];
         if (samples != nullptr) processFloat(samples, data.numSamples, events);
+        else { closeActiveNote(events, 0); resetTracker(); }
     } else if (data.symbolicSampleSize == Steinberg::Vst::kSample64) {
         const auto* samples = data.inputs[0].channelBuffers64[0];
         if (samples != nullptr) processDouble(samples, data.numSamples, events);
+        else { closeActiveNote(events, 0); resetTracker(); }
     }
     return Steinberg::kResultOk;
 }
