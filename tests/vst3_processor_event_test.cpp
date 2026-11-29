@@ -85,6 +85,14 @@ int main() {
             return 1;
         }
 
+        for (int i = 0; i < blockSize; ++i) {
+            if (std::abs(outputAudio[static_cast<std::size_t>(i)] -
+                         audio[static_cast<std::size_t>(i)]) > 1.0e-7f) {
+                std::cerr << "Audio pass-through changed sample " << i << "\n";
+                return 1;
+            }
+        }
+
         for (int32 eventIndex = 0; eventIndex < events.getEventCount(); ++eventIndex) {
             Event event{};
             if (events.getEvent(eventIndex, event) != kResultTrue) continue;
