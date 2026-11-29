@@ -73,6 +73,68 @@ Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
         analysisLatency + hopLatency * static_cast<std::size_t>(noteStabilityFrames_ - 1));
 }
 
+
+Steinberg::tresult PLUGIN_API HmsProcessor::getState(Steinberg::IBStream* state) {
+    if (state == nullptr) return Steinberg::kInvalidArgument;
+    Steinberg::int32 magic = 0x484D5031; // HMP1
+    Steinberg::int32 version = 1;
+    Steinberg::int32 values[] = {
+        maqamIndex_, tonic_, interpretationMode_, pitchBendRangeSemitones_,
+        midiChannel_, midiVelocity_, noteStabilityFrames_, bypass_ ? 1 : 0
+    };
+    Steinberg::int32 written = 0;
+    if (state->write(&magic, sizeof(magic), &written) != Steinberg::kResultOk ||
+        written != sizeof(magic)) return Steinberg::kResultFalse;
+    if (state->write(&version, sizeof(version), &written) != Steinberg::kResultOk ||
+        written != sizeof(version)) return Steinberg::kResultFalse;
+    for (auto& value : values) {
+        if (state->write(&value, sizeof(value), &written) != Steinberg::kResultOk ||
+            written != sizeof(value)) return Steinberg::kResultFalse;
+    }
+    double gate = minimumRms_;
+    if (state->write(&gate, sizeof(gate), &written) != Steinberg::kResultOk ||
+        written != sizeof(gate)) return Steinberg::kResultFalse;
+    return Steinberg::kResultOk;
+}
+
+Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state) {
+    if (state == nullptr) return Steinberg::kInvalidArgument;
+    Steinberg::int32 magic = 0;
+    Steinberg::int32 version = 0;
+    Steinberg::int32 values[8]{};
+    Steinberg::int32 read = 0;
+    if (state->read(&magic, sizeof(magic), &read) != Steinberg::kResultOk ||
+        read != sizeof(magic) || magic != 0x484D5031) return Steinberg::kResultFalse;
+    if (state->read(&version, sizeof(version), &read) != Steinberg::kResultOk ||
+        read != sizeof(version) || version != 1) return Steinberg::kResultFalse;
+    for (auto& value : values) {
+        if (state->read(&value, sizeof(value), &read) != Steinberg::kResultOk ||
+            read != sizeof(value)) return Steinberg::kResultFalse;
+    }
+    double gate = 0.0;
+    if (state->read(&gate, sizeof(gate), &read) != Steinberg::kResultOk ||
+        read != sizeof(gate) || !std::isfinite(gate) || gate < 0.0 || gate > 1.0) {
+        return Steinberg::kResultFalse;
+    }
+    if (values[0] < 0 || values[0] > 7 || values[1] < 0 || values[1] > 11 ||
+        values[2] < 0 || values[2] > 2 || values[3] < 1 || values[3] > 12 ||
+        values[4] < 0 || values[4] > 15 || values[5] < 1 || values[5] > 127 ||
+        values[6] < 1 || values[6] > 5 || values[7] < 0 || values[7] > 1) {
+        return Steinberg::kResultFalse;
+    }
+    maqamIndex_ = values[0];
+    tonic_ = values[1];
+    interpretationMode_ = values[2];
+    pitchBendRangeSemitones_ = values[3];
+    midiChannel_ = values[4];
+    midiVelocity_ = values[5];
+    noteStabilityFrames_ = values[6];
+    bypass_ = values[7] != 0;
+    minimumRms_ = gate;
+    resetTracker();
+    return Steinberg::kResultOk;
+}
+
 void HmsProcessor::resetTracker() noexcept {
     pitchTracker_.reset();
     activeNote_ = -1;
