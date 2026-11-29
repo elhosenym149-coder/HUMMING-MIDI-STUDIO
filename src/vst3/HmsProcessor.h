@@ -39,6 +39,8 @@ private:
     int tonic_{0};
     int interpretationMode_{1};
     int pitchBendRangeSemitones_{2};
+    int midiChannel_{0};
+    int midiVelocity_{80};
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
     int activeNote_{-1};
