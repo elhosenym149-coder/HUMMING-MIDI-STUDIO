@@ -1,6 +1,6 @@
 # UMEM Draft Validator Hardening — 2026-11-29
 
-**Status:** Source changes and regression tests committed to the review branch; execution is pending.  
+**Status:** Source changes and regression tests committed to the review branch; CI run 208 passed on Windows and Ubuntu.  
 **Scope:** Defensive handling of malformed provenance input and graph traversal depth.
 
 ## Findings
@@ -23,9 +23,9 @@ A source review of tools/validate_umem_draft.py found three issues in the proven
 ## Verification boundary
 
 - The source and test changes are present on branch fix/umem-provenance-validator-robustness. The current static inventory is 83 test methods across seven Python test modules; this is not a passing result.
-- A focused local Python check of an isolated reproduction of the graph algorithm passed for malformed null/integer inputs, a 1,100-node reverse-ordered chain, a cycle, and a source/provenance ID collision.
-- A focused local Draft 2020-12 validator check passed for exact int64 minimum/maximum acceptance and one-beyond-boundary rejection. These checks exercised isolated reproductions of the changed logic, not the repository module or full unittest suite.
-- GitHub Actions run 181 (46204450306) was created for this PR. Both Windows and Ubuntu jobs failed with empty step lists; fetching either job log returned BlobNotFound. No checkout, build, or test step is evidenced as executed.
+- CI run 208 executed the repository tests on both Windows and Ubuntu; the full Python suite passed 86/86 on each platform, including malformed null/integer inputs, a 1,100-node chain, cycle detection, and source/provenance ID collision.
+- The pinned Draft 2020-12 validator ran in CI run 208. Exact int64 endpoints were accepted and overflow/underflow cases were rejected by repository tests on both platforms.
+- GitHub Actions run 208 (46211512539) completed successfully for the PR #5 head: Windows and Ubuntu CMake builds passed, CTest passed 3/3 on each platform, and Python unittest passed 86/86 on each platform.
 - This is consistent with the repository's previously documented pre-runner dispatch failure, but the exact runner/account root cause remains unconfirmed.
-- No claim is made that the repository Python test suite passes until the actual tests run on an execution environment.
+- The verification is limited to the exact CI commit and synthetic/schema test scope; it does not prove human-humming accuracy or production readiness.
 - This is a hardening change to the Python reference validator only. It does not implement the production C++ UMEM validator and does not freeze UMEM v0.2.

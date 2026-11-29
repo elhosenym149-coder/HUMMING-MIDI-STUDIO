@@ -2,7 +2,7 @@
 
 **Scope:** UMEM v0.2 draft semantic review, provenance lineage, calibrated confidence constraints, and schema consistency audit.  
 **Repository:** `elhosenym149-coder/HUMMING-MIDI-STUDIO`  
-**Status:** Source and draft-contract changes committed to `main`; Python/C++ execution remains pending because GitHub Actions jobs are still failing before runner assignment.
+**Status:** Draft-contract and validator changes are on the PR #5 review branch; CI run 208 completed successfully on Windows and Ubuntu for commit `05abaf565838d9d0e28ce0182ddbf27e6ff49b70`.
 
 ## 1. Findings and changes
 
@@ -27,21 +27,21 @@ These are source/structure checks only. They are not a substitute for executing 
 
 ## 3. Test inventory
 
-The repository currently contains **74 Python test methods** across the seven `tests/test_*.py` modules. This is a static inventory count, not a passing-test count.
+The repository currently contains **86 Python test methods** across the seven `tests/test_*.py` modules. CI run 208 executed all 86 successfully on both Windows and Ubuntu.
 
 ## 4. Verification boundary
 
 - UMEM v0.2 remains a review draft; no contract freeze.
 - The Python semantic validator is a reference/test oracle, not the production C++ validator.
 - No production JSON parser/serializer dependency has been adopted.
-- The expanded Python suite has not been executed on the latest commit.
-- The C++ YIN numeric-guard changes have not been freshly compiled or tested.
+- CI run 208 executed the 86-test Python suite successfully on Windows and Ubuntu for the recorded PR #5 head SHA.
+- CMake build and CTest (3/3) passed on Windows and Ubuntu in CI run 208.
 - No real humming corpus, measured humming accuracy, live latency, production MIDI, or FL Studio compatibility is claimed.
 
 ## 5. Next engineering actions
 
-1. Obtain the actual GitHub Actions check annotation / runner-dispatch diagnostic and resolve the service/account-level execution blocker without repeated blind workflow runs.
-2. Execute the full pinned Python suite and C++ build/CTest on Windows and Ubuntu through a genuine runner.
-3. Add UMEM round-trip tests once the serialization boundary and stable field semantics have been reviewed.
-4. Conduct formal review of ADR-0008 / proposed ADR-0012 before any schema freeze.
-5. Keep the C++ production UMEM validator strategy open; compare a dependency-free domain validator with a narrowly scoped JSON parser adapter after license and packaging review.
+1. Run the same full CI matrix against PR #7's independent head after reconciling the branch's older test/schema baseline.
+2. Conduct formal review of ADR-0008 / proposed ADR-0012 / proposed ADR-0014 before any schema freeze.
+3. Add true codec encode/decode round-trip tests only after field semantics and the JSON adapter boundary are approved.
+4. Keep the C++ production UMEM validator strategy open; compare a dependency-free domain validator with a narrowly scoped JSON parser adapter after license and packaging review.
+5. Prepare a consented human-humming pilot without collecting or publishing voice data until explicit consent and access/retention rules are in place.
