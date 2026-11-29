@@ -38,7 +38,7 @@ def segment_trajectory(
     current: list[dict[str, Any]] = []
 
     def is_confirmed_pitch_step(group: list[dict[str, Any]], index: int) -> bool:
-        if len(group) < pitch_context_frames:
+        if len(group) < max(minimum_voiced_frames, pitch_context_frames * 2):
             return False
         upcoming = frames[index:index + pitch_context_frames]
         if len(upcoming) < pitch_context_frames:
@@ -58,7 +58,8 @@ def segment_trajectory(
             1200.0 * math.log2(float(item["f0_hz"]) / 440.0)
             for item in upcoming
         ]
-        return abs(statistics.median(right_cents) - statistics.median(left_cents)) >= pitch_step_threshold_cents
+        pitch_step = abs(statistics.median(right_cents) - statistics.median(left_cents))
+        return pitch_step >= pitch_step_threshold_cents
 
     def commit_group(group: list[dict[str, Any]]) -> None:
         if len(group) < minimum_voiced_frames:
