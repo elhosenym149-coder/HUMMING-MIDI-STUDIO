@@ -153,9 +153,17 @@ return validated_document(std::move(*decoded.document));
 
 The exact result/ownership types can be refined during implementation; C++17 means no reliance on std::expected.
 
-## 6. Proposed source layout
+## 6. Experimental proof-of-concept and proposed production layout
 
-Do not add these files until the UMEM contract review gate authorizes implementation. This is the intended separation:
+A deliberately isolated in-memory proof-of-concept has now been added under experiments/umem_core:
+
+- experiments/umem_core/include/hms/experimental/umem.hpp
+- experiments/umem_core/src/umem.cpp
+- experiments/umem_core/tests/umem_test.cpp
+
+It is an experimental namespace and target only. It does not establish a production API, freeze the v0.2 draft, or include a JSON parser/serializer. Its local Release build and single CTest are documented in UMEM_CPP_EXPERIMENT_2026-11-29.md; the full repository CMake integration and Windows build remain unverified.
+
+The intended production separation remains:
 
 - include/hms/umem/types.hpp — domain types and strong units; no JSON includes.
 - include/hms/umem/validation.hpp — validation result and validator interface.
@@ -166,7 +174,7 @@ Do not add these files until the UMEM contract review gate authorizes implementa
 - tests/umem_json_codec_tests.cpp — syntax/structure/encoding behavior.
 - tests/umem_round_trip_tests.cpp — semantic-preservation contract tests.
 
-The UMEM target should be a standalone C++17 library with no dependency on the experimental YIN target. CMake should expose the JSON dependency only to the JSON adapter target, not to the domain target or its public include paths.
+The production UMEM target should be a standalone C++17 library with no dependency on the experimental YIN target. CMake should expose the JSON dependency only to the JSON adapter target, not to the domain target or its public include paths. Do not promote the experimental namespace into production until the UMEM contract review and round-trip gates are complete.
 
 ## 7. Round-trip and contract test matrix
 
