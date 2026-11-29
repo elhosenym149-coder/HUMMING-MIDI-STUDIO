@@ -17,7 +17,7 @@ To build only the non-plugin research/tests without downloading the VST3 SDK:
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
 
-The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. Current Windows and Linux build artifacts are published in GitHub Actions for draft PR #14.
+The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. Windows build: [Download VST3 artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46261150688/artifacts/15309888557). Linux build: [Download VST3 artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46261150688/artifacts/15309948000). These are CI artifacts, not a tagged production release.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
