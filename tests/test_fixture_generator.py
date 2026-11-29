@@ -30,10 +30,11 @@ class SyntheticFixtureGeneratorTests(unittest.TestCase):
             first_manifest = json.loads((Path(first) / "manifest.json").read_text())
             second_manifest = json.loads((Path(second) / "manifest.json").read_text())
             self.assertEqual(first_manifest, second_manifest)
-            self.assertEqual(len(first_manifest["fixtures"]), 10)
+            self.assertEqual(len(first_manifest["fixtures"]), 11)
             fixture_ids = {record["fixture_id"] for record in first_manifest["fixtures"]}
             self.assertIn("microtone_440_plus_50c", fixture_ids)
             self.assertIn("microtonal_glide_220_plus_100c", fixture_ids)
+            self.assertIn("legato_two_note_phrase", fixture_ids)
 
             for record in first_manifest["fixtures"]:
                 first_file = Path(first) / record["file"]

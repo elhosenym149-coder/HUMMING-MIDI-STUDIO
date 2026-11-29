@@ -15,6 +15,8 @@ def segment_trajectory(
     trajectory: dict[str, Any],
     max_unvoiced_gap_ms: float = 30.0,
     minimum_voiced_frames: int = 3,
+    pitch_step_threshold_cents: float = 40.0,
+    pitch_context_frames: int = 3,
 ) -> dict[str, Any]:
     source = trajectory["source"]
     sample_rate = int(source["sample_rate_hz"])
@@ -25,8 +27,39 @@ def segment_trajectory(
     source_duration_ns = sample_count * 1_000_000_000 // sample_rate
     frame_duration_ns = frame_size * 1_000_000_000 // sample_rate
 
+    if not math.isfinite(max_unvoiced_gap_ms) or max_unvoiced_gap_ms < 0.0:
+        raise ValueError("Maximum unvoiced gap must be finite and non-negative")
+    if minimum_voiced_frames < 1 or pitch_context_frames < 2:
+        raise ValueError("Minimum voiced frames must be >= 1 and pitch context must be >= 2")
+    if not math.isfinite(pitch_step_threshold_cents) or pitch_step_threshold_cents <= 0.0:
+        raise ValueError("Pitch-step threshold must be finite and positive")
+
     hypotheses: list[dict[str, Any]] = []
     current: list[dict[str, Any]] = []
+
+    def is_confirmed_pitch_step(group: list[dict[str, Any]], index: int) -> bool:
+        if len(group) < max(minimum_voiced_frames, pitch_context_frames * 2):
+            return False
+        upcoming = frames[index:index + pitch_context_frames]
+        if len(upcoming) < pitch_context_frames:
+            return False
+        if any(not item.get("voiced") or item.get("f0_hz") is None for item in upcoming):
+            return False
+        if any(
+            int(right["time_ns"]) - int(left["time_ns"]) > max_gap_ns
+            for left, right in zip(upcoming, upcoming[1:])
+        ):
+            return False
+        left_cents = [
+            1200.0 * math.log2(float(item["f0_hz"]) / 440.0)
+            for item in group[-pitch_context_frames:]
+        ]
+        right_cents = [
+            1200.0 * math.log2(float(item["f0_hz"]) / 440.0)
+            for item in upcoming
+        ]
+        pitch_step = abs(statistics.median(right_cents) - statistics.median(left_cents))
+        return pitch_step >= pitch_step_threshold_cents
 
     def commit_group(group: list[dict[str, Any]]) -> None:
         if len(group) < minimum_voiced_frames:
@@ -66,9 +99,12 @@ def segment_trajectory(
             ],
         })
 
-    for frame in frames:
+    for index, frame in enumerate(frames):
         if frame.get("voiced") and frame.get("f0_hz") is not None:
             if current and int(frame["time_ns"]) - int(current[-1]["time_ns"]) > max_gap_ns:
+                commit_group(current)
+                current = []
+            elif current and is_confirmed_pitch_step(current, index):
                 commit_group(current)
                 current = []
             current.append(frame)
@@ -87,16 +123,18 @@ def segment_trajectory(
             "duration_ns": source_duration_ns,
         },
         "method": {
-            "id": "voiced-run-gap-segmenter",
-            "version": "0.1.0",
+            "id": "voiced-run-and-pitch-step-segmenter",
+            "version": "0.2.0",
             "max_unvoiced_gap_ms": max_unvoiced_gap_ms,
             "minimum_voiced_frames": minimum_voiced_frames,
+            "pitch_step_threshold_cents": pitch_step_threshold_cents,
+            "pitch_context_frames": pitch_context_frames,
         },
         "hypotheses": hypotheses,
         "limitations": [
             "Hypotheses are not committed UMEM note events.",
             "Boundaries are frame-window approximations, not refined acoustic onsets/offsets.",
-            "Legato note changes without an unvoiced gap are not split by this baseline.",
+            "Legato splitting uses a local median pitch-step heuristic; gradual transitions and subtle note changes may remain merged.",
             "No MIDI projection or maqam interpretation is performed.",
         ],
     }
@@ -108,10 +146,15 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--max-unvoiced-gap-ms", type=float, default=30.0)
     parser.add_argument("--minimum-voiced-frames", type=int, default=3)
+    parser.add_argument("--pitch-step-threshold-cents", type=float, default=40.0)
+    parser.add_argument("--pitch-context-frames", type=int, default=3)
     args = parser.parse_args()
 
-    if args.max_unvoiced_gap_ms < 0.0 or args.minimum_voiced_frames < 1:
-        raise SystemExit("Gap must be non-negative and minimum voiced frames must be >= 1")
+    if (not math.isfinite(args.max_unvoiced_gap_ms) or args.max_unvoiced_gap_ms < 0.0
+            or args.minimum_voiced_frames < 1 or args.pitch_context_frames < 2
+            or not math.isfinite(args.pitch_step_threshold_cents)
+            or args.pitch_step_threshold_cents <= 0.0):
+        raise SystemExit("Invalid gap, minimum frame count, pitch-step threshold, or context size")
 
     try:
         trajectory = json.loads(args.trajectory_json.read_text(encoding="utf-8"))
@@ -119,6 +162,8 @@ def main() -> int:
             trajectory,
             max_unvoiced_gap_ms=args.max_unvoiced_gap_ms,
             minimum_voiced_frames=args.minimum_voiced_frames,
+            pitch_step_threshold_cents=args.pitch_step_threshold_cents,
+            pitch_context_frames=args.pitch_context_frames,
         )
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Unable to segment pitch trajectory: {error}") from error

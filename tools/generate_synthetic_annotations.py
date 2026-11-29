@@ -30,6 +30,8 @@ def ground_truth_pitch(fixture_id: str, center_time_s: float) -> float | None:
         if 0.55 <= center_time_s < 0.90:
             return 330.0
         return None
+    if fixture_id == "legato_two_note_phrase":
+        return 220.0 if center_time_s < 0.5 else 330.0
     if fixture_id in ("silence", "seeded_noise"):
         return None
     raise ValueError(f"Unknown synthetic fixture: {fixture_id}")

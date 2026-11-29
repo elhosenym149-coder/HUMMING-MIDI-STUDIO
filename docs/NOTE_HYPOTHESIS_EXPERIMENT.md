@@ -1,14 +1,14 @@
 # HMS — Experimental Note Hypothesis Segmentation
 
-**Status:** Isolated research prototype; synthetic integration checks passed on Windows and Ubuntu CI. Not a production event inference engine and not UMEM/MIDI output.
+**Status:** Isolated research prototype. A legato pitch-step heuristic is being evaluated in a fresh branch; it is not yet merged or verified by CI. Not a production event inference engine and not UMEM/MIDI output.
 
 ## Purpose
 Test the next layer after pitch tracking: grouping voiced trajectory frames into provisional note hypotheses while retaining the underlying continuous pitch curve.
 
 ## Current method
 - Input: experimental YIN trajectory JSON.
-- Group voiced frames into runs.
-- Merge short unvoiced gaps up to a configurable threshold (default 30 ms).
+- Group voiced frames into runs and merge short unvoiced gaps up to a configurable threshold (default 30 ms).
+- Detect a sustained local-median pitch step without silence using a configurable 40-cent threshold and three-frame context; this is a research heuristic, not a trained note-boundary model.
 - Require a minimum voiced-frame count (default 3).
 - Output provisional hypotheses with approximate start/end nanoseconds, median F0, median cents relative to A4, confidence summary, source sample span, and the per-frame pitch curve.
 
@@ -22,6 +22,7 @@ Test the next layer after pitch tracking: grouping voiced trajectory frames into
 ## Synthetic validation targets
 - Two-note phrase separated by silence → two hypotheses near 220 Hz and 330 Hz.
 - Continuous ascending glide → one hypothesis with an ascending pitch curve.
+- Abrupt legato pitch step without silence → two hypotheses near 220 Hz and 330 Hz.
 - Vibrato → one hypothesis retaining the expressive pitch curve.
 - Silence → zero hypotheses.
 
