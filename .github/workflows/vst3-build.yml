@@ -42,6 +42,24 @@ jobs:
           find build -type d -name '*.vst3' -print
           find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
 
+      - name: Build branded Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer/HMS-Setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows Setup.exe
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-windows-installer
+          path: dist/HMS-Voice-to-MIDI-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload VST3 bundle
         uses: actions/upload-artifact@v4
         with:
