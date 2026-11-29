@@ -1,5 +1,6 @@
 #include "HmsController.h"
 #include "HmsIds.h"
+#include "pluginterfaces/base/ibstream.h"
 
 #include <algorithm>
 
