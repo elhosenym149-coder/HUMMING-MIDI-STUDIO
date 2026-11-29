@@ -22,8 +22,6 @@ jobs:
     name: CREPE ONNX tiny synthetic research (Ubuntu)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CREPE_CACHE_DIR: ${{ runner.temp }}/hms-crepe-cache
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,6 +39,8 @@ jobs:
       - name: Generate deterministic synthetic fixtures
         run: python tools/generate_synthetic_fixtures.py --output-dir build/fixtures
       - name: Run CREPE ONNX tiny comparator
+        env:
+          CREPE_CACHE_DIR: ${{ runner.temp }}/hms-crepe-cache
         run: >-
           python tools/compare_crepe.py
           --fixture-dir build/fixtures
