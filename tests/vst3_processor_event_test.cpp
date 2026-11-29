@@ -85,8 +85,9 @@ int main() {
             if (event.type == Event::kNoteOnEvent) {
                 sawNoteOn = true;
                 ++noteOnCount;
-                if (event.noteOn.pitch != 57 || event.noteOn.channel != 0) {
-                    std::cerr << "Unexpected MIDI note-on pitch/channel\n";
+                if (event.noteOn.pitch != 57 || event.noteOn.channel != 0 ||
+                    std::abs(event.noteOn.velocity - (80.0f / 127.0f)) > 0.01f) {
+                    std::cerr << "Unexpected MIDI note-on pitch/channel/velocity\n";
                     return 1;
                 }
             } else if (event.type == Event::kNoteOffEvent) {
