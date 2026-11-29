@@ -1,6 +1,6 @@
 # UMEM v0.2 Contract Review — 2026-11-29
 
-**Status:** Engineering review completed; recommendations proposed, not accepted or frozen.  
+**Status:** Engineering review completed; repository validation executed successfully in CI run 211 on Windows and Ubuntu. Recommendations remain proposed, not accepted or frozen.  
 **Scope:** Resolve ambiguities that affect the first parser-independent C++ domain model, semantic validator, and JSON codec.
 
 ## Executive result
@@ -54,7 +54,7 @@ No recommendation in this document silently changes the current schema. Each pro
 
 **Rationale:** the model should not falsely imply statistical calibration, and the domain model should not need a tri-state confidence representation in v0.2.
 
-**Current state:** the semantic validator treats absent and null identically. The schema permits either omission or null. The calibrated flag and 0..1 range checks are implemented in the draft validator/schema but remain review-only.
+**Current state:** the semantic validator treats absent and null identically. The schema permits either omission or null. The calibrated flag and 0..1 range checks are implemented in the draft validator/schema and passed repository tests in CI run 211; the rule remains review-only pending contract approval.
 
 ## 4. Source duration and sample-span boundaries
 
@@ -83,7 +83,7 @@ No recommendation in this document silently changes the current schema. Each pro
 - The JSON decoder must preserve integer tokens exactly and reject overflow before narrowing; it must not route large integer tokens through double.
 - Arithmetic converting samples, timestamps, and durations must use checked or widened integer operations.
 
-**Current state:** schema int64 bounds were corrected to exact decimal endpoints in the review branch. Regression tests were added for both timestamp boundaries and overflow in sample indices/source duration. These repository tests remain unexecuted.
+**Current state:** schema int64 bounds were corrected to exact decimal endpoints in the review branch. Regression tests for both timestamp boundaries and overflow in sample indices/source duration passed under the pinned Draft 2020-12 validator in CI run 211 on Windows and Ubuntu.
 
 ## 6. Curves and event timing
 
@@ -125,7 +125,7 @@ No recommendation in this document silently changes the current schema. Each pro
 - Provenance record order in the JSON array is not authoritative; dependencies are defined by IDs.
 - Consumers must topologically process the graph, not assume array order.
 
-**Current state:** the reference validator checks dangling references, self-reference, cross-namespace collisions, and cycles. The cycle detector was changed to iterative traversal to avoid Python recursion limits. No test run has been completed on the repository branch.
+**Current state:** the reference validator checks dangling references, self-reference, cross-namespace collisions, and cycles. The cycle detector was changed to iterative traversal to avoid Python recursion limits. Repository semantic tests passed in CI run 211 on Windows and Ubuntu.
 
 ## 9. First-slice exclusions
 
@@ -147,10 +147,11 @@ Before a contract-conformant C++ implementation:
 3. Add positive/negative tests for all accepted rules.
 4. Add a complete round-trip fixture containing microtonal pitch, raw Hz, curves, source spans, confidence, provenance branching, maqam/tuning metadata, and extensions.
 5. Decide and approve the JSON adapter dependency and packaging policy.
-6. Run the full suite on Windows and Ubuntu; until hosted runner dispatch is restored, keep all repository tests marked unverified.
+6. Preserve the successful Windows/Ubuntu CI matrix as the regression gate for subsequent contract and codec changes; do not infer real-audio accuracy from synthetic tests.
 
 A parser-independent experimental C++ model may be prototyped only if it is explicitly labeled non-contractual and does not become a production API.
 
 ## 11. Status
 
 This is a review recommendation document. UMEM v0.2 remains proposed/draft. No production C++ types, validator, parser, serializer, or round-trip implementation is claimed.
+\n\n## Verification update — CI run 211\n\nThe PR #5 head commit `36651765fc75302b452b48b8253b79d56a9b15b4` passed the repository CI matrix on Windows and Ubuntu. Each platform completed the native CMake build, CTest (3/3), and Python unittest suite (86/86), including the Draft 2020-12 schema tests. This execution confirms the current draft-validator and schema tests run successfully; it does not approve the proposed contract rules or establish production codec conformance. Run: https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46216934649\n
