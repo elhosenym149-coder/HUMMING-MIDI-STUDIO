@@ -27,13 +27,15 @@ Never infer one status from another. Verification is always scoped to the exact 
 | Experimental MIDI projection | Tested | Two-note synthetic phrase exported to MIDI 1.0 Type 0; independent parser verifies keys, timing, note pairs, and projection-loss report on Windows/Ubuntu |
 | Real human humming | Not tested | No consented/annotated human corpus available |
 | pYIN / CREPE comparison | Exploratory pYIN tested | librosa 0.11.0 synthetic comparison documented; repeat with current 1.0.1 and evaluate CREPE on annotated corpus |
-| UMEM v0.2 draft schema/reference validator | Implemented; expanded semantic and full JSON Schema suite pending execution | Research tooling only; not a production C++ validator and not a frozen contract |
+| UMEM v0.2 draft schema/reference validator | Implemented; expanded semantic and full JSON Schema suite pending execution | Research tooling only; not a frozen contract. A separate C++17 in-memory domain validator now exists under `experiments/umem_core`; it is explicitly experimental and has not yet been built/tested on the repository toolchain. |
 | UMEM production contract | Proposed | v0.2 semantics draft; not frozen or implemented |
 | Note segmentation / MIDI export | Not implemented | No production event inference or MIDI writer |
 | Live performance / latency | Not implemented or measured | No live capture path |
 | FL Studio integration | Not tested | No plugin/DAW adapter exists |
 
 **Last successful full synthetic CI evidence (predates the latest evaluator/UMEM changes):** https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46179218283
+
+**Experimental C++ UMEM core (implemented; repository build/test pending):** `experiments/umem_core` contains a JSON-library-neutral draft model, semantic validator, and CTest target. It covers source/provenance/track/event IDs, provenance DAG cycles, source spans, confidence, pitch/expression curves, tempo, interpretation, and extension values. It is not a production API and is not connected to a JSON codec. PR #7 adds iterative extension-value graph validation and null/cycle regression cases; only an isolated reproduction of that traversal was compiled locally.
 
 **UMEM semantic review (implemented; not executed):** The draft now requires at least one track, validates provenance input references against source/provenance records, rejects self-reference and dependency cycles, and requires complete confidence metadata; values declared on a 0..1 scale are range-checked, and calibrated probabilities must use that scale in both semantic and JSON Schema validation. New positive/negative tests are present. The full Python suite currently contains 74 test methods by static inventory; this is not a passing test result.
 
