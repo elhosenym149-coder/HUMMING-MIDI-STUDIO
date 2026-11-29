@@ -144,7 +144,8 @@ enum class DiagnosticCode {
     InvalidSourceSpan,
     InvalidCurve,
     InvalidTempo,
-    InvalidInterpretation
+    InvalidInterpretation,
+    InvalidExtension
 };
 
 struct Diagnostic {
