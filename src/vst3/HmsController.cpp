@@ -48,6 +48,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     interpretation->appendString(STR16("Raw"));
     interpretation->appendString(STR16("Expressive"));
     interpretation->appendString(STR16("Strict"));
+    interpretation->getInfo().defaultNormalizedValue = 0.5;
     interpretation->setNormalized(0.5);
     parameters.addParameter(interpretation);
 
@@ -58,6 +59,12 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     parameters.addParameter(new Steinberg::Vst::RangeParameter(
         STR16("Pitch Bend Range"), kPitchBendRangeParameter, STR16("semitones"),
         1.0, 12.0, 2.0, 11));
+
+    parameters.addParameter(new Steinberg::Vst::Parameter(
+        STR16("Bypass"), kBypassParameter, nullptr, 0.0,
+        Steinberg::Vst::kStepCountBoolean,
+        Steinberg::Vst::ParameterInfo::kCanAutomate |
+            Steinberg::Vst::ParameterInfo::kIsBypass));
 
     return Steinberg::kResultOk;
 }
