@@ -4,7 +4,7 @@
 #define HMS_VERSION_STR "0.1.0"
 #define HMS_COMPANY "HUMMING MIDI STUDIO"
 #define HMS_URL "https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO"
-#define HMS_EMAIL "support@example.invalid"
+#define HMS_EMAIL ""
 
 namespace {
 const Steinberg::FUID kHmsProcessorUID(
