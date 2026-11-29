@@ -57,17 +57,75 @@ std::string escape_pointer_segment(const std::string& segment) {
     return escaped;
 }
 
-void validate_extension_value(const ExtensionValue& value, const std::string& path, ValidationResult& result) {
-    if (const auto* number = std::get_if<double>(&value.value)) {
-        if (!finite(*number)) add(result, DiagnosticCode::InvalidProvenance, path, "extension numeric value must be finite");
-    } else if (const auto* array = std::get_if<ExtensionArray>(&value.value)) {
-        for (std::size_t i = 0; i < array->size(); ++i)
-            validate_extension_value((*array)[i], path + "/" + std::to_string(i), result);
-    } else if (const auto* object = std::get_if<ExtensionObject>(&value.value)) {
-        for (const auto& entry : *object) {
-            const auto child_path = path + "/" + escape_pointer_segment(entry.first);
-            if (!entry.second) add(result, DiagnosticCode::InvalidProvenance, child_path, "extension value must not be null pointer");
-            else validate_extension_value(*entry.second, child_path, result);
+void validate_extension_value(const ExtensionValue& root, const std::string& root_path,
+                              ValidationResult& result) {
+    struct Frame {
+        const ExtensionValue* value;
+        std::string path;
+        std::vector<std::pair<const ExtensionValue*, std::string>> children;
+        std::size_t next_child{0};
+        bool initialized{false};
+    };
+
+    // ExtensionObject uses shared_ptr to support a recursive value type. Treat
+    // it as a tree at the boundary: reject pointer cycles and avoid recursive
+    // C++ call-stack growth for deeply nested extension values.
+    std::unordered_set<const ExtensionValue*> active;
+    std::unordered_set<const ExtensionValue*> complete;
+    std::vector<Frame> stack;
+    stack.push_back({&root, root_path});
+
+    while (!stack.empty()) {
+        auto& frame = stack.back();
+        if (!frame.initialized) {
+            if (active.count(frame.value) != 0) {
+                add(result, DiagnosticCode::InvalidExtension, frame.path,
+                    "extension value graph must not contain cycles");
+                stack.pop_back();
+                continue;
+            }
+            if (complete.count(frame.value) != 0) {
+                stack.pop_back();
+                continue;
+            }
+
+            active.insert(frame.value);
+            frame.initialized = true;
+            if (const auto* number = std::get_if<double>(&frame.value->value)) {
+                if (!finite(*number))
+                    add(result, DiagnosticCode::InvalidExtension, frame.path,
+                        "extension numeric value must be finite");
+            } else if (const auto* array = std::get_if<ExtensionArray>(&frame.value->value)) {
+                frame.children.reserve(array->size());
+                for (std::size_t i = 0; i < array->size(); ++i)
+                    frame.children.emplace_back(&(*array)[i],
+                        frame.path + "/" + std::to_string(i));
+            } else if (const auto* object = std::get_if<ExtensionObject>(&frame.value->value)) {
+                frame.children.reserve(object->size());
+                for (const auto& entry : *object) {
+                    const auto child_path = frame.path + "/" + escape_pointer_segment(entry.first);
+                    if (!entry.second) {
+                        add(result, DiagnosticCode::InvalidExtension, child_path,
+                            "extension value must not be null pointer");
+                    } else {
+                        frame.children.emplace_back(entry.second.get(), child_path);
+                    }
+                }
+            }
+        }
+
+        if (frame.next_child < frame.children.size()) {
+            const auto child = frame.children[frame.next_child++];
+            if (active.count(child.first) != 0) {
+                add(result, DiagnosticCode::InvalidExtension, child.second,
+                    "extension value graph must not contain cycles");
+            } else if (complete.count(child.first) == 0) {
+                stack.push_back({child.first, child.second});
+            }
+        } else {
+            active.erase(frame.value);
+            complete.insert(frame.value);
+            stack.pop_back();
         }
     }
 }
