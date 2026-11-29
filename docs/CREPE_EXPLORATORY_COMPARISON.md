@@ -15,8 +15,10 @@
 
 ## Reproducibility
 
-GitHub Actions research workflow run 12 (combined pYIN + CREPE research run), exact HMS head `9625e4277181559849adf47a855b0c5e063aea44`:
-https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217729447
+GitHub Actions research workflow run 13 tested the exact PR #5 head `3dac845d373adabb60ea7d273a1300dba370f0cf`:
+https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46217840199
+
+The CREPE job completed successfully. The complete resolved environment and JSON report are stored in artifact `hms-crepe-onnx-tiny-research` (artifact ID `15292067853`; archive SHA-256 `754c2f65a36ae8dc159052f515f9176e2938de77800843591f21823240c5ac30`). The extracted report SHA-256 is `3eb1c973889d394d9d890744268f9cc88c291b459dc7a5f37aaf9debab4be1c0`; the environment file SHA-256 is `3873ab14eaea115d2c3bfe2842c546e6320f28112aa87179c57d40c38578158e`. The artifact is retained by GitHub Actions until 2026-12-13.
 
 Environment:
 - Python 3.12.16
@@ -26,7 +28,7 @@ Environment:
 - ONNX Runtime 1.32.0
 - SciPy 1.18.1
 
-The complete resolved environment and JSON report are stored in the GitHub Actions artifact `hms-crepe-onnx-tiny-research` (artifact SHA-256 `150fb2b15439e275f98698d7dd4f29ca24a9fc705dcec1865a503f5133afeb2f`). The report records the fixture manifest hash, each fixture hash, exact checkpoint hash, parameters, frame counts, voicing metrics, cents errors, and single-run timings.
+The report records the fixture manifest hash, each fixture hash, exact checkpoint hash, parameters, frame counts, voicing metrics, cents errors, and single-run timings. The checkpoint remains external and is not committed to HMS.
 
 Configuration:
 - Audio resampled to 16 kHz mono.
