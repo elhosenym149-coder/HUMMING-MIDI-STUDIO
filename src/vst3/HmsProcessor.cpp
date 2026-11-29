@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 
 namespace hms::vst3 {
@@ -193,7 +194,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
             if (data.numOutputs > 0 && data.outputs != nullptr &&
                 data.outputs[0].numChannels > 0 &&
                 data.outputs[0].channelBuffers32[0] != nullptr) {
-                std::copy_n(samples, data.numSamples, data.outputs[0].channelBuffers32[0]);
+                std::memmove(data.outputs[0].channelBuffers32[0], samples,
+                             static_cast<std::size_t>(data.numSamples) * sizeof(float));
             }
         } else {
             closeActiveNote(events, 0);
@@ -207,7 +209,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
             if (data.numOutputs > 0 && data.outputs != nullptr &&
                 data.outputs[0].numChannels > 0 &&
                 data.outputs[0].channelBuffers64[0] != nullptr) {
-                std::copy_n(samples, data.numSamples, data.outputs[0].channelBuffers64[0]);
+                std::memmove(data.outputs[0].channelBuffers64[0], samples,
+                             static_cast<std::size_t>(data.numSamples) * sizeof(double));
             }
         } else {
             closeActiveNote(events, 0);
