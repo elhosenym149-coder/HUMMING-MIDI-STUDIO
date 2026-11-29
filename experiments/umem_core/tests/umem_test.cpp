@@ -1,8 +1,13 @@
 #include "hms/experimental/umem.hpp"
 
 #include <cstdlib>
+#include <cstdint>
+#include <limits>
+#include <memory>
 #include <iostream>
 #include <string>
+#include <utility>
+#include <variant>
 
 using namespace hms::experimental::umem;
 
@@ -100,6 +105,71 @@ int main() {
     deep_chain.provenance.push_back({"root", "root", "1", {}, {"audio-001"}});
     deep_chain.tracks[0].events[0].provenance_refs = {"stage-0"};
     REQUIRE(validate(deep_chain).ok());
+
+    auto null_extension = document;
+    null_extension.extensions["null-value"] = nullptr;
+    REQUIRE(has_code(validate(null_extension), DiagnosticCode::InvalidExtension));
+
+    auto null_provenance_parameter = document;
+    null_provenance_parameter.provenance[0].parameters["null-value"] = nullptr;
+    REQUIRE(has_code(validate(null_provenance_parameter), DiagnosticCode::InvalidExtension));
+
+
+    auto cyclic_extension = document;
+    auto cyclic_node = std::make_shared<ExtensionValue>();
+    ExtensionObject cyclic_object;
+    cyclic_object.emplace("self", cyclic_node);
+    cyclic_node->value = cyclic_object;
+    cyclic_extension.extensions["cycle"] = cyclic_node;
+    REQUIRE(has_code(validate(cyclic_extension), DiagnosticCode::InvalidExtension));
+    std::get<ExtensionObject>(cyclic_node->value).clear(); // Break the test-owned shared_ptr cycle.
+
+    auto nonfinite_extension = document;
+    auto nonfinite_node = std::make_shared<ExtensionValue>();
+    nonfinite_node->value = std::numeric_limits<double>::infinity();
+    nonfinite_extension.extensions["nonfinite"] = nonfinite_node;
+    REQUIRE(has_code(validate(nonfinite_extension), DiagnosticCode::InvalidExtension));
+
+    auto shared_extension = document;
+    auto shared_node = std::make_shared<ExtensionValue>();
+    shared_node->value = std::string("shared value");
+    shared_extension.extensions["shared-a"] = shared_node;
+    shared_extension.extensions["shared-b"] = shared_node;
+    REQUIRE(validate(shared_extension).ok());
+
+    auto deep_extension = document;
+    auto deep_node = std::make_shared<ExtensionValue>();
+    auto deep_cursor = deep_node;
+    for (int i = 0; i < 2000; ++i) {
+        auto child = std::make_shared<ExtensionValue>();
+        ExtensionObject object;
+        object.emplace("n", child);
+        deep_cursor->value = std::move(object);
+        deep_cursor = std::move(child);
+    }
+    deep_cursor->value = std::string("leaf");
+    deep_extension.extensions["deep"] = deep_node;
+    REQUIRE(validate(deep_extension).ok());
+    deep_cursor = deep_node;
+    for (int i = 0; i < 2000; ++i) {
+        auto& object = std::get<ExtensionObject>(deep_cursor->value);
+        auto child = object.at("n");
+        object.clear();
+        deep_cursor = std::move(child);
+    }
+
+    auto saturated_sample_bound = document;
+    saturated_sample_bound.sources[0].duration_ns = std::numeric_limits<TimestampNs>::max();
+    saturated_sample_bound.sources[0].sample_rate_hz = std::numeric_limits<std::uint64_t>::max();
+    saturated_sample_bound.tracks[0].events[0].source_refs[0].sample_rate_hz =
+        std::numeric_limits<std::uint64_t>::max();
+    saturated_sample_bound.tracks[0].events[0].source_refs[0].end_sample =
+        static_cast<SampleIndex>(std::numeric_limits<std::int64_t>::max());
+    REQUIRE(validate(saturated_sample_bound).ok());
+
+    auto zero_duration_span = document;
+    zero_duration_span.sources[0].duration_ns = 0;
+    REQUIRE(has_code(validate(zero_duration_span), DiagnosticCode::InvalidSourceSpan));
 
     std::cout << "HMS experimental UMEM domain tests passed\n";
 }
