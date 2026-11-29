@@ -1,6 +1,6 @@
 # HMS VST3 — First Native Build
 
-**Status:** Windows and Ubuntu builds pass; Steinberg VST3 Validator 47/47 and native tests 4/4 pass. FL Studio routing and real humming remain unverified.
+**Status:** Windows and Ubuntu builds pass; Steinberg VST3 Validator 47/47 and native tests 6/6 pass. FL Studio routing and real humming remain unverified.
 
 ## Current vertical slice
 
