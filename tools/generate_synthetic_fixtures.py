@@ -29,6 +29,9 @@ def samples_for(name: str, count: int) -> list[float]:
             value = math.sin(2.0 * math.pi * 220.0 * t)
         elif name == "tone_440":
             value = math.sin(2.0 * math.pi * 440.0 * t)
+        elif name == "microtone_440_plus_50c":
+            frequency = 440.0 * (2.0 ** (50.0 / 1200.0))
+            value = math.sin(2.0 * math.pi * frequency * t)
         elif name == "harmonic_220":
             value = (
                 0.70 * math.sin(2.0 * math.pi * 220.0 * t)
@@ -39,6 +42,11 @@ def samples_for(name: str, count: int) -> list[float]:
             duration = DURATION_SECONDS
             phase = 2.0 * math.pi * (220.0 * t + 0.5 * 110.0 * t * t / duration)
             value = math.sin(phase)
+        elif name == "microtonal_glide_220_plus_100c":
+            cents_per_second = 100.0 / DURATION_SECONDS
+            exponent = math.log(2.0) * cents_per_second / 1200.0
+            phase_cycles = 220.0 * math.expm1(exponent * t) / exponent
+            value = math.sin(2.0 * math.pi * phase_cycles)
         elif name == "vibrato_220":
             phase_cycles = 220.0 * t + 5.0 * (1.0 - math.cos(2.0 * math.pi * 5.0 * t)) / (2.0 * math.pi * 5.0)
             value = math.sin(2.0 * math.pi * phase_cycles)
@@ -100,8 +108,10 @@ def main() -> int:
         "silence",
         "tone_220",
         "tone_440",
+        "microtone_440_plus_50c",
         "harmonic_220",
         "glide_220_330",
+        "microtonal_glide_220_plus_100c",
         "vibrato_220",
         "two_note_phrase",
         "seeded_noise",
