@@ -23,8 +23,10 @@ except ImportError:  # Direct script execution adds tools/ to sys.path.
 FIXTURES = (
     "tone_220",
     "tone_440",
+    "microtone_440_plus_50c",
     "harmonic_220",
     "glide_220_330",
+    "microtonal_glide_220_plus_100c",
     "vibrato_220",
     "silence",
     "seeded_noise",
