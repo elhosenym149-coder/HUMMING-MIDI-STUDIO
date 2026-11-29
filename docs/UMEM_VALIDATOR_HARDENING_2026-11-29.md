@@ -21,6 +21,7 @@ A source review of tools/validate_umem_draft.py found three issues in the proven
 ## Verification boundary
 
 - The source and test changes are present on branch fix/umem-provenance-validator-robustness.
-- GitHub Actions execution has not yet been verified for this branch.
-- No claim is made that the Python test suite passes until the tests run on an actual execution environment.
+- A focused local Python check of the changed graph algorithm passed for malformed null/integer inputs, a 1,100-node reverse-ordered chain, a cycle, and a source/provenance ID collision. This exercised an isolated reproduction of the changed graph logic, not the repository module or unittest suite.
+- GitHub Actions execution has not yet been verified for this branch; the commit currently has no reported workflow run/status.
+- No claim is made that the repository Python test suite passes until the actual tests run on an execution environment.
 - This is a hardening change to the Python reference validator only. It does not implement the production C++ UMEM validator and does not freeze UMEM v0.2.
