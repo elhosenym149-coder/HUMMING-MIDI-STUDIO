@@ -65,5 +65,29 @@ class UmemJsonSchemaTests(unittest.TestCase):
         self.assertTrue(list(self.validator.iter_errors(document)))
 
 
+    def test_signed_int64_timestamp_underflow_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"][0]["events"][0]["start_ns"] = -(2**63) - 1
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+    def test_signed_int64_timestamp_boundaries_are_accepted(self):
+        document = copy.deepcopy(self.example)
+        event = document["tracks"][0]["events"][0]
+        event["start_ns"] = -(2**63)
+        event["end_ns"] = 2**63 - 1
+        event["pitch_curve"]["points"][0]["time_ns"] = -(2**63)
+        event["pitch_curve"]["points"][1]["time_ns"] = 2**63 - 1
+        self.assertEqual(list(self.validator.iter_errors(document)), [])
+
+    def test_sample_index_signed_int64_overflow_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["tracks"][0]["events"][0]["source_refs"][0]["end_sample"] = 2**63
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
+    def test_source_duration_signed_int64_overflow_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["sources"][0]["duration_ns"] = 2**63
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
 if __name__ == "__main__":
     unittest.main()
