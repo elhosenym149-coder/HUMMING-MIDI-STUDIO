@@ -67,3 +67,10 @@ Synthetic signals do not replace real humming across voices, registers, articula
 
 ## Verification statement
 The experimental pipeline is a research baseline, not a production feature. No real-humming transcription accuracy, production MIDI export, latency, audio quality, or FL Studio compatibility is claimed.
+
+
+## CI revalidation snapshot — 2026-11-29
+
+GitHub Actions run 208 (commit `05abaf565838d9d0e28ce0182ddbf27e6ff49b70`, PR #5 branch) completed successfully on Windows and Ubuntu: native CMake build passed, CTest passed 3/3 on each platform, and Python unittest passed 86/86 on each platform. The pinned Draft 2020-12 schema validator, schema/example/round-trip checks, synthetic WAV-to-pitch probe, synthetic pitch evaluation, and MIDI projection steps also passed.
+
+**Important scope:** run 208 does not contain PR #7's separate head commit `f59c204c64e6328022c1ed48c8e8623e4bb34144`; therefore it is not evidence for the iterative C++ extension-cycle changes in PR #7. A dedicated pull-request CI run is being triggered for PR #7 by this documentation update. Until that run completes successfully, PR #7's repository CMake/CTest status remains pending. The isolated C++17 traversal harness and million-case arithmetic oracle documented above remain separate, limited evidence.
