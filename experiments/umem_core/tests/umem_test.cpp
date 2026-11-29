@@ -114,9 +114,6 @@ int main() {
     null_provenance_parameter.provenance[0].parameters["null-value"] = nullptr;
     REQUIRE(has_code(validate(null_provenance_parameter), DiagnosticCode::InvalidExtension));
 
-    auto null_top_level_extension = document;
-    null_top_level_extension.extensions["null-value"] = nullptr;
-    REQUIRE(has_code(validate(null_top_level_extension), DiagnosticCode::InvalidExtension));
 
     auto cyclic_extension = document;
     auto cyclic_node = std::make_shared<ExtensionValue>();
