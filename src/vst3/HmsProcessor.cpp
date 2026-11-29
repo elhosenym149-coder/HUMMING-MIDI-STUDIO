@@ -44,7 +44,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::initialize(Steinberg::FUnknown* cont
 Steinberg::tresult PLUGIN_API HmsProcessor::setupProcessing(Steinberg::Vst::ProcessSetup& setup) {
     const auto result = AudioEffect::setupProcessing(setup);
     if (result == Steinberg::kResultOk && setup.sampleRate > 0.0) {
-        sampleRateHz_ = setup.sampleRate;
+        pitchTracker_.setSampleRate(setup.sampleRate);
         resetTracker();
     }
     return result;
@@ -66,19 +66,11 @@ Steinberg::tresult PLUGIN_API HmsProcessor::canProcessSampleSize(Steinberg::int3
 }
 
 Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
-    const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
-                                   (sampleRateHz_ > 48000.0 ? 2 : 1);
-    return static_cast<Steinberg::uint32>(kAnalysisFrameSize * decimation);
+    return static_cast<Steinberg::uint32>(pitchTracker_.latencySamples());
 }
 
 void HmsProcessor::resetTracker() noexcept {
-    ring_.fill(0.0);
-    orderedFrame_.fill(0.0);
-    difference_.fill(0.0);
-    normalized_.fill(1.0);
-    writeIndex_ = 0;
-    samplesSinceAnalysis_ = 0;
-    samplesCollected_ = 0;
+    pitchTracker_.reset();
     activeNote_ = -1;
     unvoicedFrames_ = 0;
     lastSentPitchBendRange_ = 0;
@@ -129,19 +121,8 @@ void HmsProcessor::processDouble(const double* samples, Steinberg::int32 count,
 
 void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
                                  Steinberg::Vst::IEventList* events) {
-    if (!std::isfinite(sample)) sample = 0.0;
-    ring_[writeIndex_] = sample;
-    writeIndex_ = (writeIndex_ + 1) % kFrameSize;
-    samplesCollected_ = std::min(samplesCollected_ + 1, kFrameSize);
-    const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
-                                   (sampleRateHz_ > 48000.0 ? 2 : 1);
-    ++samplesSinceAnalysis_;
-
-    if (samplesCollected_ < kAnalysisFrameSize * decimation ||
-        samplesSinceAnalysis_ < kHopSize * decimation) return;
-    samplesSinceAnalysis_ = 0;
-
-    const Pitch pitch = estimatePitch();
+    hms::dsp::PitchEstimate pitch{};
+    if (!pitchTracker_.pushSample(sample, minimumRms_, pitch)) return;
     if (!pitch.voiced || pitch.confidence < kMinimumConfidence) {
         if (++unvoicedFrames_ >= 2 && activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
@@ -253,84 +234,6 @@ double HmsProcessor::interpretFrequency(double frequencyHz) const noexcept {
     const double correction = interpretationMode_ == 2 ? 1.0 : 0.35;
     const double correctedMidi = inputMidi + correction * (targetMidi - inputMidi);
     return 440.0 * std::pow(2.0, (correctedMidi - 69.0) / 12.0);
-}
-
-HmsProcessor::Pitch HmsProcessor::estimatePitch() noexcept {
-    Pitch result{};
-    const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
-                                   (sampleRateHz_ > 48000.0 ? 2 : 1);
-    constexpr std::size_t frameSize = kAnalysisFrameSize;
-    const double effectiveRate = sampleRateHz_ / static_cast<double>(decimation);
-    const std::size_t frameStart =
-        (writeIndex_ + kFrameSize - frameSize * decimation) % kFrameSize;
-
-    double energy = 0.0;
-    for (std::size_t i = 0; i < frameSize; ++i) {
-        const double value = ring_[(frameStart + i * decimation) % kFrameSize];
-        orderedFrame_[i] = value;
-        energy += value * value;
-    }
-    result.rms = std::sqrt(energy / static_cast<double>(frameSize));
-    if (result.rms < minimumRms_) return result;
-
-    const auto minLag = static_cast<std::size_t>(
-        std::max(2.0, std::floor(effectiveRate / kMaximumFrequencyHz)));
-    const auto maxLag = static_cast<std::size_t>(
-        std::ceil(effectiveRate / kMinimumFrequencyHz));
-    if (maxLag >= frameSize / 2 || minLag >= maxLag) return result;
-
-    const std::size_t comparisonSize = frameSize - maxLag;
-    difference_.fill(0.0);
-    normalized_.fill(1.0);
-    for (std::size_t lag = 1; lag <= maxLag; ++lag) {
-        double sum = 0.0;
-        for (std::size_t i = 0; i < comparisonSize; ++i) {
-            const double delta = orderedFrame_[i] - orderedFrame_[i + lag];
-            sum += delta * delta;
-        }
-        difference_[lag] = sum;
-    }
-
-    double runningSum = 0.0;
-    for (std::size_t lag = 1; lag <= maxLag; ++lag) {
-        runningSum += difference_[lag];
-        if (runningSum > std::numeric_limits<double>::epsilon()) {
-            normalized_[lag] = difference_[lag] * static_cast<double>(lag) / runningSum;
-        }
-    }
-
-    std::size_t selectedLag = 0;
-    for (std::size_t lag = minLag; lag <= maxLag; ++lag) {
-        if (normalized_[lag] < kYinThreshold) {
-            selectedLag = lag;
-            while (selectedLag < maxLag &&
-                   normalized_[selectedLag + 1] < normalized_[selectedLag]) ++selectedLag;
-            break;
-        }
-    }
-    if (selectedLag == 0) {
-        selectedLag = minLag;
-        for (std::size_t lag = minLag + 1; lag <= maxLag; ++lag) {
-            if (normalized_[lag] < normalized_[selectedLag]) selectedLag = lag;
-        }
-    }
-
-    const double score = normalized_[selectedLag];
-    if (!std::isfinite(score) || score > kMaximumAcceptedCmnd) return result;
-
-    double offset = 0.0;
-    if (selectedLag > 1 && selectedLag < maxLag) {
-        offset = parabolicOffset(normalized_[selectedLag - 1],
-                                 normalized_[selectedLag],
-                                 normalized_[selectedLag + 1]);
-    }
-    const double period = static_cast<double>(selectedLag) + offset;
-    result.frequencyHz = effectiveRate / period;
-    result.confidence = std::clamp(1.0 - score, 0.0, 1.0);
-    result.voiced = std::isfinite(result.frequencyHz) &&
-                    result.frequencyHz >= kMinimumFrequencyHz &&
-                    result.frequencyHz <= kMaximumFrequencyHz;
-    return result;
 }
 
 void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
