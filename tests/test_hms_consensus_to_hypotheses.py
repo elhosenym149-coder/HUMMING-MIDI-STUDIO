@@ -10,12 +10,12 @@ def consensus():
         "method": "confidence_weighted_median_cents",
         "reference_model_id": "rmvpe",
         "frames": [
-            {"time_ns": i * 10_000_000, "voiced": i < 5 or i > 7,
-             "f0_hz": 440.0 * (2 ** (50.0 / 1200.0)) if i < 5 or i > 7 else None,
-             "confidence": 0.9 if i < 5 or i > 7 else 0.0,
-             "model_count": 2 if i < 5 or i > 7 else 0,
-             "pitch_spread_cents": 3.0 if i < 5 or i > 7 else None,
-             "observations": [{"model_id": "rmvpe"}] if i < 5 or i > 7 else []}
+            {"time_ns": i * 10_000_000, "voiced": i < 5 or i >= 7,
+             "f0_hz": 440.0 * (2 ** (50.0 / 1200.0)) if i < 5 or i >= 7 else None,
+             "confidence": 0.9 if i < 5 or i >= 7 else 0.0,
+             "model_count": 2 if i < 5 or i >= 7 else 0,
+             "pitch_spread_cents": 3.0 if i < 5 or i >= 7 else None,
+             "observations": [{"model_id": "rmvpe"}] if i < 5 or i >= 7 else []}
             for i in range(10)
         ],
     }
