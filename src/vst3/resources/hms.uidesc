@@ -24,7 +24,7 @@
     <view back-color="Canvas" class="CTextLabel" font="Brand" font-color="Accent" origin="24, 17" size="280, 30" style-no-frame="true" title="HMS  /  HUMMING MIDI STUDIO" transparent="true"/>
     <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Teal" origin="420, 23" size="176, 18" style-no-frame="true" text-alignment="right" title="●  LIVE VOICE ENGINE" transparent="true"/>
     <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="25, 50" size="570, 18" style-no-frame="true" title="VOICE PERFORMANCE  →  EXPRESSIVE MICROTONAL MIDI" transparent="true"/>
-    <view back-color="Line" class="CView" origin="24, 78" size="572, 1" transparent="false"/>
+    <view background-color="Line" background-color-draw-style="filled" class="CViewContainer" origin="24, 78" size="572, 1" transparent="false"/>
 
     <!-- Maqam identity -->
     <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 94" size="580, 142" transparent="false">
