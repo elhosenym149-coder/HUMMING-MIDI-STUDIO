@@ -1,5 +1,6 @@
 #include "HmsProcessor.h"
 #include "HmsIds.h"
+#include "dsp/MaqamInterpreter.h"
 
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
@@ -133,7 +134,9 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     }
 
     unvoicedFrames_ = 0;
-    const double interpretedFrequency = interpretFrequency(pitch.frequencyHz);
+    const double interpretedFrequency = hms::dsp::MaqamInterpreter::apply(
+        pitch.frequencyHz, maqamIndex_, tonic_,
+        static_cast<hms::dsp::InterpretationMode>(interpretationMode_));
     const int note = static_cast<int>(std::lround(
         69.0 + 12.0 * std::log2(interpretedFrequency / 440.0)));
     if (note < 0 || note > 127) {
@@ -196,44 +199,6 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
             }
         }
     }
-}
-
-double HmsProcessor::interpretFrequency(double frequencyHz) const noexcept {
-    if (interpretationMode_ == 0 || !(frequencyHz > 0.0)) return frequencyHz;
-
-    static constexpr double scales[8][8] = {
-        {0.0, 200.0, 350.0, 500.0, 700.0, 900.0, 1050.0, 1200.0}, // Rast
-        {0.0, 150.0, 300.0, 500.0, 700.0, 850.0, 1000.0, 1200.0}, // Bayati
-        {0.0, 100.0, 400.0, 500.0, 700.0, 800.0, 1100.0, 1200.0}, // Hijaz
-        {0.0, 200.0, 300.0, 500.0, 700.0, 800.0, 1000.0, 1200.0}, // Nahawand
-        {0.0, 150.0, 300.0, 450.0, 700.0, 800.0, 1000.0, 1200.0}, // Saba
-        {0.0, 150.0, 350.0, 500.0, 700.0, 850.0, 1050.0, 1200.0}, // Sikah
-        {0.0, 100.0, 300.0, 500.0, 700.0, 800.0, 1000.0, 1200.0}, // Kurd
-        {0.0, 200.0, 400.0, 500.0, 700.0, 900.0, 1100.0, 1200.0}  // Ajam
-    };
-
-    const double inputMidi = 69.0 + 12.0 * std::log2(frequencyHz / 440.0);
-    const double relativeCents = (inputMidi - static_cast<double>(tonic_)) * 100.0;
-    const int baseOctave = static_cast<int>(std::floor(relativeCents / 1200.0));
-    double nearestCents = relativeCents;
-    double nearestDistance = std::numeric_limits<double>::max();
-    const int safeMaqam = std::clamp(maqamIndex_, 0, 7);
-
-    for (int octave = baseOctave - 1; octave <= baseOctave + 1; ++octave) {
-        for (double interval : scales[safeMaqam]) {
-            const double candidate = static_cast<double>(octave) * 1200.0 + interval;
-            const double distance = std::abs(relativeCents - candidate);
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearestCents = candidate;
-            }
-        }
-    }
-
-    const double targetMidi = static_cast<double>(tonic_) + nearestCents / 100.0;
-    const double correction = interpretationMode_ == 2 ? 1.0 : 0.35;
-    const double correctedMidi = inputMidi + correction * (targetMidi - inputMidi);
-    return 440.0 * std::pow(2.0, (correctedMidi - 69.0) / 12.0);
 }
 
 void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
