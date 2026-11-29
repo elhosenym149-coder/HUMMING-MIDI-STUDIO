@@ -9,11 +9,11 @@
     <color name="Field" rgba="#10151dff"/>
   </colors>
   <fonts/>
-  <template background-color="Panel" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="580, 390" transparent="false">
+  <template background-color="Panel" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="580, 440" transparent="false">
     <view back-color="Panel" class="CTextLabel" font="~ NormalFontVeryBig" font-color="Accent" origin="22, 18" size="536, 34" style-no-frame="true" text-alignment="center" title="HUMMING MIDI STUDIO" transparent="true"/>
     <view back-color="Panel" class="CTextLabel" font="~ NormalFontSmall" font-color="Muted" origin="22, 52" size="536, 20" style-no-frame="true" text-alignment="center" title="VOICE INPUT  →  MICROTONAL MIDI OUTPUT" transparent="true"/>
 
-    <view background-color="Card" background-color-draw-style="filled" class="CViewContainer" origin="18, 88" size="544, 270" transparent="false">
+    <view background-color="Card" background-color-draw-style="filled" class="CViewContainer" origin="18, 88" size="544, 320" transparent="false">
       <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="18, 12" size="235, 22" style-no-frame="true" title="MAQAM" transparent="true"/>
       <view class="CSlider" control-tag="Maqam" default-value="0" draw-value="true" max-value="1" min-value="0" mode="free click" origin="18, 40" orientation="horizontal" size="220, 22" transparent="false"/>
       <view back-color="Field" class="CTextEdit" control-tag="Maqam" default-value="0" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="18, 68" size="220, 25" text-alignment="center" title="Rast" transparent="false"/>
@@ -33,10 +33,18 @@
       <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="18, 212" size="235, 22" style-no-frame="true" title="PITCH BEND RANGE" transparent="true"/>
       <view class="CSlider" control-tag="PitchBendRange" default-value="0.090909" draw-value="true" max-value="1" min-value="0" mode="free click" origin="18, 240" orientation="horizontal" size="220, 22" transparent="false"/>
       <view back-color="Field" class="CTextEdit" control-tag="PitchBendRange" default-value="0.090909" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="282, 240" size="120, 25" text-alignment="center" title="2 semitones" transparent="false"/>
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="18, 292" size="235, 22" style-no-frame="true" title="MIDI CHANNEL" transparent="true"/>
+      <view class="CSlider" control-tag="MidiChannel" default-value="0" draw-value="true" max-value="1" min-value="0" mode="free click" origin="18, 320" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="MidiChannel" default-value="0" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="18, 348" size="220, 25" text-alignment="center" title="1" transparent="false"/>
+
+      <view back-color="Card" class="CTextLabel" font="~ NormalFont" font-color="Text" origin="282, 292" size="235, 22" style-no-frame="true" title="MIDI VELOCITY" transparent="true"/>
+      <view class="CSlider" control-tag="MidiVelocity" default-value="0.627" draw-value="true" max-value="1" min-value="0" mode="free click" origin="282, 320" orientation="horizontal" size="220, 22" transparent="false"/>
+      <view back-color="Field" class="CTextEdit" control-tag="MidiVelocity" default-value="0.627" font="~ NormalFont" font-color="Text" frame-color="Muted" frame-width="1" max-value="1" min-value="0" origin="282, 348" size="220, 25" text-alignment="center" title="80" transparent="false"/>
+
       <view autosize="bottom " boxfill-color="Accent" boxframe-color="Muted" checkmark-color="Panel" class="CCheckBox" control-tag="Bypass" default-value="0" draw-crossbox="true" font="~ NormalFont" font-color="Text" frame-width="1" max-value="1" min-value="0" origin="420, 240" size="100, 25" title="MIDI Bypass" transparent="false"/>
     </view>
 
-    <view back-color="Panel" class="CTextLabel" font="~ NormalFontSmall" font-color="Muted" origin="22, 366" size="536, 18" style-no-frame="true" text-alignment="center" title="MONOPHONIC • QUARTER-TONE PITCH BEND • RAW / EXPRESSIVE / STRICT" transparent="true"/>
+    <view back-color="Panel" class="CTextLabel" font="~ NormalFontSmall" font-color="Muted" origin="22, 416" size="536, 18" style-no-frame="true" text-alignment="center" title="MONOPHONIC • QUARTER-TONE PITCH BEND • RAW / EXPRESSIVE / STRICT" transparent="true"/>
   </template>
   <control-tags>
     <control-tag name="Maqam" tag="1000"/>
@@ -45,5 +53,7 @@
     <control-tag name="GateThreshold" tag="1003"/>
     <control-tag name="PitchBendRange" tag="1004"/>
     <control-tag name="Bypass" tag="1005"/>
+    <control-tag name="MidiChannel" tag="1006"/>
+    <control-tag name="MidiVelocity" tag="1007"/>
   </control-tags>
 </vstgui-ui-description>
