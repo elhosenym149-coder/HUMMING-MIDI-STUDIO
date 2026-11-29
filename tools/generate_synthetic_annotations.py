@@ -16,8 +16,12 @@ def ground_truth_pitch(fixture_id: str, center_time_s: float) -> float | None:
         return 220.0
     if fixture_id == "tone_440":
         return 440.0
+    if fixture_id == "microtone_440_plus_50c":
+        return 440.0 * (2.0 ** (50.0 / 1200.0))
     if fixture_id == "glide_220_330":
         return 220.0 + 110.0 * center_time_s
+    if fixture_id == "microtonal_glide_220_plus_100c":
+        return 220.0 * (2.0 ** (100.0 * center_time_s / 1200.0))
     if fixture_id == "vibrato_220":
         return 220.0 + 5.0 * math.sin(2.0 * math.pi * 5.0 * center_time_s)
     if fixture_id == "two_note_phrase":
