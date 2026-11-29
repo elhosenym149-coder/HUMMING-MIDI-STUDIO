@@ -252,18 +252,17 @@ class UmemDraftValidatorTests(unittest.TestCase):
 
     def test_long_provenance_chain_does_not_depend_on_python_recursion(self):
         document = example_document()
-        previous_id = "analysis-001"
         for index in range(1100):
             current_id = f"stage-{index:04d}"
+            next_id = f"stage-{index + 1:04d}" if index < 1099 else "analysis-001"
             document["provenance"].append({
                 "id": current_id,
                 "method": "processing-stage",
                 "method_version": "1",
                 "parameters": {},
-                "input_refs": [previous_id],
+                "input_refs": [next_id],
             })
-            previous_id = current_id
-        document["tracks"][0]["events"][0]["provenance_refs"] = [previous_id]
+        document["tracks"][0]["events"][0]["provenance_refs"] = ["stage-0000"]
         self.assertEqual(validate(document), [])
 
 if __name__ == "__main__":
