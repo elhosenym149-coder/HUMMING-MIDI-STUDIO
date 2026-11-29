@@ -48,6 +48,8 @@ private:
     void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note);
     void emitNoteOff(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
+    void emitPitchBendCenter(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
+    void emitPitchBendRange(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
 
     std::array<double, kFrameSize> ring_{};
     std::array<double, kAnalysisFrameSize> orderedFrame_{};
@@ -62,6 +64,8 @@ private:
     int tonic_{0};
     int interpretationMode_{1};
     int pitchBendRangeSemitones_{2};
+    int lastSentPitchBendRange_{0};
+    bool bypass_{false};
     int activeNote_{-1};
     int unvoicedFrames_{0};
 };
