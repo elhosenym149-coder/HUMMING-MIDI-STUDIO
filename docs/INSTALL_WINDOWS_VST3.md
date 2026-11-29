@@ -2,11 +2,11 @@
 
 ## Download
 
-Use the verified Windows build artifact from the successful CI run:
+Open the VST3 Build workflow, select the latest successful run for the `main` branch (or the current release candidate branch), then download the `hms-vst3-windows-latest` artifact:
 
-https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/46261150688/artifacts/15309888557
+https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml
 
-GitHub may require you to sign in to download Actions artifacts. Download the ZIP and extract it. Locate the folder named:
+GitHub may require you to sign in to download Actions artifacts. Artifacts expire after the workflow retention period, so always use the latest successful run. Download the ZIP and extract it. Locate the folder named:
 
 `hms_voice_to_midi.vst3`
 
