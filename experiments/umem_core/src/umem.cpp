@@ -73,7 +73,7 @@ void validate_extension_value(const ExtensionValue& root, const std::string& roo
     std::unordered_set<const ExtensionValue*> active;
     std::unordered_set<const ExtensionValue*> complete;
     std::vector<Frame> stack;
-    stack.push_back({&root, root_path});
+    stack.push_back({&root, root_path, {}, 0, false});
 
     while (!stack.empty()) {
         auto& frame = stack.back();
@@ -120,7 +120,7 @@ void validate_extension_value(const ExtensionValue& root, const std::string& roo
                 add(result, DiagnosticCode::InvalidExtension, child.second,
                     "extension value graph must not contain cycles");
             } else if (complete.count(child.first) == 0) {
-                stack.push_back({child.first, child.second});
+                stack.push_back({child.first, child.second, {}, 0, false});
             }
         } else {
             active.erase(frame.value);
