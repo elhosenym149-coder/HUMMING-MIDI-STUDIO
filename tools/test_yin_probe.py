@@ -195,7 +195,8 @@ def main() -> int:
         if len(legato_hypotheses) != 2:
             raise AssertionError(
                 "A sustained legato pitch step without silence should split into two hypotheses; "
-                f"got {len(legato_hypotheses)}"
+                f"got {len(legato_hypotheses)}: "
+                f"{[(round(item['median_f0_hz'], 2), item['voiced_frame_count'], item['start_ns'], item['end_ns']) for item in legato_hypotheses]}"
             )
         legato_pitches = sorted(item["median_f0_hz"] for item in legato_hypotheses)
         if abs(1200.0 * math.log2(legato_pitches[0] / 220.0)) > 25.0:
