@@ -57,6 +57,9 @@ def samples_for(name: str, count: int) -> list[float]:
                 value = math.sin(2.0 * math.pi * 330.0 * t)
             else:
                 value = 0.0
+        elif name == "legato_two_note_phrase":
+            phase_cycles = 220.0 * min(t, 0.5) + 330.0 * max(0.0, t - 0.5)
+            value = math.sin(2.0 * math.pi * phase_cycles)
         elif name == "seeded_noise":
             value = rng.uniform(-1.0, 1.0) * 0.02
         else:
@@ -114,6 +117,7 @@ def main() -> int:
         "microtonal_glide_220_plus_100c",
         "vibrato_220",
         "two_note_phrase",
+        "legato_two_note_phrase",
         "seeded_noise",
     )
     records = [write_fixture(args.output_dir, name) for name in names]
