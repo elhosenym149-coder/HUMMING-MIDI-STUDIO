@@ -76,6 +76,31 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     bypass->setNormalized(0.0);
     parameters.addParameter(bypass);
 
+    auto* midiChannel = new Steinberg::Vst::StringListParameter(
+        STR16("MIDI Channel"), kMidiChannelParameter);
+    midiChannel->appendString(STR16("1"));
+    midiChannel->appendString(STR16("2"));
+    midiChannel->appendString(STR16("3"));
+    midiChannel->appendString(STR16("4"));
+    midiChannel->appendString(STR16("5"));
+    midiChannel->appendString(STR16("6"));
+    midiChannel->appendString(STR16("7"));
+    midiChannel->appendString(STR16("8"));
+    midiChannel->appendString(STR16("9"));
+    midiChannel->appendString(STR16("10"));
+    midiChannel->appendString(STR16("11"));
+    midiChannel->appendString(STR16("12"));
+    midiChannel->appendString(STR16("13"));
+    midiChannel->appendString(STR16("14"));
+    midiChannel->appendString(STR16("15"));
+    midiChannel->appendString(STR16("16"));
+    midiChannel->setNormalized(0.0);
+    parameters.addParameter(midiChannel);
+
+    parameters.addParameter(new Steinberg::Vst::RangeParameter(
+        STR16("MIDI Velocity"), kMidiVelocityParameter, STR16(""),
+        1.0, 127.0, 80.0, 126));
+
     return Steinberg::kResultOk;
 }
 
