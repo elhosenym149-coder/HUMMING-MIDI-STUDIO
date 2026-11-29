@@ -24,10 +24,9 @@ The plugin bundle is named hms_voice_to_midi.vst3. On Windows, inspect the gener
 ## Current limitations
 
 - Monophonic voice input only.
-- Fixed pitch range 80–800 Hz and fixed gate/confidence thresholds.
+- Fixed pitch range 80–800 Hz and configurable RMS gate threshold and fixed confidence threshold.
 - One MIDI channel; no MPE or per-note channel allocation.
-- No maqam/tonic selector or Strict / Expressive / Raw UI yet.
-- No persistence/editor UI yet.
+- VST3 controller exposes Maqam, Tonic, Raw / Expressive / Strict interpretation, gate threshold, and pitch-bend range as host automation parameters. A custom graphical editor and parameter persistence still need host verification.
 - No measured end-to-end latency or human-humming accuracy claim.
 - A successful compile does not prove that FL Studio discovers the plug-in or routes MIDI from it. That requires a host-level test.
 
