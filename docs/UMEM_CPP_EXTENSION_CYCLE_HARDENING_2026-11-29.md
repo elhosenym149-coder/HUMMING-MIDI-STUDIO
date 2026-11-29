@@ -19,7 +19,8 @@ The previous implementation also reported extension pointer errors using the pro
 - Preserve path-aware diagnostics for nested arrays and objects.
 - Reject null shared pointers in extension objects.
 - Keep non-finite floating-point extension values invalid.
-- Added C++ regression cases for null extension pointers and a self-referential shared_ptr object. The test explicitly breaks its constructed cycle after validation to avoid retaining a test-owned memory leak.
+- Added C++ regression cases for null extension pointers, a self-referential shared_ptr object, non-finite extension numbers, shared acyclic subvalues, and 2,000 nested extension objects. The test explicitly breaks its constructed cycles after validation to avoid retaining test-owned memory leaks.
+- Added boundary cases for zero-duration source spans and saturated sample-bound arithmetic using maximum signed duration and maximum unsigned sample rate.
 
 ## Focused local check
 
@@ -32,7 +33,7 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror /tmp/hms_extension_guard_check.c
 
 Result: `isolated C++17 extension guard checks passed`.
 
-This is a focused compile/run of an isolated reproduction, not a build of the repository's actual `hms_umem_experiment` target. The complete repository CMake/CTest suite remains unexecuted because the available hosted GitHub Actions jobs fail before runner assignment. No full build or test pass is claimed.
+This is a focused compile/run of an isolated reproduction, not a build of the repository's actual `hms_umem_experiment` target. Separately, the sample-bound conversion algorithm was checked in an isolated C++ harness against an unsigned-128-bit arithmetic oracle for 1,000,000 deterministic randomized input pairs plus edge cases; all comparisons passed. That check does not execute the repository function or replace its CTest case. The complete repository CMake/CTest suite remains unexecuted because the available hosted GitHub Actions jobs fail before runner assignment. No full build or test pass is claimed.
 
 ## Architectural boundary
 
