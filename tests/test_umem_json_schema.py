@@ -24,6 +24,13 @@ class UmemJsonSchemaTests(unittest.TestCase):
     def test_reference_example_passes_full_json_schema(self):
         self.assertEqual(list(self.validator.iter_errors(self.example)), [])
 
+    def test_microtonal_roundtrip_candidate_passes_full_json_schema(self):
+        fixture_path = ROOT / "examples" / "umem-v0.2-roundtrip-candidate.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        self.assertEqual(list(self.validator.iter_errors(fixture)), [])
+        self.assertEqual(len(fixture["tracks"][0]["events"]), 2)
+        self.assertEqual(len(fixture["provenance"]), 3)
+
     def test_provenance_is_an_array_of_records(self):
         self.assertEqual(self.schema["properties"]["provenance"]["type"], "array")
         self.assertEqual(
