@@ -8,7 +8,7 @@
 - One mono audio input bus for a microphone/voice signal.
 - One 16-channel VST3 event output bus.
 - Streaming monophonic YIN-family pitch tracking with a 2048-sample effective-rate analysis frame, sample-rate-aware 1x/2x/4x input decimation, and a 512-sample effective-rate hop.
-- Note-on/note-off events with continuous pitch-bend events at each analysis hop.
+- Note-on/note-off events with continuous pitch-bend events at each analysis hop, plus two-hop note-transition hysteresis to reduce retrigger chatter.
 - Pitch-bend range is adjustable from 1–12 semitones; the plug-in sends MIDI RPN 0 so compatible receiving instruments can match the selected range. Continuous pitch-bend events preserve quarter-tone offsets and glides.
 - No audio output is generated; this is an audio-to-MIDI effect.
 
@@ -25,9 +25,9 @@ The plugin bundle is named hms_voice_to_midi.vst3. On Windows, inspect the gener
 
 - Monophonic voice input only.
 - Fixed pitch range 80–800 Hz and configurable RMS gate threshold and fixed confidence threshold.
-- One MIDI channel; no MPE or per-note channel allocation.
-- VST3 controller exposes Maqam, Tonic, Raw / Expressive / Strict interpretation, gate threshold, pitch-bend range, MIDI channel, note velocity, and MIDI bypass as host automation parameters. All automation points are consumed, but effective changes are currently applied block-wise rather than sample-accurately. A custom graphical editor and parameter persistence still need host verification.
-- The processor reports its 2048-effective-sample analysis lookback to the host (about 43–46 ms at supported common sample rates); end-to-end live latency and human-humming accuracy have not been measured.
+- One selectable MIDI channel (1–16); no MPE or per-note channel allocation. Output note velocity is adjustable.
+- VST3 controller exposes Maqam, Tonic, Raw / Expressive / Strict interpretation, gate threshold, pitch-bend range, MIDI channel, note velocity, and MIDI bypass as host automation parameters. All automation points are consumed, but effective changes are currently applied block-wise rather than sample-accurately. The Windows VSTGUI editor and controller parameter persistence are implemented; DAW interaction still needs host verification.
+- The processor reports its 2048-sample analysis frame plus one 512-sample stabilization hop to the host (about 53–58 ms at 44.1–192 kHz, and about 116 ms at 22.05 kHz). End-to-end live latency and human-humming accuracy have not been measured.
 - A successful compile and VST3 Validator run do not prove that FL Studio discovers the plug-in or routes MIDI from it. That still requires a host-level test.
 
 ## Dependency and licensing
