@@ -61,6 +61,24 @@ else()
     target_compile_options(hms_yin_probe PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+add_library(hms_umem_experiment
+    experiments/umem_core/src/umem.cpp
+)
+target_include_directories(hms_umem_experiment PUBLIC
+    experiments/umem_core/include
+)
+target_compile_features(hms_umem_experiment PUBLIC cxx_std_17)
+set_target_properties(hms_umem_experiment PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO
+)
+if(MSVC)
+    target_compile_options(hms_umem_experiment PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_umem_experiment PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 if(BUILD_TESTING)
     add_executable(hms_yin_experiment_test
         experiments/yin_baseline/tests/yin_test.cpp
@@ -78,6 +96,23 @@ if(BUILD_TESTING)
         target_compile_options(hms_yin_experiment_test PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME hms_yin_synthetic_baseline COMMAND hms_yin_experiment_test)
+
+    add_executable(hms_umem_experiment_test
+        experiments/umem_core/tests/umem_test.cpp
+    )
+    target_link_libraries(hms_umem_experiment_test PRIVATE hms_umem_experiment)
+    target_compile_features(hms_umem_experiment_test PRIVATE cxx_std_17)
+    set_target_properties(hms_umem_experiment_test PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO
+    )
+    if(MSVC)
+        target_compile_options(hms_umem_experiment_test PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(hms_umem_experiment_test PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME hms_umem_experimental_domain COMMAND hms_umem_experiment_test)
 
     add_executable(hms_toolchain_test tests/toolchain_test.cpp)
     target_compile_features(hms_toolchain_test PRIVATE cxx_std_17)
