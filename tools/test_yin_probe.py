@@ -49,6 +49,15 @@ def main() -> int:
     checks = (
         ("tone_220.wav", ("--expected-hz", "220", "--tolerance-cents", "5")),
         ("tone_440.wav", ("--expected-hz", "440", "--tolerance-cents", "5")),
+        (
+            "microtone_440_plus_50c.wav",
+            (
+                "--expected-hz",
+                str(440.0 * (2.0 ** (50.0 / 1200.0))),
+                "--tolerance-cents",
+                "2",
+            ),
+        ),
         ("harmonic_220.wav", ("--expected-hz", "220", "--tolerance-cents", "8")),
         ("silence.wav", ("--expect-unvoiced",)),
         ("seeded_noise.wav", ("--expect-unvoiced",)),
@@ -85,6 +94,28 @@ def main() -> int:
             raise AssertionError("Stable tone trajectory should retain voiced frames")
         if any(frame["f0_hz"] is None or frame["pitch_cents_a4"] is None for frame in tone_frames):
             raise AssertionError("Voiced trajectory frames must preserve Hz and continuous cents")
+
+        micro_glide_path = temporary_dir / "microtonal_glide_trajectory.json"
+        run_probe(
+            probe,
+            fixture_dir / "microtonal_glide_220_plus_100c.wav",
+            "--trajectory-json",
+            str(micro_glide_path),
+        )
+        micro_glide_frames = [
+            frame for frame in json.loads(micro_glide_path.read_text(encoding="utf-8"))["frames"]
+            if frame["voiced"]
+        ]
+        if len(micro_glide_frames) < 10:
+            raise AssertionError("Microtonal glide should retain a usable voiced trajectory")
+        first_micro = statistics.median(
+            frame["pitch_cents_a4"] for frame in micro_glide_frames[:5]
+        )
+        last_micro = statistics.median(
+            frame["pitch_cents_a4"] for frame in micro_glide_frames[-5:]
+        )
+        if not 70.0 <= last_micro - first_micro <= 130.0:
+            raise AssertionError("Microtonal glide should preserve approximately 100 cents of continuous movement")
 
         glide_path = temporary_dir / "glide_trajectory.json"
         run_probe(probe, fixture_dir / "glide_220_330.wav", "--trajectory-json", str(glide_path))
