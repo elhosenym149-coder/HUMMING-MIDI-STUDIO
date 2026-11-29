@@ -52,7 +52,7 @@ class UmemDraftValidatorTests(unittest.TestCase):
     def test_provenance_rejects_dangling_input_source_reference(self):
         document = example_document()
         document["provenance"][0]["input_refs"] = ["missing-source"]
-        self.assertTrue(any("unknown input source id" in error for error in validate(document)))
+        self.assertTrue(any("references unknown input id" in error for error in validate(document)))
 
     def test_uncalibrated_confidence_still_obeys_declared_zero_to_one_scale(self):
         document = example_document()
@@ -233,7 +233,7 @@ class UmemDraftValidatorTests(unittest.TestCase):
     def test_confidence_outside_declared_zero_to_one_scale_is_rejected(self):
         document = example_document()
         document["tracks"][0]["events"][0]["confidence"]["value"] = 1.5
-        self.assertTrue(any("outside 0..1" in error for error in validate(document)))
+        self.assertTrue(any("outside declared 0..1 scale" in error for error in validate(document)))
 
 
 if __name__ == "__main__":
