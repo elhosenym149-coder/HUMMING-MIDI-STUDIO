@@ -12,7 +12,7 @@ smtg_target_configure_version_file(hms_voice_to_midi)
 
 target_compile_features(hms_voice_to_midi PRIVATE cxx_std_17)
 target_include_directories(hms_voice_to_midi PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(hms_voice_to_midi PRIVATE sdk hms_pitch_tracker)
+target_link_libraries(hms_voice_to_midi PRIVATE sdk hms_pitch_tracker hms_maqam_interpreter)
 
 set_target_properties(hms_voice_to_midi PROPERTIES
     CXX_STANDARD 17
