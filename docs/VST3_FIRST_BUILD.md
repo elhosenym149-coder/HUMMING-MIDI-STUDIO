@@ -28,7 +28,7 @@ The plugin bundle is named hms_voice_to_midi.vst3. On Windows, inspect the gener
 - One selectable MIDI channel (1–16); no MPE or per-note channel allocation. Output note velocity and note-transition stability (1–5 analysis hops) are adjustable. Active note-offs and pitch bends remain on the channel that started the note, even if the channel parameter changes mid-phrase.
 - VST3 controller exposes Maqam, Tonic, Raw / Expressive / Strict interpretation, gate threshold, pitch-bend range, MIDI channel, note velocity, note stability, and MIDI bypass as host automation parameters. All automation points are consumed, but effective changes are currently applied block-wise rather than sample-accurately. The Windows VSTGUI editor, controller parameter persistence, and processor component-state persistence are implemented; DAW interaction still needs host verification.
 - The processor reports its 2048-sample analysis frame plus one 512-sample stabilization hop to the host (about 53–58 ms at 44.1–192 kHz, and about 116 ms at 22.05 kHz). End-to-end live latency and human-humming accuracy have not been measured.
-- The mono voice signal is passed through unchanged; the native integration test verifies sample-for-sample pass-through while note and pitch-bend events are emitted.
+- The mono voice signal is passed through unchanged, including when MIDI Bypass is enabled; the native integration test verifies sample-for-sample pass-through while note and pitch-bend events are emitted.
 - A successful compile and VST3 Validator run do not prove that FL Studio discovers the plug-in or routes MIDI from it. That still requires a host-level test.
 
 ## Dependency and licensing
