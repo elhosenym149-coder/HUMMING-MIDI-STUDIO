@@ -75,16 +75,28 @@ void HmsProcessor::resetTracker() noexcept {
     samplesCollected_ = 0;
     activeNote_ = -1;
     unvoicedFrames_ = 0;
+    lastSentPitchBendRange_ = 0;
 }
 
 Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData& data) {
     updateParameters(data.inputParameterChanges);
+    auto* events = data.outputEvents;
+    if (bypass_) {
+        if (activeNote_ >= 0) {
+            emitNoteOff(events, 0);
+            emitPitchBendCenter(events, 0);
+        }
+        resetTracker();
+        return Steinberg::kResultOk;
+    }
+    if (events != nullptr && lastSentPitchBendRange_ != pitchBendRangeSemitones_) {
+        emitPitchBendRange(events, 0);
+        lastSentPitchBendRange_ = pitchBendRangeSemitones_;
+    }
     if (data.numInputs < 1 || data.inputs == nullptr ||
         data.inputs[0].numChannels < 1 || data.numSamples <= 0) {
         return Steinberg::kResultOk;
     }
-
-    auto* events = data.outputEvents;
     if (data.symbolicSampleSize == Steinberg::Vst::kSample32) {
         const auto* samples = data.inputs[0].channelBuffers32[0];
         if (samples != nullptr) processFloat(samples, data.numSamples, events);
@@ -127,6 +139,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     if (!pitch.voiced || pitch.confidence < kMinimumConfidence) {
         if (++unvoicedFrames_ >= 2 && activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
+            emitPitchBendCenter(events, sampleOffset);
             activeNote_ = -1;
         }
         return;
@@ -139,6 +152,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     if (note < 0 || note > 127) {
         if (activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
+            emitPitchBendCenter(events, sampleOffset);
             activeNote_ = -1;
         }
         return;
@@ -185,6 +199,9 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
             }
             case kPitchBendRangeParameter:
                 pitchBendRangeSemitones_ = 1 + static_cast<int>(std::lround(value * 11.0));
+                break;
+            case kBypassParameter:
+                bypass_ = value >= 0.5;
                 break;
             default:
                 break;
@@ -356,6 +373,47 @@ void HmsProcessor::emitPitchBend(Steinberg::Vst::IEventList* events,
     event.midiCCOut.value = static_cast<Steinberg::int8>(bend14 & 0x7f);
     event.midiCCOut.value2 = static_cast<Steinberg::int8>((bend14 >> 7) & 0x7f);
     events->addEvent(event);
+}
+
+void HmsProcessor::emitPitchBendCenter(Steinberg::Vst::IEventList* events,
+                                           Steinberg::int32 offset) {
+    if (events == nullptr) return;
+    Steinberg::Vst::Event event{};
+    event.busIndex = 0;
+    event.sampleOffset = offset;
+    event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
+    event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
+    event.midiCCOut.channel = 0;
+    event.midiCCOut.value = 0;
+    event.midiCCOut.value2 = 64;
+    events->addEvent(event);
+}
+
+void HmsProcessor::emitPitchBendRange(Steinberg::Vst::IEventList* events,
+                                      Steinberg::int32 offset) {
+    if (events == nullptr) return;
+    const Steinberg::uint8 controls[6] = {
+        Steinberg::Vst::kCtrlRPNSelectMSB,
+        Steinberg::Vst::kCtrlRPNSelectLSB,
+        Steinberg::Vst::kCtrlDataEntryMSB,
+        Steinberg::Vst::kCtrlDataEntryLSB,
+        Steinberg::Vst::kCtrlRPNSelectMSB,
+        Steinberg::Vst::kCtrlRPNSelectLSB
+    };
+    const Steinberg::int8 values[6] = {
+        0, 0, static_cast<Steinberg::int8>(pitchBendRangeSemitones_), 0, 127, 127
+    };
+    for (std::size_t i = 0; i < 6; ++i) {
+        Steinberg::Vst::Event event{};
+        event.busIndex = 0;
+        event.sampleOffset = offset;
+        event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
+        event.midiCCOut.controlNumber = controls[i];
+        event.midiCCOut.channel = 0;
+        event.midiCCOut.value = values[i];
+        event.midiCCOut.value2 = 0;
+        events->addEvent(event);
+    }
 }
 
 } // namespace hms::vst3
