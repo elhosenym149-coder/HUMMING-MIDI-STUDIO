@@ -26,6 +26,7 @@ private:
     static constexpr double kMinimumConfidence = 0.65;
 
     void resetTracker() noexcept;
+    void closeActiveNote(Steinberg::Vst::IEventList* events, Steinberg::int32 offset) noexcept;
     void processFloat(const float* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
     void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
     void processSample(double sample, Steinberg::int32 sampleOffset, Steinberg::Vst::IEventList* events);
