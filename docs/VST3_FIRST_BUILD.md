@@ -1,6 +1,6 @@
 # HMS VST3 — First Native Build
 
-**Status:** first implementation; CI and DAW verification are required before calling this a working release.
+**Status:** Windows and Ubuntu builds pass; Steinberg VST3 Validator 47/47 and native tests 4/4 pass. FL Studio routing and real humming remain unverified.
 
 ## Current vertical slice
 
@@ -28,7 +28,7 @@ The plugin bundle is named hms_voice_to_midi.vst3. On Windows, inspect the gener
 - One MIDI channel; no MPE or per-note channel allocation.
 - VST3 controller exposes Maqam, Tonic, Raw / Expressive / Strict interpretation, gate threshold, pitch-bend range, and MIDI bypass as host automation parameters. All automation points are consumed, but effective changes are currently applied block-wise rather than sample-accurately. A custom graphical editor and parameter persistence still need host verification.
 - The processor reports its 2048-effective-sample analysis lookback to the host (about 43–46 ms at supported common sample rates); end-to-end live latency and human-humming accuracy have not been measured.
-- A successful compile does not prove that FL Studio discovers the plug-in or routes MIDI from it. That requires a host-level test.
+- A successful compile and VST3 Validator run do not prove that FL Studio discovers the plug-in or routes MIDI from it. That still requires a host-level test.
 
 ## Dependency and licensing
 
