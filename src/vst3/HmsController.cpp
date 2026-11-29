@@ -74,26 +74,26 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
 
 Steinberg::tresult PLUGIN_API HmsController::getState(Steinberg::IBStream* state) {
     if (state == nullptr) return Steinberg::kInvalidArgument;
-    constexpr Steinberg::int32 magic = 0x484D5331; // HMS1
-    constexpr Steinberg::int32 version = 1;
-    const Steinberg::int32 count = getParameterCount();
+    Steinberg::int32 magic = 0x484D5331; // HMS1
+    Steinberg::int32 version = 1;
+    Steinberg::int32 count = getParameterCount();
     Steinberg::int32 written = 0;
 
-    if (state->write(const_cast<Steinberg::int32*>(&magic), sizeof(magic), &written) != Steinberg::kResultOk ||
+    if (state->write(&magic, sizeof(magic), &written) != Steinberg::kResultOk ||
         written != sizeof(magic)) return Steinberg::kResultFalse;
-    if (state->write(const_cast<Steinberg::int32*>(&version), sizeof(version), &written) != Steinberg::kResultOk ||
+    if (state->write(&version, sizeof(version), &written) != Steinberg::kResultOk ||
         written != sizeof(version)) return Steinberg::kResultFalse;
-    if (state->write(const_cast<Steinberg::int32*>(&count), sizeof(count), &written) != Steinberg::kResultOk ||
+    if (state->write(&count, sizeof(count), &written) != Steinberg::kResultOk ||
         written != sizeof(count)) return Steinberg::kResultFalse;
 
     for (Steinberg::int32 i = 0; i < count; ++i) {
         auto* parameter = parameters.getParameterByIndex(i);
         if (parameter == nullptr) continue;
-        const Steinberg::Vst::ParamID id = parameter->getInfo().id;
-        const Steinberg::Vst::ParamValue value = parameter->getNormalized();
-        if (state->write(const_cast<Steinberg::Vst::ParamID*>(&id), sizeof(id), &written) != Steinberg::kResultOk ||
+        Steinberg::Vst::ParamID id = parameter->getInfo().id;
+        Steinberg::Vst::ParamValue value = parameter->getNormalized();
+        if (state->write(&id, sizeof(id), &written) != Steinberg::kResultOk ||
             written != sizeof(id)) return Steinberg::kResultFalse;
-        if (state->write(const_cast<Steinberg::Vst::ParamValue*>(&value), sizeof(value), &written) != Steinberg::kResultOk ||
+        if (state->write(&value, sizeof(value), &written) != Steinberg::kResultOk ||
             written != sizeof(value)) return Steinberg::kResultFalse;
     }
     return Steinberg::kResultOk;
