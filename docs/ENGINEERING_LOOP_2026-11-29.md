@@ -23,7 +23,7 @@ The following checks were performed against the current GitHub file contents:
 - The example remains compatible with the revised confidence rule.
 - The semantic validator contains provenance cycle and calibrated-confidence checks.
 
-These are source/structure checks only. They are not a substitute for executing Draft 2020-12 validation or the Python unit tests.
+These are source/structure checks only. Separately, PR #5 CI run 223 executed Draft 2020-12 schema validation and all 86 Python tests successfully on Windows and Ubuntu.
 
 ## 3. Test inventory
 
