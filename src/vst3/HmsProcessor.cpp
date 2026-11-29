@@ -1,4 +1,5 @@
 #include "HmsProcessor.h"
+#include "HmsIds.h"
 
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
@@ -22,7 +23,9 @@ double parabolicOffset(double left, double center, double right) noexcept {
 }
 } // namespace
 
-HmsProcessor::HmsProcessor() = default;
+HmsProcessor::HmsProcessor() {
+    setControllerClass(kHmsControllerUID);
+}
 
 Steinberg::FUnknown* HmsProcessor::createInstance(void*) {
     return static_cast<Steinberg::Vst::IAudioProcessor*>(new HmsProcessor());
@@ -75,6 +78,7 @@ void HmsProcessor::resetTracker() noexcept {
 }
 
 Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData& data) {
+    updateParameters(data.inputParameterChanges);
     if (data.numInputs < 1 || data.inputs == nullptr ||
         data.inputs[0].numChannels < 1 || data.numSamples <= 0) {
         return Steinberg::kResultOk;
@@ -129,8 +133,9 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     }
 
     unvoicedFrames_ = 0;
+    const double interpretedFrequency = interpretFrequency(pitch.frequencyHz);
     const int note = static_cast<int>(std::lround(
-        69.0 + 12.0 * std::log2(pitch.frequencyHz / 440.0)));
+        69.0 + 12.0 * std::log2(interpretedFrequency / 440.0)));
     if (note < 0 || note > 127) {
         if (activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
@@ -150,6 +155,81 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     }
 }
 
+void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept {
+    if (changes == nullptr) return;
+    const Steinberg::int32 count = changes->getParameterCount();
+    for (Steinberg::int32 i = 0; i < count; ++i) {
+        auto* queue = changes->getParameterData(i);
+        if (queue == nullptr || queue->getPointCount() < 1) continue;
+        Steinberg::Vst::ParamValue value = 0.0;
+        Steinberg::int32 sampleOffset = 0;
+        if (queue->getPoint(queue->getPointCount() - 1, sampleOffset, value) != Steinberg::kResultTrue) {
+            continue;
+        }
+        (void)sampleOffset;
+        value = std::clamp(value, 0.0, 1.0);
+        switch (queue->getParameterId()) {
+            case kMaqamParameter:
+                maqamIndex_ = static_cast<int>(std::lround(value * 7.0));
+                break;
+            case kTonicParameter:
+                tonic_ = static_cast<int>(std::lround(value * 11.0));
+                break;
+            case kInterpretationParameter:
+                interpretationMode_ = static_cast<int>(std::lround(value * 2.0));
+                break;
+            case kGateThresholdParameter: {
+                const double gateDb = -60.0 + value * 42.0;
+                minimumRms_ = std::pow(10.0, gateDb / 20.0);
+                break;
+            }
+            case kPitchBendRangeParameter:
+                pitchBendRangeSemitones_ = 1 + static_cast<int>(std::lround(value * 11.0));
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+double HmsProcessor::interpretFrequency(double frequencyHz) const noexcept {
+    if (interpretationMode_ == 0 || !(frequencyHz > 0.0)) return frequencyHz;
+
+    static constexpr double scales[8][8] = {
+        {0.0, 200.0, 350.0, 500.0, 700.0, 900.0, 1050.0, 1200.0}, // Rast
+        {0.0, 150.0, 300.0, 500.0, 700.0, 850.0, 1000.0, 1200.0}, // Bayati
+        {0.0, 100.0, 400.0, 500.0, 700.0, 800.0, 1100.0, 1200.0}, // Hijaz
+        {0.0, 200.0, 300.0, 500.0, 700.0, 800.0, 1000.0, 1200.0}, // Nahawand
+        {0.0, 150.0, 300.0, 450.0, 700.0, 800.0, 1000.0, 1200.0}, // Saba
+        {0.0, 150.0, 350.0, 500.0, 700.0, 850.0, 1050.0, 1200.0}, // Sikah
+        {0.0, 100.0, 300.0, 500.0, 700.0, 800.0, 1000.0, 1200.0}, // Kurd
+        {0.0, 200.0, 400.0, 500.0, 700.0, 900.0, 1100.0, 1200.0}  // Ajam
+    };
+
+    const double inputMidi = 69.0 + 12.0 * std::log2(frequencyHz / 440.0);
+    const double relativeCents = (inputMidi - static_cast<double>(tonic_)) * 100.0;
+    const int baseOctave = static_cast<int>(std::floor(relativeCents / 1200.0));
+    double nearestCents = relativeCents;
+    double nearestDistance = std::numeric_limits<double>::max();
+    const int safeMaqam = std::clamp(maqamIndex_, 0, 7);
+
+    for (int octave = baseOctave - 1; octave <= baseOctave + 1; ++octave) {
+        for (double interval : scales[safeMaqam]) {
+            const double candidate = static_cast<double>(octave) * 1200.0 + interval;
+            const double distance = std::abs(relativeCents - candidate);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestCents = candidate;
+            }
+        }
+    }
+
+    const double targetMidi = static_cast<double>(tonic_) + nearestCents / 100.0;
+    const double correction = interpretationMode_ == 2 ? 1.0 : 0.35;
+    const double correctedMidi = inputMidi + correction * (targetMidi - inputMidi);
+    return 440.0 * std::pow(2.0, (correctedMidi - 69.0) / 12.0);
+}
+
 HmsProcessor::Pitch HmsProcessor::estimatePitch() noexcept {
     Pitch result{};
     const std::size_t decimation = sampleRateHz_ > 96000.0 ? 4 :
@@ -166,7 +246,7 @@ HmsProcessor::Pitch HmsProcessor::estimatePitch() noexcept {
         energy += value * value;
     }
     result.rms = std::sqrt(energy / static_cast<double>(frameSize));
-    if (result.rms < 0.008) return result;
+    if (result.rms < minimumRms_) return result;
 
     const auto minLag = static_cast<std::size_t>(
         std::max(2.0, std::floor(effectiveRate / kMaximumFrequencyHz)));
@@ -264,7 +344,7 @@ void HmsProcessor::emitPitchBend(Steinberg::Vst::IEventList* events,
     if (events == nullptr || !(frequencyHz > 0.0)) return;
     const double cents = 1200.0 * std::log2(frequencyHz / midiFrequency(note));
     const double normalized = std::clamp(
-        cents / (100.0 * static_cast<double>(kPitchBendRangeSemitones)), -1.0, 1.0);
+        cents / (100.0 * static_cast<double>(pitchBendRangeSemitones_)), -1.0, 1.0);
     const int bend14 = static_cast<int>(std::lround(8192.0 + normalized * 8191.0));
 
     Steinberg::Vst::Event event{};
