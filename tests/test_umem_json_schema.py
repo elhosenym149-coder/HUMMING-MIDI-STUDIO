@@ -24,6 +24,19 @@ class UmemJsonSchemaTests(unittest.TestCase):
     def test_reference_example_passes_full_json_schema(self):
         self.assertEqual(list(self.validator.iter_errors(self.example)), [])
 
+    def test_provenance_is_an_array_of_records(self):
+        self.assertEqual(self.schema["properties"]["provenance"]["type"], "array")
+        self.assertEqual(
+            self.schema["properties"]["provenance"]["items"]["$ref"],
+            "#/$defs/provenance",
+        )
+        self.assertEqual(self.schema["$defs"]["provenance"]["type"], "object")
+
+    def test_legacy_single_provenance_object_is_rejected(self):
+        document = copy.deepcopy(self.example)
+        document["provenance"] = document["provenance"][0]
+        self.assertTrue(list(self.validator.iter_errors(document)))
+
     def test_signed_int64_timestamp_overflow_is_rejected(self):
         document = copy.deepcopy(self.example)
         document["tracks"][0]["events"][0]["end_ns"] = 2**63
