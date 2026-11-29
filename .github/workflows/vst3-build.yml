@@ -38,3 +38,11 @@ jobs:
         run: |
           find build -type d -name '*.vst3' -print
           find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
+
+      - name: Upload VST3 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-vst3-${{ matrix.os }}
+          path: build/VST3/
+          if-no-files-found: error
+          retention-days: 14
