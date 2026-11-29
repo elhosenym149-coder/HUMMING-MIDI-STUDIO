@@ -49,6 +49,13 @@ class ConsensusAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             consensus_to_hypotheses(data, 1000, 1000, 10)
 
+
+    def test_rejects_frame_at_source_end(self):
+        data = consensus()
+        data["frames"][-1]["time_ns"] = 1_000_000_000
+        with self.assertRaises(ValueError):
+            consensus_to_hypotheses(data, 1000, 1000, 10)
+
     def test_rejects_unknown_schema(self):
         data = consensus()
         data["schema_version"] = "unknown"
