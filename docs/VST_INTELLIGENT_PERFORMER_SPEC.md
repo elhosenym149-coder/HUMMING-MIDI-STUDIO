@@ -332,3 +332,12 @@ A release is not complete because it compiles or appears in a plugin list. It mu
 - **Accepted knowledge direction:** selectively reuse validated Maqam Stream contracts and reviewed records through adapters; do not couple HMS runtime to that repository.
 - **Proposed enhancement:** library-aware articulation/keyswitch mapping and solo/ensemble classification, gated by available metadata and user override.
 - **Not yet accepted as implemented:** polyphonic transcription, drum recognition, all instrument profiles, library scanning, chord generation, and universal live DAW routing.
+
+
+## 7.2 Instrument icon catalog and profile selection
+
+The initial instrument selector and icon taxonomy are defined in [INSTRUMENT_ICON_CATALOG.md](INSTRUMENT_ICON_CATALOG.md). The selector covers voice; acoustic/electric/classical guitar; bass variants; piano/electric piano/organ/synth; bowed strings; woodwinds; brass; oud, qanun, ney/nay and regional plucked instruments; drum kit and hand percussion; chord accompaniment; and custom profiles.
+
+Icons are visual navigation aids only. Each choice must resolve to a versioned profile with playable range, polyphony, tuning, articulation vocabulary, technique support status, MIDI expression strategy and optional library/keyswitch metadata. Auto selection returns ranked hypotheses with confidence and alternatives. A user-selected instrument is a prior, not permission to fabricate techniques unsupported by the input.
+
+The selector implementation is a persisted VST parameter/UI scaffold. It does not yet drive instrument-aware DSP, articulation inference or profile-specific MIDI generation. Those remain explicit implementation gates. See [docs/INSTRUMENT_ICON_CATALOG.md](INSTRUMENT_ICON_CATALOG.md) for taxonomy, recognition contract and delivery gates.
