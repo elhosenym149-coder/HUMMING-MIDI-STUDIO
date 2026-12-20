@@ -15,6 +15,18 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         compile(bridge_source, str(BRIDGE), "exec")
         compile(importer_source, str(IMPORTER), "exec")
 
+    def test_all_repository_python_sources_are_syntax_valid(self):
+        suffixes = {".py", ".pyscript"}
+        excluded = {".git", "build", "dist", "__pycache__"}
+        for source_path in ROOT.rglob("*"):
+            if not source_path.is_file() or source_path.suffix not in suffixes:
+                continue
+            if any(part in excluded for part in source_path.parts):
+                continue
+            source = source_path.read_text(encoding="utf-8")
+            with self.subTest(path=str(source_path.relative_to(ROOT))):
+                compile(source, str(source_path), "exec")
+
     def test_bridge_instrument_hints_prioritize_specific_names(self):
         tree = ast.parse(BRIDGE.read_text(encoding="utf-8"))
         function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_instrument_hint")
