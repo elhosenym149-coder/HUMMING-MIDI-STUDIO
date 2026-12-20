@@ -84,3 +84,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 A previously supplied prototype archive was inspected as a reference. It reportedly contains a JUCE/C++ prototype with YIN-style monophonic pitch tracking, basic MIDI output, a small fixed maqam set, interpretation modes, and pitch-bend configuration. Its documentation indicated build and DAW testing had not yet occurred. It is not accepted as the production architecture and its capabilities are not considered verified.
 
 This repository starts as a clean foundation. No MAI source code is included.
+
+
+## Intelligent Performer VST specification
+
+The expanded product/build specification is maintained in [docs/VST_INTELLIGENT_PERFORMER_SPEC.md](docs/VST_INTELLIGENT_PERFORMER_SPEC.md). It defines humming, singing, instrument imitation, percussion, maqam locking, instrument-aware reconstruction, candidate interpretations, DAW routing, library inspection, and phased acceptance gates. The specification is a target, not a claim that these capabilities are already implemented.
