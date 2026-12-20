@@ -61,7 +61,10 @@ def _instrument_hint(name):
     ]
     for keywords, icon, family in rules:
         for keyword in keywords:
-            if (keyword in words) if " " not in keyword else ((" " + keyword + " ") in (" " + text + " ")):
+            matched = keyword in words if " " not in keyword else (
+                (" " + keyword + " ") in (" " + text + " ")
+            )
+            if matched:
                 return {"icon": icon, "family_hint": family, "basis": "explicit_name_match"}
     return {"icon": "🔎", "family_hint": "unknown", "basis": "no_name_match"}
 
