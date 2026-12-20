@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/blob/main/integrations/fl_studio/schemas/hms_midi_clip.schema.json",
+  "title": "HMS MIDI Clip Import",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ticks_per_quarter",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "ticks_per_quarter": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pitch",
+          "start_ticks",
+          "duration_ticks"
+        ],
+        "properties": {
+          "pitch": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "start_ticks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ticks": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "velocity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 127
+          },
+          "pan": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "color": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "pitch_offset_tenths": {
+            "type": "integer",
+            "minimum": -120,
+            "maximum": 120
+          },
+          "slide": {
+            "type": "boolean"
+          },
+          "portamento": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
