@@ -91,5 +91,3 @@ def OnProjectLoad(status):
 def OnRefresh(flags):
     _write_snapshot()
 
-def OnIdle():
-    _write_snapshot()
