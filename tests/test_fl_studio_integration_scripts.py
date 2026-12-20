@@ -1,5 +1,6 @@
 import ast
 import json
+import math
 import pathlib
 import unittest
 
@@ -68,7 +69,7 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
             node for node in tree.body
             if isinstance(node, ast.FunctionDef) and node.name in {"_is_int", "_is_number"}
         ]
-        namespace = {}
+        namespace = {"math": math}
         exec(compile(ast.Module(body=helpers, type_ignores=[]), str(IMPORTER), "exec"), namespace)
         self.assertTrue(namespace["_is_int"](960))
         self.assertFalse(namespace["_is_int"](True))
