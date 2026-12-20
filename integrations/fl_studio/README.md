@@ -28,3 +28,8 @@ The importer subtracts 12 from standard MIDI pitch to match FL Studio's Piano Ro
 - The bridge exports observed Channel Rack and Mixer metadata. It does not infer instruments from audio, read existing note contents, inspect proprietary sample-library patches, or identify every Playlist clip's generator.
 - The Piano Roll importer is an offline append path, not live MIDI streaming. It does not yet import pitch-bend curves or MPE; pitch_offset_tenths is a static fine offset only.
 - Written against Image-Line's documented APIs; not yet run inside the user's FL Studio installation.
+
+## Official API references
+- Image-Line [MIDI Scripting API](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm) — Channel Rack, plugin, Mixer, refresh and project-load callbacks.
+- Image-Line [Piano Roll Scripting API](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/pianoroll_scripting_api.htm) — note objects, PPQ, ScriptDialog and append operations.
+- Image-Line [Playlist overview](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual-de/html/playlist.htm) — Playlist clip lanes are not bound to one instrument channel by default.
