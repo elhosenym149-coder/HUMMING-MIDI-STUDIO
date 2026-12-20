@@ -1,3 +1,4 @@
+import ast
 import json
 import pathlib
 import unittest
@@ -9,8 +10,23 @@ IMPORTER = ROOT / "integrations" / "fl_studio" / "piano_roll_scripts" / "HMS_Imp
 
 class FlStudioIntegrationScriptTests(unittest.TestCase):
     def test_scripts_are_valid_python_syntax(self):
-        compile(BRIDGE.read_text(encoding="utf-8"), str(BRIDGE), "exec")
-        compile(IMPORTER.read_text(encoding="utf-8"), str(IMPORTER), "exec")
+        bridge_source = BRIDGE.read_text(encoding="utf-8")
+        importer_source = IMPORTER.read_text(encoding="utf-8")
+        compile(bridge_source, str(BRIDGE), "exec")
+        compile(importer_source, str(IMPORTER), "exec")
+
+    def test_bridge_instrument_hints_prioritize_specific_names(self):
+        tree = ast.parse(BRIDGE.read_text(encoding="utf-8"))
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_instrument_hint")
+        isolated = ast.Module(body=[function], type_ignores=[])
+        namespace = {}
+        exec(compile(isolated, str(BRIDGE), "exec"), namespace)
+        hint = namespace["_instrument_hint"]
+        self.assertEqual(hint("Bassoon")["family_hint"], "woodwinds")
+        self.assertEqual(hint("Electric Bass")["family_hint"], "bass")
+        self.assertEqual(hint("Darbuka")["family_hint"], "percussion")
+        self.assertEqual(hint("Ney")["family_hint"], "winds")
+        self.assertEqual(hint("Unknown Patch")["basis"], "no_name_match")
 
     def test_bridge_is_read_only_and_exports_channel_and_mixer_inventory(self):
         source = BRIDGE.read_text(encoding="utf-8")
@@ -21,6 +37,8 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         self.assertIn('_instrument_hint', source)
         self.assertIn('explicit_name_match', source)
         self.assertIn('mixer.getTrackName', source)
+        self.assertIn('mixer_index = int(mixer_index_value) if mixer_index_value is not None else -1', source)
+        self.assertNotIn('getTargetFxTrack(i, True), -1) or -1', source)
         self.assertNotIn('channels.setChannelName', source)
         self.assertNotIn('mixer.setTrackName', source)
 
