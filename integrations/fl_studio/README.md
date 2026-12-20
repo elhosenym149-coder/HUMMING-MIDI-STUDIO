@@ -7,7 +7,7 @@
 2. In FL Studio open Options > MIDI Settings and select HMS Arrangement Bridge (user) as a controller type.
 3. Open View > Script output and confirm the script initializes. The bridge writes:
    `Documents/Image-Line/FL Studio/Settings/HMS Bridge/hms_arrangement.json`
-4. The inventory contains Channel Rack channels, exposed generator plugin names, Mixer assignments, colors, mute/solo state and Mixer track names.
+4. The inventory contains Channel Rack channels, exposed generator plugin names, Mixer assignments, colors, mute/solo state and Mixer track names. Each channel also receives a best-effort `destination_key` derived from its name, plugin, type and duplicate ordinal. This is not a persistent FL Studio GUID: use the current `channel_index` for the live project snapshot and re-read the inventory before every continuation.
 
 The inventory is read-only. Name hints are lexical matches only, not audio recognition or verified plugin-preset identification. Unknown names receive a search icon. The bridge does not alter channels, routing, clips or notes. FL Studio Playlist tracks are clip lanes, not instrument tracks; Channel Rack channels represent instrument generators. HMS therefore treats the Channel Rack channel as the instrument destination and the Mixer track as routing context.
 
@@ -25,7 +25,7 @@ The importer subtracts 12 from standard MIDI pitch to match FL Studio's Piano Ro
 
 ## Limits
 
-- The bridge exports observed Channel Rack and Mixer metadata. It does not infer instruments from audio, read existing note contents, inspect proprietary sample-library patches, or identify every Playlist clip's generator.
+- The bridge exports observed Channel Rack and Mixer metadata. Destination keys are best-effort identifiers, not host-issued persistent IDs; duplicate channels can change identity if their ordering changes. It does not infer instruments from audio, read existing note contents, inspect proprietary sample-library patches, or identify every Playlist clip's generator.
 - The Piano Roll importer is an offline append path, not live MIDI streaming. It does not yet import pitch-bend curves or MPE; pitch_offset_tenths is a static fine offset only.
 - Written against Image-Line's documented APIs; not yet run inside the user's FL Studio installation.
 
