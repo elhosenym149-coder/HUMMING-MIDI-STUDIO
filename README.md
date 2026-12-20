@@ -4,7 +4,7 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Native Windows and Linux VST3 builds pass in draft PR #14.** Both platforms pass the Steinberg VST3 Validator (47/47) and all six native tests. The plugin accepts mono voice audio, passes the audio through unchanged, and emits live MIDI notes plus continuous pitch bend for glides and quarter tones. It includes eight maqam choices, tonic selection, Raw / Expressive / Strict interpretation, gate, pitch-bend range, MIDI channel, velocity, note stability, bypass, a Windows VSTGUI editor, and saved controller/processor state. FL Studio discovery/routing, real-humming accuracy, and measured end-to-end latency remain unverified.
+ > **Current status: Native Windows and Linux VST3 builds pass in draft PR #14.** Both platforms pass the Steinberg VST3 Validator (47/47) and all six native tests. The plugin accepts mono voice audio, passes the audio through unchanged, and emits live MIDI notes plus continuous pitch bend for glides and quarter tones. It includes eight maqam choices, tonic selection, Raw / Expressive / Strict interpretation, gate, pitch-bend range, MIDI channel, velocity, note stability, bypass, a Windows VSTGUI editor, and saved controller/processor state. FL Studio discovery/routing, real-humming accuracy, and measured end-to-end latency remain unverified. A read-only VST3 metadata scanner discovers public bundle descriptors without loading plug-in binaries; it does not inspect presets or Kontakt library internals.
 
 ## Build the native VST3
 
@@ -49,6 +49,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Product UI Design Specification](docs/UI_PRODUCT_DESIGN_SPEC.md)
 - [DAW & Plug-in Interoperability](docs/DAW_PLUGIN_INTEROPERABILITY.md)
 - [Host Adapter Registry](config/integrations/host_adapter_registry.json)
+- [VST3 Library Scanner](docs/VST3_LIBRARY_SCANNER.md)
+- [VST3 scanner implementation](tools/vst3_library_scanner.py)
 - [Windows VST3 Installation](docs/INSTALL_WINDOWS_VST3.md)
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Product Requirements](docs/REQUIREMENTS.md)
