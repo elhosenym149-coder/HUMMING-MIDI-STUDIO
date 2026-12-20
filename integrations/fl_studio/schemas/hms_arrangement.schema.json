@@ -45,7 +45,8 @@
           "plugin_valid",
           "plugin_name",
           "mixer_track_index",
-          "mixer_track_name"
+          "mixer_track_name",
+          "instrument_hint"
         ],
         "properties": {
           "channel_index": {
@@ -88,6 +89,28 @@
           },
           "selected": {
             "type": "boolean"
+          },
+          "instrument_hint": {
+            "type": "object",
+            "required": [
+              "icon",
+              "family_hint",
+              "basis"
+            ],
+            "properties": {
+              "icon": {
+                "type": "string"
+              },
+              "family_hint": {
+                "type": "string"
+              },
+              "basis": {
+                "enum": [
+                  "explicit_name_match",
+                  "no_name_match"
+                ]
+              }
+            }
           }
         }
       }
