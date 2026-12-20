@@ -82,4 +82,7 @@
 - [ ] Phase 1: ship reliable humming/singing capture, interpretation candidates, locked maqam, and editable MIDI.
 - [ ] Arrangement Recognition: inspect supported DAW project tracks/instrument instances, expose confidence and metadata, and let the user select an existing destination.
 - [ ] Arrangement Continuation: generate/record MIDI into the selected existing track while preserving existing regions and using other tracks as context.
+- [x] Define first-pass instrument taxonomy and icon labels; add persisted Performance Input and Target Instrument VST parameters plus VSTGUI selectors. (UI scaffold only; profile-aware processing not implemented.)
+- [ ] Verify selector save/restore and VSTGUI rendering on Windows and in FL Studio.
+- [ ] Bind selector choices to versioned instrument profiles and benchmarked technique-aware reconstruction.
 - [ ] Later phases: instrument profiles, percussion, polyphony/accompaniment, library inspection, and measured live performance.
