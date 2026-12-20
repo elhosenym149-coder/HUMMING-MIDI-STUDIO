@@ -34,7 +34,7 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
 
       - name: Run offline pitch pipeline tests
-        run: python -m unittest tests/test_hms_pitch_consensus.py tests/test_hms_consensus_to_hypotheses.py -v
+        run: python -m unittest tests/test_hms_pitch_consensus.py tests/test_hms_consensus_to_hypotheses.py tests/test_fl_studio_integration_scripts.py -v
 
       - name: Locate VST3 bundle
         shell: bash
