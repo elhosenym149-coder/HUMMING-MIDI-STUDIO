@@ -341,3 +341,43 @@ The initial instrument selector and icon taxonomy are defined in [INSTRUMENT_ICO
 Icons are visual navigation aids only. Each choice must resolve to a versioned profile with playable range, polyphony, tuning, articulation vocabulary, technique support status, MIDI expression strategy and optional library/keyswitch metadata. Auto selection returns ranked hypotheses with confidence and alternatives. A user-selected instrument is a prior, not permission to fabricate techniques unsupported by the input.
 
 The selector implementation is a persisted VST parameter/UI scaffold. Its 44 initial entries are mirrored by the draft machine-readable registry at `config/instruments/instrument_profiles.json`, and CI now checks exact label/order parity and unique profile IDs. Performance Input and Target Instrument are intent labels only in this prototype: neither changes the active monophonic pitch-tracking path. The UI says so. Instrument-aware DSP, articulation inference and profile-specific MIDI generation remain explicit implementation gates. See [INSTRUMENT_ICON_CATALOG.md](INSTRUMENT_ICON_CATALOG.md) for taxonomy, recognition contract and delivery gates.
+
+
+## 7.3 Multi-DAW and universal plug-in interoperability
+
+HMS defines a host-neutral adapter contract and target matrix in docs/DAW_PLUGIN_INTEROPERABILITY.md. Targets include Ableton Live Lite, Cubase AI 16, FL Studio, Native Instruments Kontakt 8 / Kontakt-based libraries, and generic VST3 instruments.
+
+**Important separation:** HMS is a VST3 plug-in and cannot, merely by being loaded in a DAW, enumerate or inspect every other plug-in instance in that DAW. A companion scanner or DAW-side adapter must obtain host inventory through a documented host interface, an authorized metadata scan, or an explicit user-provided profile. A host that exposes only MIDI ports does not thereby expose project tracks, preset names, or a plug-in's private state.
+
+The generic plug-in layer will discover public VST3 bundle metadata and class descriptors from user-approved locations; consume host-reported plug-in/track/preset identity where available; normalize vendor, product, format, version, category, bus layout, exposed parameters, MIDI/event capabilities, and stable IDs where supplied; associate the plug-in with a versioned HMS instrument profile; and let the user create or correct a profile when metadata is missing.
+
+VST2 and proprietary formats are treated as host-reported or user-profiled sources unless a supported, licensed metadata route exists. HMS will not load arbitrary plug-in binaries merely to inspect them, reverse engineer protected formats, or assume that a parameter list describes sample layers or articulation maps.
+
+### Ableton Live Lite
+Primary compatibility path: VST3 plug-in discovery plus MIDI track/instrument routing where the installed Live edition exposes the required path, and Standard MIDI File import/export as the dependable interchange path. Virtual MIDI ports may be offered as an optional live bridge after host/device testing.
+
+Max for Live / Live Object Model is an optional enhanced adapter only when the user's installed Live edition and license include Max for Live. It is not a dependency for Live Lite. MIDI Remote scripts are control-surface integrations, not a general project-inspection API.
+
+### Cubase AI 16
+Primary compatibility path: MIDI tracks, configured MIDI inputs/outputs, VST instrument routing, and Standard MIDI File import/export. The Cubase AI 16 MIDI Remote API is intended for MIDI-controller surface scripts and parameter mappings; it is not a general project or arbitrary VST-preset introspection API.
+
+A dedicated Cubase adapter may use a separately verified host-supported interface if one is available to the user's edition. Until then, HMS uses MIDI ports and explicit file interchange and labels project scanning as unavailable rather than simulating it.
+
+### Native Instruments Kontakt 8 and Kontakt libraries
+Kontakt is treated as a destination instrument hosted by the DAW. HMS can send expressive MIDI to a Kontakt instance using the DAW's normal MIDI routing. Kontakt's internal sample groups, zones, encrypted containers, and proprietary instrument state are not assumed to be externally readable.
+
+A library-aware bridge may consume metadata intentionally exposed by the instrument/library author, a user-authored HMS instrument profile, a voluntary Kontakt Script Processor (KSP) companion script that publishes supported patch identity/articulation/keyswitch/CC/range data, or public/user-accessible library metadata where the format and license permit.
+
+If a Kontakt instrument does not expose its articulations or keyswitch map, HMS uses a generic MIDI profile and asks for a manual mapping. It never guesses a keyswitch from a patch name. Kontakt Factory Library and third-party Kontakt libraries are supported as playback destinations; automatic deep parsing of every NKI/NKX/NICNT/NKC file is not promised.
+
+### Generic VST and instrument compatibility
+The goal is broad compatibility through standards and adapters, not a claim that every plug-in's internals can be read. The generic adapter distinguishes:
+1. Discovered: plug-in identity and public metadata are available.
+2. Host-observed: the DAW reports an instance, track, routing, program, or exposed parameter.
+3. Profile-mapped: a user or reviewed HMS profile maps the plug-in to an instrument role and MIDI expression vocabulary.
+4. Library-aware: articulation/keyswitch/range details are backed by explicit metadata.
+5. Verified: a host test proves MIDI reaches the selected instance and the intended articulation behaves correctly.
+
+Every UI field carries one of these provenance states. Missing information remains unknown; it is never silently filled with guesses.
+
+**Acceptance gate:** for each host/version, scan or manually select a real project, identify a destination, send or import a known MIDI fixture, verify notes and pitch expression at the destination, and confirm existing project material remains unchanged. Save a test report and exact host/plugin versions.

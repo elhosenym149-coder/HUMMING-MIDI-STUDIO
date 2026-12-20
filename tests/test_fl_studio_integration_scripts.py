@@ -125,10 +125,21 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
             "integrations/fl_studio/examples/hms_midi_clip.example.json",
             "integrations/fl_studio/README.md"
         ]
+        normalized_manifest = manifest.replace("\\\\", "\\")
         for relative_path in expected_sources:
             with self.subTest(path=relative_path):
                 self.assertTrue((ROOT / relative_path).is_file())
-                self.assertIn(relative_path.replace("/", "\\\\"), manifest)
+                self.assertIn(relative_path.replace("/", "\\"), normalized_manifest)
+
+    def test_adapter_registry_declares_requested_hosts_and_evidence_levels(self):
+        registry_path = ROOT / "config" / "integrations" / "host_adapter_registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        adapters = {item["id"]: item for item in registry["adapters"]}
+        for adapter_id in ("fl_studio", "ableton_live_lite", "cubase_ai_16", "kontakt_8", "generic_vst3"):
+            self.assertIn(adapter_id, adapters)
+            self.assertIn(adapters[adapter_id]["status"], {"prototype", "planned", "optional"})
+            self.assertTrue(adapters[adapter_id]["limitations"])
+        self.assertIn("unknown", registry["evidence_states"])
 
     def test_example_clip_contract(self):
         fixture = {

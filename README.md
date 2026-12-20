@@ -46,6 +46,9 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 ## Documentation
  - [Offline Pitch-to-Hypothesis Pipeline](docs/OFFLINE_PITCH_TO_HYPOTHESES_PIPELINE.md)
 - [UI Design System](docs/UI_DESIGN_SYSTEM.md)
+- [Product UI Design Specification](docs/UI_PRODUCT_DESIGN_SPEC.md)
+- [DAW & Plug-in Interoperability](docs/DAW_PLUGIN_INTEROPERABILITY.md)
+- [Host Adapter Registry](config/integrations/host_adapter_registry.json)
 - [Windows VST3 Installation](docs/INSTALL_WINDOWS_VST3.md)
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Product Requirements](docs/REQUIREMENTS.md)
