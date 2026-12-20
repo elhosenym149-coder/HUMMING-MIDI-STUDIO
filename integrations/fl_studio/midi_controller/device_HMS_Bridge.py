@@ -31,12 +31,12 @@ def _instrument_hint(name):
     text = str(name or "").lower()
     rules = [
         (("darbuka", "tabla", "riq", "drum", "percussion", "frame drum"), "🥁", "percussion"),
-        (("bassoon",), "🪈", "woodwinds"),
+        (("bassoon", "bass clarinet"), "🪈", "woodwinds"),
+        (("contrabass", "double bass", "violin", "viola", "cello", "string"), "🎻", "bowed_strings"),
         (("bass",), "🎸", "bass"),
         (("guitar",), "🎸", "guitar"),
         (("piano", "keys", "keyboard"), "🎹", "keys"),
         (("organ", "synth"), "🎛", "electronic_keys"),
-        (("violin", "viola", "cello", "string", "contrabass"), "🎻", "bowed_strings"),
         (("flute", "piccolo", "clarinet", "oboe", "ney", "kawala", "nay"), "🪈", "winds"),
         (("sax",), "🎷", "woodwinds"),
         (("trumpet", "trombone", "horn", "tuba"), "🎺", "brass"),
