@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import tempfile
 import channels
 import mixer
@@ -42,23 +43,26 @@ def _destination_key(name, plugin_name, channel_type, duplicate_ordinal):
 
 
 def _instrument_hint(name):
-    text = str(name or "").lower()
+    text = re.sub(r"[^a-z0-9]+", " ", str(name or "").casefold()).strip()
+    words = set(text.split())
     rules = [
-        (("darbuka", "tabla", "riq", "drum", "percussion", "frame drum"), "🥁", "percussion"),
+        (("darbuka", "tabla", "riq", "drum", "drums", "percussion", "frame drum"), "🥁", "percussion"),
         (("bassoon", "bass clarinet"), "🪈", "woodwinds"),
-        (("contrabass", "double bass", "violin", "viola", "cello", "string"), "🎻", "bowed_strings"),
+        (("contrabass", "double bass", "violin", "viola", "cello", "string", "strings"), "🎻", "bowed_strings"),
+        (("synth bass", "sub bass", "808 bass"), "🎛", "electronic"),
         (("bass",), "🎸", "bass"),
         (("guitar",), "🎸", "guitar"),
         (("piano", "keys", "keyboard"), "🎹", "keys"),
-        (("organ", "synth"), "🎛", "electronic_keys"),
+        (("organ", "synth", "synthesizer"), "🎛", "electronic_keys"),
         (("flute", "piccolo", "clarinet", "oboe", "ney", "kawala", "nay"), "🪈", "winds"),
-        (("sax",), "🎷", "woodwinds"),
+        (("sax", "saxophone"), "🎷", "woodwinds"),
         (("trumpet", "trombone", "horn", "tuba"), "🎺", "brass"),
         (("oud", "qanun", "buzuq", "saz", "baglama", "sitar", "harp", "mandolin", "banjo"), "🪕", "plucked_strings")
     ]
     for keywords, icon, family in rules:
-        if any(word in text for word in keywords):
-            return {"icon": icon, "family_hint": family, "basis": "explicit_name_match"}
+        for keyword in keywords:
+            if (keyword in words) if " " not in keyword else ((" " + keyword + " ") in (" " + text + " ")):
+                return {"icon": icon, "family_hint": family, "basis": "explicit_name_match"}
     return {"icon": "🔎", "family_hint": "unknown", "basis": "no_name_match"}
 
 
