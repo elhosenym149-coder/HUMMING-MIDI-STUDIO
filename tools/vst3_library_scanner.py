@@ -22,7 +22,7 @@ def _strip_trailing_commas(source: str) -> str:
             out.append(char)
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == chr(92):
                 escaped = True
             elif char == '"':
                 in_string = False
