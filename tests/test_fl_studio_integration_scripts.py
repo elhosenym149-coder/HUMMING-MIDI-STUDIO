@@ -103,7 +103,7 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         profiles = json.loads(profiles_path.read_text(encoding="utf-8"))["profiles"]
         controller = controller_path.read_text(encoding="utf-8")
         labels = re.findall(
-            r'targetInstrument->appendString\\(STR16\\("([^"]+)"\\)\\);',
+            r'targetInstrument->appendString\(STR16\("([^"]+)"\)\);',
             controller
         )
         self.assertEqual(labels, [profile["label"] for profile in profiles])
