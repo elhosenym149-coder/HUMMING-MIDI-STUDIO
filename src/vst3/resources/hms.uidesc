@@ -19,7 +19,7 @@
     <font name="Small" font-name="Arial" size="10" bold="false"/>
     <font name="Value" font-name="Arial" size="12" bold="true"/>
   </fonts>
-  <template background-color="Canvas" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="620, 650" transparent="false">
+  <template background-color="Canvas" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="620, 730" transparent="false">
     <!-- Brand header -->
     <view back-color="Canvas" class="CTextLabel" font="Brand" font-color="Accent" origin="24, 17" size="280, 30" style-no-frame="true" title="HMS  /  HUMMING MIDI STUDIO" transparent="true"/>
     <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Teal" origin="420, 23" size="176, 18" style-no-frame="true" text-alignment="right" title="●  LIVE VOICE ENGINE" transparent="true"/>
@@ -37,18 +37,22 @@
     </view>
 
     <!-- Interpretation and capture -->
-    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 248" size="580, 154" transparent="false">
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 248" size="580, 238" transparent="false">
       <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="300, 18" style-no-frame="true" title="02   PERFORMANCE & CAPTURE" transparent="true"/>
-      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="INTERPRETATION MODE" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="INPUT GATE" transparent="true"/>
-      <view class="CSlider" control-tag="GateThreshold" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 72" size="250, 20" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" control-tag="GateThreshold" font="Value" font-color="Accent" origin="302, 99" size="250, 20" style-no-frame="true" text-alignment="right" transparent="true"/>
-      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 111" size="250, 16" style-no-frame="true" title="Raw  /  Expressive  /  Strict" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="PERFORMANCE INPUT" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="InputMode" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="TARGET INSTRUMENT" transparent="true"/>
+      <view class="CSlider" control-tag="TargetInstrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 16" style-no-frame="true" title="Choose an instrument profile" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 140" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 175" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="NoteStability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 175" size="250, 16" style-no-frame="true" title="Raw  /  Expressive  /  Strict" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 113" size="250, 18" style-no-frame="true" title="INTERPRETATION MODE" transparent="true"/>
     </view>
 
     <!-- MIDI expression -->
-    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 414" size="580, 168" transparent="false">
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 500" size="580, 168" transparent="false">
       <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="300, 18" style-no-frame="true" title="03   MIDI EXPRESSION" transparent="true"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="PITCH BEND RANGE" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="PitchBendRange" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
@@ -57,14 +61,14 @@
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 111" size="250, 18" style-no-frame="true" title="VELOCITY" transparent="true"/>
       <view class="CSlider" control-tag="MidiVelocity" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Teal" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="18, 134" size="250, 18" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" control-tag="MidiVelocity" font="Value" font-color="Teal" origin="230, 111" size="38, 18" style-no-frame="true" text-alignment="right" transparent="true"/>
-      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 111" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="NoteStability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 134" size="250, 28" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 113" size="250, 18" style-no-frame="true" title="INPUT GATE" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="GateThreshold" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 140" size="250, 20" transparent="false"/>
     </view>
 
     <!-- Footer / bypass -->
-    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 597" size="280, 18" style-no-frame="true" title="MONOPHONIC  •  QUARTER-TONE PITCH BEND" transparent="true"/>
-    <view back-color="Canvas" class="CCheckBox" control-tag="Bypass" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="438, 594" size="158, 25" title="MIDI BYPASS" transparent="false"/>
-    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 624" size="572, 15" style-no-frame="true" text-alignment="center" title="HUMMING MIDI STUDIO   /   LIVE VOICE-TO-MIDI   /   HMS 0.1" transparent="true"/>
+    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 682" size="280, 18" style-no-frame="true" title="MONOPHONIC  •  QUARTER-TONE PITCH BEND" transparent="true"/>
+    <view back-color="Canvas" class="CCheckBox" control-tag="Bypass" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="438, 679" size="158, 25" title="MIDI BYPASS" transparent="false"/>
+    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 707" size="572, 15" style-no-frame="true" text-alignment="center" title="HUMMING MIDI STUDIO   /   LIVE VOICE-TO-MIDI   /   HMS 0.1" transparent="true"/>
   </template>
   <control-tags>
     <control-tag name="Maqam" tag="1000"/>
@@ -76,5 +80,7 @@
     <control-tag name="MidiChannel" tag="1006"/>
     <control-tag name="MidiVelocity" tag="1007"/>
     <control-tag name="NoteStability" tag="1008"/>
+    <control-tag name="InputMode" tag="1009"/>
+    <control-tag name="TargetInstrument" tag="1010"/>
   </control-tags>
 </vstgui-ui-description>
