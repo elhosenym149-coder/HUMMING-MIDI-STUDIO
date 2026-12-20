@@ -18,6 +18,8 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         self.assertIn('channels.channelCount(1)', source)
         self.assertIn('channels.getChannelName', source)
         self.assertIn('plugins.getPluginName', source)
+        self.assertIn('_instrument_hint', source)
+        self.assertIn('explicit_name_match', source)
         self.assertIn('mixer.getTrackName', source)
         self.assertNotIn('channels.setChannelName', source)
         self.assertNotIn('mixer.setTrackName', source)
