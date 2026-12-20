@@ -32,7 +32,7 @@ Icons are Unicode pictograms in the VSTGUI option menu. They are visual labels, 
 | 🎼 | Chord accompaniment | Arrangement role | chord candidates, voicing, rhythm, separate generated layer |
 | 🎛 | Custom instrument profile | User-defined | user-authored range, articulations and MIDI map |
 
-## Profile dimensions
+The machine-readable profile templates are maintained at [`config/instruments/instrument_profiles.json`](../config/instruments/instrument_profiles.json). The JSON registry currently contains 44 IDs aligned with the first selector list. Entries intentionally leave pitch ranges and source evidence unset until reviewed references and annotated test material are available. Vocabulary fields are planned technique categories, not enabled detectors.\n\n## Profile dimensions
 Each versioned profile should declare, where known:
 1. Family, subtype, aliases, icon key and localized display names.
 2. Pitch range, preferred register, tuning, microtonal capability and transposition.
