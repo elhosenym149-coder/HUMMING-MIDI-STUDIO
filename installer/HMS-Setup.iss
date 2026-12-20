@@ -29,17 +29,18 @@ SetupLogging=yes
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut to the installation folder"; Flags: unchecked
+Name: "flstudiointegration"; Description: "Install FL Studio channel bridge and Piano Roll continuation script"; Flags: checkedonce
 
 [Files]
 Source: "..\\build\\VST3\\Release\\hms_voice_to_midi.vst3\\*"; DestDir: "{commoncf64}\\VST3\\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
-
-[Icons]
-Name: "{group}\HMS VST3 installation folder"; Filename: "{commoncf64}\VST3"
-Name: "{commondesktop}\HMS VST3 folder"; Filename: "{commoncf64}\VST3"; Tasks: desktopicon
+Source: "..\\integrations\\fl_studio\\midi_controller\\device_HMS_Bridge.py"; DestDir: "{userdocs}\\Image-Line\\FL Studio\\Settings\\Hardware\\HMS Bridge"; Flags: ignoreversion; Tasks: flstudiointegration
+Source: "..\\integrations\\fl_studio\\piano_roll_scripts\\HMS_Import_Continuation.pyscript"; DestDir: "{userdocs}\\Image-Line\\FL Studio\\Settings\\Piano roll scripts\\HMS"; Flags: ignoreversion; Tasks: flstudiointegration
+Source: "..\\integrations\\fl_studio\\schemas\\*"; DestDir: "{userdocs}\\Image-Line\\FL Studio\\Settings\\HMS Bridge\\schemas"; Flags: ignoreversion recursesubdirs createallsubdirs; Tasks: flstudiointegration
+Source: "..\\integrations\\fl_studio\\examples\\*"; DestDir: "{userdocs}\\Image-Line\\FL Studio\\Settings\\HMS Bridge\\examples"; Flags: ignoreversion recursesubdirs createallsubdirs; Tasks: flstudiointegration
+Source: "..\\integrations\\fl_studio\\README.md"; DestDir: "{userdocs}\\Image-Line\\FL Studio\\Settings\\HMS Bridge"; Flags: ignoreversion; Tasks: flstudiointegration
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{commoncf64}\VST3\hms_voice_to_midi.vst3"
+Type: filesandordirs; Name: "{commoncf64}\\VST3\\hms_voice_to_midi.vst3"
 
 [Code]
 function InitializeSetup(): Boolean;
