@@ -80,4 +80,6 @@
 - [ ] Phase 0: verify VSTGUI editor and inspect exact distributable ZIP/installer contents.
 - [ ] Phase 0: define UMEM extensions and versioned Maqam Stream adapter fixtures.
 - [ ] Phase 1: ship reliable humming/singing capture, interpretation candidates, locked maqam, and editable MIDI.
+- [ ] Arrangement Recognition: inspect supported DAW project tracks/instrument instances, expose confidence and metadata, and let the user select an existing destination.
+- [ ] Arrangement Continuation: generate/record MIDI into the selected existing track while preserving existing regions and using other tracks as context.
 - [ ] Later phases: instrument profiles, percussion, polyphony/accompaniment, library inspection, and measured live performance.
