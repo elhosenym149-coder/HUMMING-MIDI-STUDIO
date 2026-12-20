@@ -96,7 +96,7 @@
 - [x] Record Ableton Live Lite, Cubase AI 16, Kontakt 8, and generic VST3 target paths and their limits.
 - [ ] Implement and test Ableton Live Lite MIDI file / port interchange adapter.
 - [ ] Implement and test Cubase AI 16 MIDI track / port interchange adapter.
-- [ ] Implement generic VST3 metadata catalogue from supported bundle manifests and host-reported inventory.
+- [x] Implement a read-only generic VST3 bundle metadata scanner for public moduleinfo.json manifests; local tests pass against the shipped HMS Windows VST3 bundle. (Not a plug-in binary loader or preset/library inspector.)
 - [ ] Define and validate the user-authored HMS instrument-profile manifest.
 - [ ] Implement optional Kontakt KSP metadata handshake for libraries that opt in.
 - [ ] Build the desktop Library Inspector and destination picker against the shared adapter contract.
