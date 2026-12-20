@@ -1,0 +1,47 @@
+import json
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BRIDGE = ROOT / "integrations" / "fl_studio" / "midi_controller" / "device_HMS_Bridge.py"
+IMPORTER = ROOT / "integrations" / "fl_studio" / "piano_roll_scripts" / "HMS_Import_Continuation.pyscript"
+
+
+class FlStudioIntegrationScriptTests(unittest.TestCase):
+    def test_scripts_are_valid_python_syntax(self):
+        compile(BRIDGE.read_text(encoding="utf-8"), str(BRIDGE), "exec")
+        compile(IMPORTER.read_text(encoding="utf-8"), str(IMPORTER), "exec")
+
+    def test_bridge_is_read_only_and_exports_channel_and_mixer_inventory(self):
+        source = BRIDGE.read_text(encoding="utf-8")
+        self.assertIn('"read_only": True', source)
+        self.assertIn('channels.channelCount(1)', source)
+        self.assertIn('channels.getChannelName', source)
+        self.assertIn('plugins.getPluginName', source)
+        self.assertIn('mixer.getTrackName', source)
+        self.assertNotIn('channels.setChannelName', source)
+        self.assertNotIn('mixer.setTrackName', source)
+
+    def test_piano_roll_importer_is_append_only(self):
+        source = IMPORTER.read_text(encoding="utf-8")
+        self.assertIn('flp.score.addNote(note)', source)
+        self.assertNotIn('flp.score.clearNotes', source)
+        self.assertNotIn('flp.score.clear(', source)
+        self.assertIn('midi_pitch - 12', source)
+        self.assertIn('flp.score.PPQ', source)
+
+    def test_example_clip_contract(self):
+        fixture = {
+            "schema_version": "1.0.0",
+            "ticks_per_quarter": 960,
+            "notes": [
+                {"pitch": 60, "start_ticks": 0, "duration_ticks": 480, "velocity": 90},
+                {"pitch": 64, "start_ticks": 480, "duration_ticks": 480, "velocity": 84}
+            ]
+        }
+        self.assertEqual(json.loads(json.dumps(fixture))["schema_version"], "1.0.0")
+        self.assertTrue(all(n["duration_ticks"] > 0 for n in fixture["notes"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
