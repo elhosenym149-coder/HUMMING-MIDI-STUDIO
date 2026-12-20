@@ -40,6 +40,10 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
             ]
         }
         self.assertEqual(json.loads(json.dumps(fixture))["schema_version"], "1.0.0")
+        clip_schema = json.loads((ROOT / "integrations/fl_studio/schemas/hms_midi_clip.schema.json").read_text(encoding="utf-8"))
+        arrangement_schema = json.loads((ROOT / "integrations/fl_studio/schemas/hms_arrangement.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(clip_schema["properties"]["schema_version"]["const"], "1.0.0")
+        self.assertEqual(arrangement_schema["properties"]["read_only"]["const"], True)
         self.assertTrue(all(n["duration_ticks"] > 0 for n in fixture["notes"]))
 
 
