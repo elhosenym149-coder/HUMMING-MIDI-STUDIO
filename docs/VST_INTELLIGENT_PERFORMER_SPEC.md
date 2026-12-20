@@ -166,12 +166,12 @@ HMS should be able to inspect the currently open DAW project through a host-supp
 
 ### Integration boundary and safety
 - Use a documented host SDK, scripting API, or a small DAW-side companion/bridge. Do not rely on screen scraping or guessing plugin state as the primary integration.
-- Start with one verified host adapter (FL Studio is the first target); keep the project-inspection contract host-neutral.
+- Start with one verified host adapter (FL Studio is the first target); keep the project-inspection contract host-neutral. A read-only FL Studio Channel Rack/Mixer inventory bridge and append-only Piano Roll importer are now scaffolded under `integrations/fl_studio/`; neither has yet been executed inside FL Studio.
 - Project scanning is read-only by default. Writing MIDI requires a selected destination and user action.
 - No silent project edits, no arbitrary filesystem scans, and no unsupported access to proprietary plugin/sample data.
 - Cache only the minimum project metadata needed for the current session, with a clear refresh action.
 
-**Acceptance gate:** in a real supported DAW project with multiple instrument tracks, HMS must list the tracks it can actually inspect, let the user choose one existing destination, and add a generated MIDI phrase to that destination without altering unrelated tracks or existing regions. Record a screen/video test and project diff for the host adapter.
+**Acceptance gate:** in a real supported DAW project with multiple instrument channels, HMS must list the channels it can actually inspect, let the user choose one existing destination, and add a generated MIDI phrase to that destination without altering unrelated channels or existing notes. Record a screen/video test and project diff for the host adapter. The current FL Studio bridge exports observed Channel Rack/Mixer metadata; the Piano Roll importer is an offline append path, not live routing.
 
 
 ## 8. Canonical event model and Maqam Stream reuse
