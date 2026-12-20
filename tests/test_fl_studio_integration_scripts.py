@@ -62,6 +62,20 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         self.assertIn('midi_pitch - 12', source)
         self.assertIn('flp.score.PPQ', source)
 
+    def test_importer_rejects_invalid_numeric_and_boolean_values(self):
+        tree = ast.parse(IMPORTER.read_text(encoding="utf-8"))
+        helpers = [
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name in {"_is_int", "_is_number"}
+        ]
+        namespace = {}
+        exec(compile(ast.Module(body=helpers, type_ignores=[]), str(IMPORTER), "exec"), namespace)
+        self.assertTrue(namespace["_is_int"](960))
+        self.assertFalse(namespace["_is_int"](True))
+        self.assertTrue(namespace["_is_number"](0.5))
+        self.assertFalse(namespace["_is_number"](float("nan")))
+        self.assertFalse(namespace["_is_number"](True))
+
     def test_example_clip_contract(self):
         fixture = {
             "schema_version": "1.0.0",
