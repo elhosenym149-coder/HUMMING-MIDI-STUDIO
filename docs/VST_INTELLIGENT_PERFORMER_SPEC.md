@@ -1,0 +1,297 @@
+# HMS VST — Intelligent Instrument Performer Specification
+
+**Document status:** Proposed product/build specification  
+**Target repository:** `HUMMING-MIDI-STUDIO`  
+**Implementation branch:** `feature/live-vst3-voice-to-midi`  
+**Knowledge source:** `maqam-stream-ai` (selective, versioned reuse; no runtime coupling)  
+**Product boundary:** HMS remains independent from MAQAM AI, MAQAM-MIDI-AI-VST3, and any DAW.
+
+## 1. Product vision
+
+HMS VST is an intelligent performance-to-MIDI instrument. It listens to a human performance (humming, singing, vocalized instrument imitation, beatboxing/percussive sounds, or a played instrument), infers the musical intent and intended instrument role, then produces editable, expressive MIDI that can be sent to a virtual instrument in a DAW in real time or captured as a MIDI clip.
+
+It is not merely a pitch-to-note converter. Its job is to reconstruct the most plausible playable performance while preserving the source performance and exposing alternatives when interpretation is uncertain.
+
+## 2. User workflow
+
+1. Insert HMS on an audio input/track or open its supported standalone/host capture route.
+2. Choose **Performance Input**:
+   - Humming
+   - Singing / vocal melody
+   - Instrument imitation (voice imitates guitar, bass, keys, strings, etc.)
+   - Percussive vocal / beatboxing
+   - Recorded instrument/audio (experimental until validated)
+   - Auto-detect (offers a confidence-ranked suggestion; never silently locks a low-confidence guess)
+3. Choose **Interpretation Target**:
+   - Auto-detect instrument/role
+   - Lead melody
+   - Guitar
+   - Bass
+   - Piano / keys
+   - Strings / orchestral
+   - Winds / brass
+   - Oud / qanun / violin / ney and other curated instrument profiles
+   - Drums / percussion
+   - Chordal accompaniment
+   - Custom role/profile
+4. Choose tonal policy:
+   - Detect maqam/key from performance
+   - Lock user-selected maqam + tonic before recording
+   - Hybrid: selected maqam is a prior, but out-of-maqam notes remain visible as expressive/intentional candidates
+   - Chromatic / no maqam correction
+5. Monitor the analysis and select one of several candidate interpretations when ambiguity exists.
+6. Send live MIDI to a target instrument/track, record MIDI, or export a multi-track MIDI file.
+7. Reopen the generated result as editable notes, curves, articulations, and track roles.
+
+## 3. Core product modes
+
+### 3.1 Live Performer
+Incremental low-latency analysis and MIDI event streaming. It must expose measured latency and overload status. Live mode may use a simpler causal model than offline mode; it must not block the audio thread or allocate unpredictably in the real-time callback.
+
+### 3.2 Capture and Refine
+Records source audio and analysis features, then performs a higher-quality second pass. The user can compare candidate interpretations, edit notes/curves, and commit the selected MIDI.
+
+### 3.3 Generate Accompaniment
+From a sung/hummed lead or chordal vocal, infer or ask for the intended harmonic role and generate optional chords, bass, rhythm, pads, or counter-lines. Generated accompaniment is a proposal layer and must be separately enabled; it must never be confused with transcription of what the user actually performed.
+
+### 3.4 Draw / Edit
+Retain HMS's drawing-to-music direction: user-drawn pitch/time curves can be interpreted under the same maqam, articulation, instrument-role, and output contracts.
+
+## 4. Instrument-aware reconstruction
+
+The target instrument changes how the same source contour is interpreted. Instrument profiles are constraints and performance vocabularies, not merely sound labels.
+
+Each profile should declare, where evidence exists:
+- playable pitch range and preferred register;
+- monophonic/polyphonic behavior;
+- polyphony limits and chord vocabulary;
+- note attack/release and articulation families;
+- legato, staccato, sustain, tremolo, vibrato, bends, slides, hammer-ons/pull-offs, trills, turns, grace notes, glissandi and instrument-specific ornaments;
+- breath/bow/pick/pluck or strike behavior;
+- phrase and rest behavior;
+- tuning and microtonal capability;
+- role suitability (lead, bass, chordal, percussion, texture);
+- confidence, provenance, review status, and profile version.
+
+### Initial target families
+
+| Family | Reconstruction focus | MIDI expression |
+|---|---|---|
+| Voice / lead | continuous pitch, syllable/onset boundaries, vibrato, portamento | notes + pitch bend/CC where supported |
+| Guitar / plucked strings | pick attacks, repeated notes, slides, bends, hammer/pull, chord voicings | notes, bends, articulation metadata; channel strategy documented |
+| Bass | low-register fundamental, note length, groove placement, slides, repeated-note articulation | monophonic notes, bends, velocity |
+| Keys / piano | simultaneous notes/chords, onset grouping, sustain and release | polyphonic notes, sustain CC |
+| Strings / winds | legato phrases, bow/breath phrasing, vibrato, dynamics, transitions | notes + expression/CC; articulation keys where library supports them |
+| Drums / percussion | transient/onset detection, hit classification, repeated strokes, accents, subdivisions and fills | drum-note events on declared percussion mapping |
+| Oud / qanun / ney / violin | source-reviewed regional techniques, maqam-aware pitch and ornaments | microtonal pitch strategy plus articulation metadata |
+
+Do not claim full polyphonic transcription or complete instrument technique recognition until benchmarked. Profiles may be introduced as reviewed tiers (experimental, beta, production).
+
+## 5. Maqam and pitch interpretation
+
+- Preserve raw measured pitch trajectory independently from every corrected or quantized interpretation.
+- Support auto maqam/tonic hypotheses with confidence and alternatives.
+- Allow the user to lock maqam and tonic before performance.
+- Provide an on-screen scale/keyboard lane showing in-scale notes, microtonal degrees, and detected deviations.
+- Offer correction policies: Raw, Expressive, Strict, and User-defined strength.
+- In locked mode, do not force every note onto the scale: show the raw pitch, proposed maqam pitch, deviation in cents, and allow intentional chromatic/ornamental notes.
+- Preserve tuning variants, ajnas, sayr, ghammāz, cadences, and ornament identifiers as distinct sourced knowledge, not flattened into a generic 12-tone scale.
+- Internal pitch representation remains cents/continuous pitch; MIDI pitch bend/MPE or another declared strategy is only an output projection.
+
+## 6. Candidate interpretations and user control
+
+For uncertain passages, show ranked candidates with:
+- instrument/role hypothesis;
+- note sequence and timing;
+- maqam/tonic hypothesis;
+- rhythmic interpretation;
+- articulation/ornament hypothesis;
+- confidence and reasons/uncertainty;
+- preview audition where an available sound source exists.
+
+User actions: accept, edit, reject, compare, pin a choice for the current phrase, or set a preference for the current session. Auto mode must not silently convert uncertainty into certainty.
+
+## 7. DAW and sound-library awareness
+
+HMS must separate **performance inference** from **instrument playback**. It outputs MIDI; the DAW or connected instrument library renders sound.
+
+### Library discovery and mapping
+
+Build a Library Inspector that can:
+- scan user-selected folders and supported plugin/library metadata with explicit user permission;
+- identify plugin/instrument name, preset/patch name, file/container format, bank/program, articulation/keyswitch metadata, playable range, number of layers/groups where metadata is available, and whether a patch is solo, ensemble, section, or multi;
+- distinguish a single instrument patch from a group/ensemble patch when evidence is available;
+- read supported formats/metadata without bypassing DRM, proprietary protection, or unsupported file formats;
+- allow manual correction and user-defined tags when metadata is missing;
+- maintain a local searchable library catalogue with source path, scan date, metadata confidence, and user privacy controls.
+
+### DAW routing
+
+- Do not assume that an audio-effect insert can route generated MIDI to a Piano Roll. Host routing differs by DAW and plugin type.
+- Define host-specific adapters and verify each host with a test matrix.
+- Preferred routes: a VST3 instrument/MIDI processor arrangement supported by the host, a companion MIDI output plugin/virtual MIDI port where supported, or explicit MIDI file export/import.
+- FL Studio must have a documented, tested path to route/record HMS MIDI into a target instrument/Piano Roll. A successful plugin scan alone is not acceptance.
+- Provide track/role labels and destination mapping so a multi-part result can be routed to the right library patch.
+
+### Library-aware performance mapping
+
+When the selected patch exposes articulation metadata, map detected techniques to keyswitches, articulation lanes, or supported MIDI CCs. If no metadata is available, use a generic MIDI expression map and label unsupported techniques instead of guessing keyswitch notes.
+
+## 8. Canonical event model and Maqam Stream reuse
+
+HMS owns its real-time audio analysis and canonical performance reconstruction. Reuse selected stable concepts from `maqam-stream-ai` through a versioned adapter, not by importing its entire runtime into the VST.
+
+Reuse candidates:
+- Musical intent/brief contract: tempo, meter, tonal center, maqam, style, sections, roles, and user overrides.
+- Event semantics: integer timing ticks plus pitch in cents, velocity, role/track, articulation/ornament, source knowledge IDs, engine version, seed, and warnings.
+- Maqam record schema/registry: tuning variants, ajnas membership, sayr, optional ghammāz, cadences, ornaments, provenance, confidence, review status.
+- Rhythm record schema/registry: meter, subdivisions, ordered stroke positions, sound/accent, variants, provenance, confidence, review status.
+- Validation philosophy: only reviewed/approved knowledge is production-eligible; preserve unknown/disputed fields and source provenance.
+- Deterministic melody/rhythm/bass/harmony/arrangement engines may be called by an offline companion service or ported behind a clean C++ domain interface after contract tests.
+
+Important limits from the source repository:
+- Its architecture describes a proposed layered system; the initial implemented slice is deterministic symbolic MIDI generation, not live audio-to-instrument inference.
+- The current melody layer is a generic contour grammar, not validated maqam sayr.
+- The starter rhythm engine is a generic groove, not a complete validated iqa'at corpus.
+- The maqam schema is structural and requires real sourced records and expert review.
+- Knowledge import preserves source structure; it does not certify musical correctness.
+Therefore HMS must not market these components as a complete expert corpus or pretend they already solve audio transcription.
+
+Integration rules:
+1. Pin a specific `maqam-stream-ai` commit/schema version in an integration manifest.
+2. Import only the needed schemas/records via adapters; keep HMS build self-contained and license-compliant.
+3. Preserve original IDs, provenance, review status, and unknown fields.
+4. Add round-trip fixtures from actual imported records before production use.
+5. Keep a fallback when a knowledge pack is absent or incompatible.
+6. Never overwrite raw pitch/audio evidence with a knowledge-based interpretation.
+
+## 9. High-level architecture
+
+Audio / mic / host input
+→ Input mode classifier
+→ Signal conditioning and onset/transient analysis
+→ Pitch/voicing/polyphony/rhythm feature extraction
+→ Performance and instrument-role hypothesis engine
+→ Maqam / tonic / scale constraint resolver
+→ Instrument technique and articulation decoder
+→ Candidate ranking + confidence/uncertainty
+→ Canonical HMS event model (UMEM-compatible extension)
+→ Live MIDI scheduler OR offline refinement
+→ DAW/virtual MIDI adapter OR MIDI Type 1 export
+→ optional generated accompaniment engine (clearly separated from transcription)
+
+Cross-cutting: model registry, local knowledge packs, diagnostics, provenance, CPU/latency monitor, privacy controls, evaluation and host compatibility tests.
+
+## 10. Build phases and gates
+
+### Phase 0 — Contract and host feasibility (must precede feature expansion)
+- Audit current VST3 processor/controller, MIDI event bus, UI resources, and Windows package contents.
+- Confirm whether the chosen VST3 class/category and host route can deliver MIDI in FL Studio. If not, design a compatible companion/dual-plugin route before claiming live DAW output.
+- Define UMEM extensions for source type, instrument hypotheses, polyphonic events, articulation, confidence, raw/interpreted pitch, and library mappings.
+- Pin Maqam Stream schemas/commit and create adapter contract tests.
+**Exit gate:** written host-routing proof plan, event schema, dependency/license inventory, and reproducible package manifest.
+
+### Phase 1 — Reliable monophonic humming/singing
+- Fix and validate custom VSTGUI editor and setup package.
+- Support Humming vs Singing modes, raw/expressive/strict, locked or auto maqam/tonic, pitch lane, confidence, and multiple note candidates.
+- Offline capture/refine and MIDI export.
+**Exit gate:** annotated monophonic test corpus, measured note/pitch/onset metrics, working GUI on Windows, successful MIDI import into target DAW.
+
+### Phase 2 — Instrument profiles and expressive lead
+- Guitar, bass, keys, strings/winds profiles with range, articulation and technique vocabularies.
+- Detect slides, bends, vibrato, repeated attacks, note boundaries and phrase structure as supported by evidence.
+- Add profile-specific MIDI expression and editable articulation lane.
+**Exit gate:** per-profile test fixtures and documented supported/unsupported techniques.
+
+### Phase 3 — Percussion and rhythm
+- Percussive input mode; transient/onset classification, hit categories, accents, subdivisions, tempo and meter hypotheses.
+- Reviewed iqa'at/rhythm packs from Maqam Stream only where provenance/review status allows.
+- Drum MIDI mapping and editable groove candidates.
+**Exit gate:** annotated rhythm corpus, event F1/timing report, host playback verification.
+
+### Phase 4 — Polyphony, chords and accompaniment
+- Polyphonic pitch/onset analysis for chordal singing/keys.
+- Separate detected source events from generated chord/bass/accompaniment proposals.
+- Harmony engine uses reviewed knowledge and transparent constraints; ambiguous chord options are selectable.
+**Exit gate:** polyphonic benchmark and clear transcription-vs-generation UI.
+
+### Phase 5 — Library Inspector and DAW adapters
+- Scan selected library metadata, classify solo/ensemble/section/multi patches, expose range and articulation metadata.
+- Map techniques to keyswitch/CC/articulation lanes when known.
+- FL Studio route first; then other DAWs by explicit adapter.
+**Exit gate:** real-world library scan fixtures, manual override, and host-by-host MIDI recording tests.
+
+### Phase 6 — Advanced live performer
+- Optimize causal inference, buffering, latency, CPU and device recovery.
+- Live candidate stability and user-selectable latency/quality profiles.
+- Optional local ML models with model manifests, checksums, licenses and CPU benchmarks.
+**Exit gate:** measured latency distributions, long-session stability, overload recovery and live DAW recording evidence.
+
+## 11. UI design requirements
+
+The main view should make the performance workflow obvious:
+- Top mode selector: Humming / Singing / Instrument imitation / Percussion / Auto.
+- Target selector: Auto, Guitar, Bass, Keys, Strings, Winds, Oud, Qanun, Violin, Ney, Drums, Chords, Custom.
+- Maqam panel: Auto / Lock; maqam and tonic selectors; tuning/scale keyboard; correction strength.
+- Live analysis panel: waveform or level, pitch curve, note lane, rhythm/onset lane, confidence and latency.
+- Candidate panel: ranked alternatives and accept/compare actions.
+- Output panel: Live MIDI, Capture MIDI, Export MIDI; destination/track/role; expression mode.
+- Library panel: selected patch, solo/ensemble classification, range, articulations and mapping confidence.
+- Advanced panel: buffer, CPU, pitch bend range/MPE strategy, MIDI channel, diagnostics.
+UI must never imply an unavailable feature is active; experimental features are visibly marked.
+
+## 12. Non-functional and safety constraints
+
+- Audio callback must be real-time safe: no network access, file scanning, model loading, blocking locks, UI calls, or unbounded allocations.
+- Heavy analysis, library scans and offline refinement run on worker threads.
+- Local-first processing by default; no audio upload without explicit user action and clear disclosure.
+- Every model/knowledge pack has version, source, license, checksum, and compatibility metadata.
+- Never scan arbitrary folders without user selection and permission.
+- No DRM circumvention or unsupported proprietary sample extraction.
+- Report confidence honestly; do not call uncalibrated scores probabilities.
+- Preserve original audio and raw pitch trajectory.
+- Numeric accuracy/latency targets are set only after baseline measurement on declared hardware.
+
+## 13. Acceptance criteria for a usable release
+
+A release is not complete because it compiles or appears in a plugin list. It must demonstrate:
+1. Correct branded UI opens in supported host(s).
+2. Humming and singing modes produce editable MIDI with source provenance.
+3. Locked maqam/tonic visibly constrains interpretation without deleting raw evidence.
+4. Candidate alternatives can be compared and selected.
+5. At least one instrument profile has benchmarked expressive reconstruction.
+6. MIDI can be recorded into the target DAW by a documented, tested route.
+7. Live mode has measured latency and stable event scheduling.
+8. ZIP distribution contains the complete VST3 bundle and required resources; installer is an optional separate convenience package.
+9. Offline export/import remains available if host live MIDI routing is unsupported.
+10. Maqam Stream integration preserves source IDs, schema versions, provenance and review gates.
+
+## 14. Explicit non-goals / do not assume
+
+- Do not merge HMS with MAQAM AI or MAQAM-MIDI-AI-VST3.
+- Do not assume all instrument techniques can be inferred from a voice recording.
+- Do not claim polyphonic transcription before benchmarks.
+- Do not treat every sound library as readable; support only documented metadata/formats.
+- Do not treat MIDI as audio or promise HMS itself renders a library's sound.
+- Do not infer solo/ensemble patch identity when metadata is absent.
+- Do not force 12-TET on maqam or erase intentional chromatic notes.
+- Do not claim FL Studio routing works until an end-to-end host test passes.
+
+## 15. Immediate engineering tasks
+
+1. Audit the current VST3 descriptor/category, audio/event buses and FL Studio compatibility; decide whether a MIDI-effect/instrument companion is required.
+2. Validate VSTGUI resource loading and fix the editor mismatch/host UI issue.
+3. Correct UI control-tag mismatches (the controller parameter IDs and UI control tags must be identical; currently the UI uses `PitchBendRange`, `GateThreshold`, `MidiChannel`, `MidiVelocity`, and `NoteStability` while the controller parameter names are `Pitch Bend Range`, `Gate Threshold`, `MIDI Channel`, `MIDI Velocity`, and `Note Stability`; confirm exact VSTGUI tag binding before release).
+4. Inspect the actual generated Windows artifact and verify every file in the installed VST3 bundle.
+5. Add a reproducible direct ZIP package of the complete `.vst3` bundle alongside the optional EXE installer.
+6. Add tests for raw-vs-interpreted pitch, locked maqam, candidate ranking, articulation events, percussion events, and DAW routing.
+7. Implement only the next vertical slice after Phase 0 exit evidence is recorded.
+
+## 16. Decision log
+
+- **Accepted product direction:** HMS is an intelligent performance-to-MIDI performer, not just a humming pitch detector.
+- **Accepted interaction direction:** user can select performance mode, target instrument, auto or locked maqam/tonic, and choose among interpretation candidates.
+- **Accepted output direction:** offline editable MIDI and live MIDI are both first-class product modes; host-specific routing must be proven.
+- **Accepted knowledge direction:** selectively reuse validated Maqam Stream contracts and reviewed records through adapters; do not couple HMS runtime to that repository.
+- **Proposed enhancement:** library-aware articulation/keyswitch mapping and solo/ensemble classification, gated by available metadata and user override.
+- **Not yet accepted as implemented:** polyphonic transcription, drum recognition, all instrument profiles, library scanning, chord generation, and universal live DAW routing.
