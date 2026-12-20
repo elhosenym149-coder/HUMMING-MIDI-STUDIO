@@ -43,11 +43,11 @@
       <view back-color="Field" class="COptionMenu" control-tag="InputMode" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="TARGET INSTRUMENT" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="TargetInstrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 16" style-no-frame="true" title="Choose an instrument profile" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 30" style-no-frame="true" title="Target hint only — instrument-specific reconstruction is not active yet." transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 140" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 175" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="NoteStability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 175" size="250, 16" style-no-frame="true" title="Raw  /  Expressive  /  Strict" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 175" size="250, 16" style-no-frame="true" title="Current engine: monophonic pitch tracking" transparent="true"/>
       <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 113" size="250, 18" style-no-frame="true" title="INTERPRETATION MODE" transparent="true"/>
     </view>
 
