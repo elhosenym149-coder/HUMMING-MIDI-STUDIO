@@ -9,7 +9,7 @@
    Documents/Image-Line/FL Studio/Settings/HMS Bridge/hms_arrangement.json
 4. The inventory contains Channel Rack channels, exposed generator plugin names, Mixer assignments, colors, mute/solo state and Mixer track names.
 
-The inventory is read-only. It does not alter channels, routing, clips or notes. FL Studio Playlist tracks are clip lanes, not instrument tracks; Channel Rack channels represent instrument generators. HMS therefore treats the Channel Rack channel as the instrument destination and the Mixer track as routing context.
+The inventory is read-only. Name hints are lexical matches only, not audio recognition or verified plugin-preset identification. Unknown names receive a search icon. The bridge does not alter channels, routing, clips or notes. FL Studio Playlist tracks are clip lanes, not instrument tracks; Channel Rack channels represent instrument generators. HMS therefore treats the Channel Rack channel as the instrument destination and the Mixer track as routing context.
 
 ## Piano Roll continuation import
 
