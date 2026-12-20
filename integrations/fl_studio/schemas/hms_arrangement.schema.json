@@ -111,6 +111,18 @@
                 ]
               }
             }
+          },
+          "destination_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "destination_key_basis": {
+            "type": "string"
+          },
+          "destination_key_stability": {
+            "enum": [
+              "best_effort_not_host_guid"
+            ]
           }
         }
       }
