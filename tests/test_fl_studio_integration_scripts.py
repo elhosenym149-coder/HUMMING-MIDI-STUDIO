@@ -48,7 +48,7 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         tree = ast.parse(BRIDGE.read_text(encoding="utf-8"))
         function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_instrument_hint")
         isolated = ast.Module(body=[function], type_ignores=[])
-        namespace = {}
+        namespace = {"re": re}
         exec(compile(isolated, str(BRIDGE), "exec"), namespace)
         hint = namespace["_instrument_hint"]
         self.assertEqual(hint("Bassoon")["family_hint"], "woodwinds")
@@ -113,6 +113,22 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(profile.get("icon") for profile in profiles))
         self.assertTrue(all(profile.get("technique_detection_status") for profile in profiles))
+
+    def test_installer_bundles_optional_fl_studio_integration_files(self):
+        manifest = (ROOT / "installer" / "HMS-Setup.iss").read_text(encoding="utf-8")
+        self.assertIn('Name: "flstudiointegration"', manifest)
+        expected_sources = [
+            "integrations/fl_studio/midi_controller/device_HMS_Bridge.py",
+            "integrations/fl_studio/piano_roll_scripts/HMS_Import_Continuation.pyscript",
+            "integrations/fl_studio/schemas/hms_midi_clip.schema.json",
+            "integrations/fl_studio/schemas/hms_arrangement.schema.json",
+            "integrations/fl_studio/examples/hms_midi_clip.example.json",
+            "integrations/fl_studio/README.md"
+        ]
+        for relative_path in expected_sources:
+            with self.subTest(path=relative_path):
+                self.assertTrue((ROOT / relative_path).is_file())
+                self.assertIn(relative_path.replace("/", "\\\\"), manifest)
 
     def test_example_clip_contract(self):
         fixture = {
