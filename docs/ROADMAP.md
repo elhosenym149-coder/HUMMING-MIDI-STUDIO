@@ -72,3 +72,12 @@
 - [ ] Packaging, installation, compatibility matrix, release QA.
 
 **Priority rule:** Do not begin broad production implementation before Stage 0 exit criteria are met. Isolated experiments are allowed if labeled experimental and kept out of the production baseline.
+
+
+## Intelligent Performer VST expansion
+- [x] Draft full product/build specification in `docs/VST_INTELLIGENT_PERFORMER_SPEC.md`.
+- [ ] Phase 0: prove FL Studio MIDI routing and plugin category/host strategy.
+- [ ] Phase 0: verify VSTGUI editor and inspect exact distributable ZIP/installer contents.
+- [ ] Phase 0: define UMEM extensions and versioned Maqam Stream adapter fixtures.
+- [ ] Phase 1: ship reliable humming/singing capture, interpretation candidates, locked maqam, and editable MIDI.
+- [ ] Later phases: instrument profiles, percussion, polyphony/accompaniment, library inspection, and measured live performance.
