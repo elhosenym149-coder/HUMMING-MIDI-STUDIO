@@ -28,6 +28,21 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
             with self.subTest(path=str(source_path.relative_to(ROOT))):
                 compile(source, str(source_path), "exec")
 
+    def test_destination_key_is_deterministic_and_distinguishes_channel_identity(self):
+        tree = ast.parse(BRIDGE.read_text(encoding="utf-8"))
+        function = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_destination_key"
+        )
+        namespace = {"hashlib": __import__("hashlib"), "json": json}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(BRIDGE), "exec"), namespace)
+        key = namespace["_destination_key"]
+        first = key("Lead", "Kontakt", 2, 0)
+        self.assertEqual(first, key("Lead", "Kontakt", 2, 0))
+        self.assertNotEqual(first, key("Lead", "Kontakt", 2, 1))
+        self.assertNotEqual(first, key("Lead", "Piano", 2, 0))
+        self.assertTrue(first.startswith("hms-fl-channel-v1-"))
+
     def test_bridge_instrument_hints_prioritize_specific_names(self):
         tree = ast.parse(BRIDGE.read_text(encoding="utf-8"))
         function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_instrument_hint")
@@ -46,6 +61,8 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
     def test_bridge_is_read_only_and_exports_channel_and_mixer_inventory(self):
         source = BRIDGE.read_text(encoding="utf-8")
         self.assertIn('"read_only": True', source)
+        self.assertIn('"destination_key_stability": "best_effort_not_host_guid"', source)
+        self.assertIn('_destination_key', source)
         self.assertIn('channels.channelCount(1)', source)
         self.assertIn('channels.getChannelName', source)
         self.assertIn('plugins.getPluginName', source)
