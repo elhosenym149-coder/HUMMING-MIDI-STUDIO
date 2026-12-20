@@ -72,7 +72,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Note Hypothesis Experiment](docs/NOTE_HYPOTHESIS_EXPERIMENT.md)
 - [MIDI Projection Experiment](docs/MIDI_PROJECTION_EXPERIMENT.md)
 - [Experimental Pipeline Report](docs/EXPERIMENTAL_PIPELINE_REPORT.md)
-- [Intelligent Performer VST specification](docs/VST_INTELLIGENT_PERFORMER_SPEC.md)\n- [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)\n- [Roadmap](docs/ROADMAP.md)
+- [Intelligent Performer VST specification](docs/VST_INTELLIGENT_PERFORMER_SPEC.md)\n- [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)\n- [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)\n- [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
 - [Decision Log](docs/DECISION_LOG.md)
