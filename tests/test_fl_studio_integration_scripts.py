@@ -37,6 +37,8 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         hint = namespace["_instrument_hint"]
         self.assertEqual(hint("Bassoon")["family_hint"], "woodwinds")
         self.assertEqual(hint("Electric Bass")["family_hint"], "bass")
+        self.assertEqual(hint("Contrabass")["family_hint"], "bowed_strings")
+        self.assertEqual(hint("Bass Clarinet")["family_hint"], "woodwinds")
         self.assertEqual(hint("Darbuka")["family_hint"], "percussion")
         self.assertEqual(hint("Ney")["family_hint"], "winds")
         self.assertEqual(hint("Unknown Patch")["basis"], "no_name_match")
