@@ -22,6 +22,25 @@ def _safe(fn, default=None):
     except Exception:
         return default
 
+def _instrument_hint(name):
+    text = str(name or "").lower()
+    rules = [
+        (("darbuka", "tabla", "riq", "drum", "percussion", "frame drum"), "🥁", "percussion"),
+        (("bass",), "🎸", "bass"),
+        (("guitar",), "🎸", "guitar"),
+        (("piano", "keys", "keyboard"), "🎹", "keys"),
+        (("organ", "synth"), "🎛", "electronic_keys"),
+        (("violin", "viola", "cello", "string", "contrabass"), "🎻", "bowed_strings"),
+        (("flute", "piccolo", "clarinet", "oboe", "bassoon", "ney", "kawala", "nay"), "🪈", "winds"),
+        (("sax",), "🎷", "woodwinds"),
+        (("trumpet", "trombone", "horn", "tuba"), "🎺", "brass"),
+        (("oud", "qanun", "buzuq", "saz", "baglama", "sitar", "harp", "mandolin", "banjo"), "🪕", "plucked_strings")
+    ]
+    for keywords, icon, family in rules:
+        if any(word in text for word in keywords):
+            return {"icon": icon, "family_hint": family, "basis": "explicit_name_match"}
+    return {"icon": "🔎", "family_hint": "unknown", "basis": "no_name_match"}
+
 def _collect_inventory():
     rows = []
     count = int(_safe(lambda: channels.channelCount(1), 0) or 0)
@@ -34,7 +53,7 @@ def _collect_inventory():
         mixer_name = _safe(lambda m=mixer_index: mixer.getTrackName(m), "") if mixer_index >= 0 else ""
         rows.append({
             "channel_index": index, "channel_name": str(name), "channel_type": kind,
-            "plugin_valid": valid, "plugin_name": str(plugin or ""),
+            "plugin_valid": valid, "plugin_name": str(plugin or ""),\n            "instrument_hint": _instrument_hint(str(name) + " " + str(plugin or "")),
             "mixer_track_index": mixer_index, "mixer_track_name": str(mixer_name or ""),
             "color": _safe(lambda i=index: channels.getChannelColor(i, True), None),
             "muted": bool(_safe(lambda i=index: channels.isChannelMuted(i, True), False)),
