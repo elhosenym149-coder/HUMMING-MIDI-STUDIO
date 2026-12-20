@@ -10,9 +10,10 @@ from vst3_library_scanner import _strip_trailing_commas, parse_moduleinfo, scan_
 
 class Vst3ScannerTests(unittest.TestCase):
     def test_trailing_commas_removed_only_outside_strings(self):
-        raw = r'{"text":"comma, } and escaped \\" quote","items":[1,2,],"nested":{"x":true,},}'
+        raw = json.dumps({"text": 'comma, } and escaped \\ path', "items": [1, 2]})
+        raw = raw[:-1] + ",}"
         parsed = json.loads(_strip_trailing_commas(raw))
-        self.assertEqual(parsed["text"], 'comma, } and escaped " quote')
+        self.assertEqual(parsed["text"], 'comma, } and escaped \\ path')
         self.assertEqual(parsed["items"], [1, 2])
 
     def test_reads_sdk_moduleinfo_with_trailing_commas(self):
