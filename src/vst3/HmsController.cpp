@@ -119,29 +119,50 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
 
     auto* targetInstrument = new Steinberg::Vst::StringListParameter(
         STR16("Target Instrument"), kTargetInstrumentParameter);
-    const char16* instrumentChoices[] = {
-        STR16("🔎 Auto / infer role"), STR16("🎤 Lead voice"),
-        STR16("🎸 Acoustic guitar"), STR16("🎸 Electric guitar"),
-        STR16("🎸 Classical / nylon guitar"), STR16("🎸 Bass guitar"),
-        STR16("🎸 Acoustic bass"), STR16("🎛 Synth bass"),
-        STR16("🎹 Piano"), STR16("🎹 Electric piano"),
-        STR16("🎹 Organ"), STR16("🎛 Synthesizer"),
-        STR16("🎻 Violin"), STR16("🎻 Viola"), STR16("🎻 Cello"),
-        STR16("🎻 Double bass"), STR16("🎻 String section"),
-        STR16("🪈 Flute / piccolo"), STR16("🪈 Clarinet"),
-        STR16("🪈 Oboe"), STR16("🪈 Bassoon"), STR16("🎷 Saxophone"),
-        STR16("🎺 Trumpet"), STR16("🎺 Trombone"),
-        STR16("🎺 French horn"), STR16("🎺 Tuba"),
-        STR16("🪕 Oud"), STR16("🪕 Qanun"), STR16("🪈 Ney"),
-        STR16("🪈 Nay / kawala"), STR16("🪕 Buzuq"),
-        STR16("🪕 Saz / bağlama"), STR16("🪕 Sitar"),
-        STR16("🪕 Harp"), STR16("🪕 Mandolin"), STR16("🪕 Banjo"),
-        STR16("🥁 Drum kit"), STR16("🥁 Darbuka"),
-        STR16("🥁 Tabla"), STR16("🥁 Riq"),
-        STR16("🥁 Frame drum"), STR16("🥁 Hand percussion"),
-        STR16("🎼 Chord accompaniment"), STR16("🎛 Custom instrument profile")
-    };
-    for (const auto* choice : instrumentChoices) targetInstrument->appendString(choice);
+    targetInstrument->appendString(STR16("🔎 Auto / infer role"));
+    targetInstrument->appendString(STR16("🎤 Lead voice"));
+    targetInstrument->appendString(STR16("🎸 Acoustic guitar"));
+    targetInstrument->appendString(STR16("🎸 Electric guitar"));
+    targetInstrument->appendString(STR16("🎸 Classical / nylon guitar"));
+    targetInstrument->appendString(STR16("🎸 Bass guitar"));
+    targetInstrument->appendString(STR16("🎸 Acoustic bass"));
+    targetInstrument->appendString(STR16("🎛 Synth bass"));
+    targetInstrument->appendString(STR16("🎹 Piano"));
+    targetInstrument->appendString(STR16("🎹 Electric piano"));
+    targetInstrument->appendString(STR16("🎹 Organ"));
+    targetInstrument->appendString(STR16("🎛 Synthesizer"));
+    targetInstrument->appendString(STR16("🎻 Violin"));
+    targetInstrument->appendString(STR16("🎻 Viola"));
+    targetInstrument->appendString(STR16("🎻 Cello"));
+    targetInstrument->appendString(STR16("🎻 Double bass"));
+    targetInstrument->appendString(STR16("🎻 String section"));
+    targetInstrument->appendString(STR16("🪈 Flute / piccolo"));
+    targetInstrument->appendString(STR16("🪈 Clarinet"));
+    targetInstrument->appendString(STR16("🪈 Oboe"));
+    targetInstrument->appendString(STR16("🪈 Bassoon"));
+    targetInstrument->appendString(STR16("🎷 Saxophone"));
+    targetInstrument->appendString(STR16("🎺 Trumpet"));
+    targetInstrument->appendString(STR16("🎺 Trombone"));
+    targetInstrument->appendString(STR16("🎺 French horn"));
+    targetInstrument->appendString(STR16("🎺 Tuba"));
+    targetInstrument->appendString(STR16("🪕 Oud"));
+    targetInstrument->appendString(STR16("🪕 Qanun"));
+    targetInstrument->appendString(STR16("🪈 Ney"));
+    targetInstrument->appendString(STR16("🪈 Nay / kawala"));
+    targetInstrument->appendString(STR16("🪕 Buzuq"));
+    targetInstrument->appendString(STR16("🪕 Saz / bağlama"));
+    targetInstrument->appendString(STR16("🪕 Sitar"));
+    targetInstrument->appendString(STR16("🪕 Harp"));
+    targetInstrument->appendString(STR16("🪕 Mandolin"));
+    targetInstrument->appendString(STR16("🪕 Banjo"));
+    targetInstrument->appendString(STR16("🥁 Drum kit"));
+    targetInstrument->appendString(STR16("🥁 Darbuka"));
+    targetInstrument->appendString(STR16("🥁 Tabla"));
+    targetInstrument->appendString(STR16("🥁 Riq"));
+    targetInstrument->appendString(STR16("🥁 Frame drum"));
+    targetInstrument->appendString(STR16("🥁 Hand percussion"));
+    targetInstrument->appendString(STR16("🎼 Chord accompaniment"));
+    targetInstrument->appendString(STR16("🎛 Custom instrument profile"));
     targetInstrument->setNormalized(0.0);
     parameters.addParameter(targetInstrument);
 
