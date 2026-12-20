@@ -80,7 +80,10 @@
 - [ ] Phase 0: verify VSTGUI editor and inspect exact distributable ZIP/installer contents.
 - [ ] Phase 0: define UMEM extensions and versioned Maqam Stream adapter fixtures.
 - [ ] Phase 1: ship reliable humming/singing capture, interpretation candidates, locked maqam, and editable MIDI.
-- [ ] Arrangement Recognition: inspect supported DAW project tracks/instrument instances, expose confidence and metadata, and let the user select an existing destination.\n- [x] Add FL Studio read-only Channel Rack/Mixer inventory bridge and append-only Piano Roll importer scaffold; static syntax/contract tests added. (Not yet run inside FL Studio; no live VST-to-DAW routing claim.)
+- [ ] Arrangement Recognition: inspect supported DAW project tracks/instrument instances, expose confidence and metadata, and let the user select an existing destination.
+- [x] Add FL Studio read-only Channel Rack/Mixer inventory bridge and append-only Piano Roll importer scaffold; static syntax/contract tests added. (Not yet run inside FL Studio; no live VST-to-DAW routing claim.)
+- [x] Add best-effort Channel Rack destination keys from channel name, plugin, type and duplicate ordinal; explicitly mark them as non-host GUIDs and re-read the inventory before continuation.
+- [x] Add regression tests that keep all 44 VST instrument selector labels aligned with the versioned profile registry.
 - [ ] Arrangement Continuation: generate/record MIDI into the selected existing track while preserving existing regions and using other tracks as context.
 - [x] Define first-pass instrument taxonomy and icon labels; add persisted Performance Input and Target Instrument VST parameters plus VSTGUI selectors. (UI scaffold only; profile-aware processing not implemented.)
 - [ ] Verify selector save/restore and VSTGUI rendering on Windows and in FL Studio.
