@@ -1,13 +1,24 @@
-"""Append an HMS JSON phrase to the currently open FL Studio Piano Roll."""
+"""Append a validated HMS JSON phrase to the currently open FL Studio Piano Roll."""
 import json
+import math
 import os
 import flpianoroll as flp
+
 
 def _default_clip_path():
     override = os.environ.get("HMS_BRIDGE_DIR")
     folder = os.path.abspath(os.path.expanduser(override)) if override else os.path.join(
         os.path.expanduser("~"), "Documents", "Image-Line", "FL Studio", "Settings", "HMS Bridge")
     return os.path.join(folder, "hms_midi_clip.json")
+
+
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
 
 def createDialog():
     form = flp.ScriptDialog(
@@ -16,6 +27,7 @@ def createDialog():
     form.addInputText("MIDI clip JSON", _default_clip_path())
     form.addInputCheckbox("Append only (never delete existing notes)", True)
     return form
+
 
 def apply(form):
     if not form.getInputValue("Append only (never delete existing notes)"):
@@ -28,39 +40,65 @@ def apply(form):
     except Exception as exc:
         Utils.ShowMessage("HMS could not read the MIDI clip file: " + str(exc))
         return
-    if payload.get("schema_version") != "1.0.0":
-        Utils.ShowMessage("Unsupported HMS MIDI clip schema version.")
+    if not isinstance(payload, dict) or payload.get("schema_version") != "1.0.0":
+        Utils.ShowMessage("Unsupported HMS MIDI clip schema version or invalid JSON object.")
         return
     source_ppq = payload.get("ticks_per_quarter")
     notes = payload.get("notes")
-    if not isinstance(source_ppq, int) or source_ppq <= 0 or not isinstance(notes, list):
+    if not _is_int(source_ppq) or source_ppq <= 0 or not isinstance(notes, list):
         Utils.ShowMessage("The HMS clip file is missing valid ticks_per_quarter or notes.")
         return
+
     ratio = float(flp.score.PPQ) / float(source_ppq)
     imported = 0
     skipped = 0
     for item in notes:
         try:
-            midi_pitch = int(item["pitch"])
+            if not isinstance(item, dict):
+                skipped += 1
+                continue
+            midi_pitch = item.get("pitch")
+            source_start = item.get("start_ticks")
+            source_duration = item.get("duration_ticks")
+            if (not _is_int(midi_pitch) or not 0 <= midi_pitch <= 127
+                    or not _is_int(source_start) or source_start < 0
+                    or not _is_int(source_duration) or source_duration < 1):
+                skipped += 1
+                continue
+
+            velocity_raw = item.get("velocity", 90)
+            pan_raw = item.get("pan", 0.5)
+            color_raw = item.get("color", 0)
+            pitch_offset_raw = item.get("pitch_offset_tenths", 0)
+            slide_raw = item.get("slide", False)
+            portamento_raw = item.get("portamento", False)
+            if (not _is_number(velocity_raw) or not 1 <= velocity_raw <= 127
+                    or not _is_number(pan_raw) or not 0 <= pan_raw <= 1
+                    or not _is_int(color_raw) or not 0 <= color_raw <= 15
+                    or not _is_int(pitch_offset_raw) or not -120 <= pitch_offset_raw <= 120
+                    or not isinstance(slide_raw, bool) or not isinstance(portamento_raw, bool)):
+                skipped += 1
+                continue
+
             fl_pitch = midi_pitch - 12
-            start = int(round(float(item["start_ticks"]) * ratio))
-            duration = max(1, int(round(float(item["duration_ticks"]) * ratio)))
-            velocity = max(1.0, min(127.0, float(item.get("velocity", 90)))) / 127.0
+            start = int(round(source_start * ratio))
+            duration = max(1, int(round(source_duration * ratio)))
             if fl_pitch < 0 or fl_pitch > 131 or start < 0:
                 skipped += 1
                 continue
+
             note = flp.Note()
             note.number = fl_pitch
             note.time = start
             note.length = duration
-            note.velocity = velocity
+            note.velocity = float(velocity_raw) / 127.0
             note.release = 0.5
-            note.pan = max(0.0, min(1.0, float(item.get("pan", 0.5))))
-            note.color = max(0, min(15, int(item.get("color", 0))))
+            note.pan = float(pan_raw)
+            note.color = color_raw
             note.group = 0
-            note.pitchofs = max(-120, min(120, int(item.get("pitch_offset_tenths", 0))))
-            note.slide = bool(item.get("slide", False))
-            note.porta = bool(item.get("portamento", False))
+            note.pitchofs = pitch_offset_raw
+            note.slide = slide_raw
+            note.porta = portamento_raw
             note.muted = False
             note.selected = False
             note.fcut = 0.5
