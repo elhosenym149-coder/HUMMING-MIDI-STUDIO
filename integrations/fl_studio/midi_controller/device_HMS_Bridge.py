@@ -89,6 +89,7 @@ def _collect_inventory():
             "channel_index": index,
             "channel_name": str(name),
             "destination_key": destination_key,
+            "duplicate_ordinal": duplicate_ordinal,
             "destination_key_basis": "channel_name_plugin_name_channel_type_duplicate_ordinal",
             "destination_key_stability": "best_effort_not_host_guid",
             "channel_type": kind,
