@@ -10,17 +10,23 @@ import plugins
 
 _last_payload = None
 
+
 def _bridge_dir():
     override = os.environ.get("HMS_BRIDGE_DIR")
     if override:
         return os.path.abspath(os.path.expanduser(override))
-    return os.path.join(os.path.expanduser("~"), "Documents", "Image-Line", "FL Studio", "Settings", "HMS Bridge")
+    return os.path.join(
+        os.path.expanduser("~"), "Documents", "Image-Line", "FL Studio",
+        "Settings", "HMS Bridge"
+    )
+
 
 def _safe(fn, default=None):
     try:
         return fn()
     except Exception:
         return default
+
 
 def _instrument_hint(name):
     text = str(name or "").lower()
@@ -32,7 +38,7 @@ def _instrument_hint(name):
         (("piano", "keys", "keyboard"), "🎹", "keys"),
         (("organ", "synth"), "🎛", "electronic_keys"),
         (("violin", "viola", "cello", "string", "contrabass"), "🎻", "bowed_strings"),
-        (("flute", "piccolo", "clarinet", "oboe", "bassoon", "ney", "kawala", "nay"), "🪈", "winds"),
+        (("flute", "piccolo", "clarinet", "oboe", "ney", "kawala", "nay"), "🪈", "winds"),
         (("sax",), "🎷", "woodwinds"),
         (("trumpet", "trombone", "horn", "tuba"), "🎺", "brass"),
         (("oud", "qanun", "buzuq", "saz", "baglama", "sitar", "harp", "mandolin", "banjo"), "🪕", "plucked_strings")
@@ -42,6 +48,7 @@ def _instrument_hint(name):
             return {"icon": icon, "family_hint": family, "basis": "explicit_name_match"}
     return {"icon": "🔎", "family_hint": "unknown", "basis": "no_name_match"}
 
+
 def _collect_inventory():
     rows = []
     count = int(_safe(lambda: channels.channelCount(1), 0) or 0)
@@ -50,12 +57,21 @@ def _collect_inventory():
         kind = _safe(lambda i=index: channels.getChannelType(i, True), None)
         valid = bool(_safe(lambda i=index: plugins.isValid(i, -1, True), False))
         plugin = _safe(lambda i=index: plugins.getPluginName(i, -1, 0, True), "") if valid else ""
-        mixer_index = int(_safe(lambda i=index: channels.getTargetFxTrack(i, True), -1) or -1)
+        mixer_index_value = _safe(lambda i=index: channels.getTargetFxTrack(i, True), -1)
+        try:
+            mixer_index = int(mixer_index_value) if mixer_index_value is not None else -1
+        except (TypeError, ValueError):
+            mixer_index = -1
         mixer_name = _safe(lambda m=mixer_index: mixer.getTrackName(m), "") if mixer_index >= 0 else ""
         rows.append({
-            "channel_index": index, "channel_name": str(name), "channel_type": kind,
-            "plugin_valid": valid, "plugin_name": str(plugin or ""),\n            "instrument_hint": _instrument_hint(str(name) + " " + str(plugin or "")),
-            "mixer_track_index": mixer_index, "mixer_track_name": str(mixer_name or ""),
+            "channel_index": index,
+            "channel_name": str(name),
+            "channel_type": kind,
+            "plugin_valid": valid,
+            "plugin_name": str(plugin or ""),
+            "instrument_hint": _instrument_hint(str(name) + " " + str(plugin or "")),
+            "mixer_track_index": mixer_index,
+            "mixer_track_name": str(mixer_name or ""),
             "color": _safe(lambda i=index: channels.getChannelColor(i, True), None),
             "muted": bool(_safe(lambda i=index: channels.isChannelMuted(i, True), False)),
             "solo": bool(_safe(lambda i=index: channels.isChannelSolo(i, True), False)),
@@ -73,10 +89,14 @@ def _collect_inventory():
             "enabled": bool(_safe(lambda m=index: mixer.isTrackEnabled(m), True))
         })
     return {
-        "schema_version": "1.0.0", "producer": "HMS FL Studio Arrangement Bridge",
-        "host": "FL Studio", "inventory_kind": "channel_rack_and_mixer", "read_only": True,
+        "schema_version": "1.0.0",
+        "producer": "HMS FL Studio Arrangement Bridge",
+        "host": "FL Studio",
+        "inventory_kind": "channel_rack_and_mixer",
+        "read_only": True,
         "tempo_bpm": _safe(mixer.getCurrentTempo, None),
-        "channels": rows, "mixer_tracks": mixer_rows,
+        "channels": rows,
+        "mixer_tracks": mixer_rows,
         "limitations": [
             "Playlist tracks are clip lanes, not instrument-bound tracks.",
             "Plugin and preset names are included only when exposed by FL Studio.",
@@ -85,29 +105,39 @@ def _collect_inventory():
         ]
     }
 
+
 def _write_snapshot():
     global _last_payload
     serialized = json.dumps(_collect_inventory(), ensure_ascii=False, sort_keys=True, indent=2)
     if serialized == _last_payload:
         return
     folder = _bridge_dir()
+    temp_path = None
     try:
-        if not os.path.isdir(folder):
-            os.makedirs(folder)
+        os.makedirs(folder, exist_ok=True)
         fd, temp_path = tempfile.mkstemp(prefix="hms-arrangement-", suffix=".tmp", dir=folder)
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(serialized + "\n")
         os.replace(temp_path, os.path.join(folder, "hms_arrangement.json"))
+        temp_path = None
         _last_payload = serialized
     except Exception as exc:
         print("HMS Bridge could not write inventory: " + str(exc))
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            try:
+                os.remove(temp_path)
+            except OSError:
+                pass
+
 
 def OnInit():
     _write_snapshot()
 
+
 def OnProjectLoad(status):
     _write_snapshot()
 
+
 def OnRefresh(flags):
     _write_snapshot()
-
