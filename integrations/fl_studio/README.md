@@ -1,5 +1,9 @@
 # HMS FL Studio Integration
 
+## Installer
+
+The Windows setup can optionally install the FL Studio bridge and Piano Roll continuation script into the default FL Studio user-data folders. Leave the “FL Studio integration” task checked during setup if you want both scripts installed. If your FL Studio user-data folder was moved in FL Studio settings, install the scripts manually into that custom location using the paths below.
+
 ## Arrangement inventory bridge (read-only)
 
 1. Copy `device_HMS_Bridge.py` into:
