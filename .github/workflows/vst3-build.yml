@@ -24,6 +24,11 @@ jobs:
       - name: Checkout HMS
         uses: actions/checkout@v4
 
+      - name: Set up Python for offline integration tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=ON
 
@@ -40,7 +45,7 @@ jobs:
         shell: bash
         run: |
           find build -type d -name '*.vst3' -print
-          find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
+          find build -type f \\( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \\) -print
 
       - name: Build branded Windows installer
         if: runner.os == 'Windows'
