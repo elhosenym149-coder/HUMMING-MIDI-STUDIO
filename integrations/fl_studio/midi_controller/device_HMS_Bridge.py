@@ -1,5 +1,6 @@
 # name=HMS Arrangement Bridge
 """Read-only FL Studio Channel Rack and Mixer inventory exporter."""
+import hashlib
 import json
 import os
 import tempfile
@@ -27,6 +28,19 @@ def _safe(fn, default=None):
         return default
 
 
+def _destination_key(name, plugin_name, channel_type, duplicate_ordinal):
+    """Best-effort channel identity; FL Studio exposes no persistent channel GUID here."""
+    identity = {
+        "channel_name": str(name or "").strip().casefold(),
+        "plugin_name": str(plugin_name or "").strip().casefold(),
+        "channel_type": channel_type,
+        "duplicate_ordinal": int(duplicate_ordinal)
+    }
+    encoded = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:20]
+    return "hms-fl-channel-v1-" + digest
+
+
 def _instrument_hint(name):
     text = str(name or "").lower()
     rules = [
@@ -50,6 +64,7 @@ def _instrument_hint(name):
 
 def _collect_inventory():
     rows = []
+    identity_occurrences = {}
     count = int(_safe(lambda: channels.channelCount(1), 0) or 0)
     for index in range(count):
         name = _safe(lambda i=index: channels.getChannelName(i, True), "") or ""
@@ -62,9 +77,20 @@ def _collect_inventory():
         except (TypeError, ValueError):
             mixer_index = -1
         mixer_name = _safe(lambda m=mixer_index: mixer.getTrackName(m), "") if mixer_index >= 0 else ""
+        identity_base = (
+            str(name or "").strip().casefold(),
+            str(plugin or "").strip().casefold(),
+            kind
+        )
+        duplicate_ordinal = identity_occurrences.get(identity_base, 0)
+        identity_occurrences[identity_base] = duplicate_ordinal + 1
+        destination_key = _destination_key(name, plugin, kind, duplicate_ordinal)
         rows.append({
             "channel_index": index,
             "channel_name": str(name),
+            "destination_key": destination_key,
+            "destination_key_basis": "channel_name_plugin_name_channel_type_duplicate_ordinal",
+            "destination_key_stability": "best_effort_not_host_guid",
             "channel_type": kind,
             "plugin_valid": valid,
             "plugin_name": str(plugin or ""),
