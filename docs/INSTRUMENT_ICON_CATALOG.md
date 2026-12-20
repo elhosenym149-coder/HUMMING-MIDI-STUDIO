@@ -9,7 +9,7 @@ Icons are Unicode pictograms in the VSTGUI option menu. They are visual labels, 
 - **Explicit instrument:** use the chosen instrument as a prior/profile, not as permission to invent unobserved articulations.
 - **Custom profile:** user-defined range, polyphony, tuning, articulation vocabulary, MIDI expression and library mapping.
 - **Existing DAW track:** destination selection is separate from instrument inference. Track/plugin/patch identity is an observed fact; role/family inference is displayed separately.
-- The current selector stores a VST parameter. It does not yet change pitch tracking or perform profile-specific reconstruction.
+- The current selector stores a VST parameter and is persisted with the controller state. It does not yet change pitch tracking or perform profile-specific reconstruction. The UI labels this explicitly as a target hint; the active engine remains monophonic pitch tracking.
 
 ## Initial selector taxonomy
 
