@@ -26,7 +26,7 @@ def _instrument_hint(name):
     text = str(name or "").lower()
     rules = [
         (("darbuka", "tabla", "riq", "drum", "percussion", "frame drum"), "🥁", "percussion"),
-        (("bass",), "🎸", "bass"),
+        (("bassoon",), "🪈", "woodwinds"),\n        (("bass",), "🎸", "bass"),
         (("guitar",), "🎸", "guitar"),
         (("piano", "keys", "keyboard"), "🎹", "keys"),
         (("organ", "synth"), "🎛", "electronic_keys"),
