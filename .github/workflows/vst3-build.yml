@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           find build -type d -name '*.vst3' -print
-          find build -type f \\( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \\) -print
+          find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
 
       - name: Build branded Windows installer
         if: runner.os == 'Windows'
