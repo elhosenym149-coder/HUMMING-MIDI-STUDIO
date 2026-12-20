@@ -131,6 +131,16 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
                 self.assertTrue((ROOT / relative_path).is_file())
                 self.assertIn(relative_path.replace("/", "\\"), normalized_manifest)
 
+
+    def test_installer_uses_per_user_paths_without_admin_elevation(self):
+        manifest = (ROOT / "installer" / "HMS-Setup.iss").read_text(encoding="utf-8")
+        self.assertIn("PrivilegesRequired=lowest", manifest)
+        self.assertIn('DestDir: "{localappdata}\\Programs\\Common\\VST3\\hms_voice_to_midi.vst3"', manifest)
+        self.assertIn('Name: "{localappdata}\\Programs\\Common\\VST3\\hms_voice_to_midi.vst3"', manifest)
+        self.assertIn('DestDir: "{userdocs}\\Image-Line\\FL Studio\\Settings\\Hardware\\HMS Bridge"', manifest)
+        self.assertNotIn("PrivilegesRequired=admin", manifest)
+        self.assertNotIn("{commoncf64}", manifest)
+
     def test_adapter_registry_declares_requested_hosts_and_evidence_levels(self):
         registry_path = ROOT / "config" / "integrations" / "host_adapter_registry.json"
         registry = json.loads(registry_path.read_text(encoding="utf-8"))

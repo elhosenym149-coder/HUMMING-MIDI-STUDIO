@@ -8,7 +8,7 @@ AppId={{A7B7C5B9-4C19-4C86-9A36-0E9E7D41A1B2}
 AppName={#MyAppName} - Voice to MIDI
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\Common Files\VST3
+DefaultDirName={localappdata}\Programs\Common\VST3
 DisableDirPage=yes
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
@@ -17,7 +17,9 @@ OutputBaseFilename=HMS-Voice-to-MIDI-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-PrivilegesRequired=admin
+; Per-user installation: avoids elevated setup writing FL Studio files into the
+; administrator's profile instead of the account that launches the DAW.
+PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 UninstallDisplayName={#MyAppName} - Voice to MIDI VST3
@@ -32,7 +34,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "flstudiointegration"; Description: "Install FL Studio channel bridge and Piano Roll continuation script"; Flags: checkedonce
 
 [Files]
-Source: "..\build\VST3\Release\hms_voice_to_midi.vst3\*"; DestDir: "{commoncf64}\VST3\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\VST3\Release\hms_voice_to_midi.vst3\*"; DestDir: "{localappdata}\Programs\Common\VST3\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\integrations\fl_studio\midi_controller\device_HMS_Bridge.py"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\Hardware\HMS Bridge"; Flags: ignoreversion; Tasks: flstudiointegration
 Source: "..\integrations\fl_studio\piano_roll_scripts\HMS_Import_Continuation.pyscript"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\Piano roll scripts\HMS"; Flags: ignoreversion; Tasks: flstudiointegration
 Source: "..\integrations\fl_studio\schemas\hms_midi_clip.schema.json"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\HMS Bridge\schemas"; Flags: ignoreversion; Tasks: flstudiointegration
@@ -41,7 +43,7 @@ Source: "..\integrations\fl_studio\examples\hms_midi_clip.example.json"; DestDir
 Source: "..\integrations\fl_studio\README.md"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\HMS Bridge"; Flags: ignoreversion; Tasks: flstudiointegration
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{commoncf64}\VST3\hms_voice_to_midi.vst3"
+Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\hms_voice_to_midi.vst3"
 
 [Code]
 function InitializeSetup(): Boolean;

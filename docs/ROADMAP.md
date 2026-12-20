@@ -77,7 +77,7 @@
 ## Intelligent Performer VST expansion
 - [x] Draft full product/build specification in `docs/VST_INTELLIGENT_PERFORMER_SPEC.md`.
 - [ ] Phase 0: prove FL Studio MIDI routing and plugin category/host strategy.
-- [ ] Phase 0: verify VSTGUI editor and inspect exact distributable ZIP/installer contents.
+- [x] Compile Windows installer and inspect distributable contents; change installer to non-elevated per-user VST3 and FL Studio paths with static regression coverage. (Actual Windows installation/DAW discovery remains unverified.)
 - [ ] Phase 0: define UMEM extensions and versioned Maqam Stream adapter fixtures.
 - [ ] Phase 1: ship reliable humming/singing capture, interpretation candidates, locked maqam, and editable MIDI.
 - [ ] Arrangement Recognition: inspect supported DAW project tracks/instrument instances, expose confidence and metadata, and let the user select an existing destination.
