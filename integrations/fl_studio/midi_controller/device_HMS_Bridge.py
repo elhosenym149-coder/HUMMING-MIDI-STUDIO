@@ -1,5 +1,4 @@
 # name=HMS Arrangement Bridge
-# url=https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm
 """Read-only FL Studio Channel Rack and Mixer inventory exporter."""
 import json
 import os
