@@ -105,6 +105,46 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         STR16("Note Stability"), kNoteStabilityParameter, STR16("frames"),
         1.0, 5.0, 2.0, 4));
 
+
+    auto* inputMode = new Steinberg::Vst::StringListParameter(
+        STR16("Performance Input"), kInputModeParameter);
+    inputMode->appendString(STR16("🔎 Auto-detect"));
+    inputMode->appendString(STR16("🎵 Humming"));
+    inputMode->appendString(STR16("🎤 Singing"));
+    inputMode->appendString(STR16("🎸 Instrument imitation"));
+    inputMode->appendString(STR16("🥁 Beatboxing / percussion"));
+    inputMode->appendString(STR16("🎙 Recorded instrument (experimental)"));
+    inputMode->setNormalized(0.0);
+    parameters.addParameter(inputMode);
+
+    auto* targetInstrument = new Steinberg::Vst::StringListParameter(
+        STR16("Target Instrument"), kTargetInstrumentParameter);
+    const char16* instrumentChoices[] = {
+        STR16("🔎 Auto / infer role"), STR16("🎤 Lead voice"),
+        STR16("🎸 Acoustic guitar"), STR16("🎸 Electric guitar"),
+        STR16("🎸 Classical / nylon guitar"), STR16("🎸 Bass guitar"),
+        STR16("🎸 Acoustic bass"), STR16("🎛 Synth bass"),
+        STR16("🎹 Piano"), STR16("🎹 Electric piano"),
+        STR16("🎹 Organ"), STR16("🎛 Synthesizer"),
+        STR16("🎻 Violin"), STR16("🎻 Viola"), STR16("🎻 Cello"),
+        STR16("🎻 Double bass"), STR16("🎻 String section"),
+        STR16("🪈 Flute / piccolo"), STR16("🪈 Clarinet"),
+        STR16("🪈 Oboe"), STR16("🪈 Bassoon"), STR16("🎷 Saxophone"),
+        STR16("🎺 Trumpet"), STR16("🎺 Trombone"),
+        STR16("🎺 French horn"), STR16("🎺 Tuba"),
+        STR16("🪕 Oud"), STR16("🪕 Qanun"), STR16("🪈 Ney"),
+        STR16("🪈 Nay / kawala"), STR16("🪕 Buzuq"),
+        STR16("🪕 Saz / bağlama"), STR16("🪕 Sitar"),
+        STR16("🪕 Harp"), STR16("🪕 Mandolin"), STR16("🪕 Banjo"),
+        STR16("🥁 Drum kit"), STR16("🥁 Darbuka"),
+        STR16("🥁 Tabla"), STR16("🥁 Riq"),
+        STR16("🥁 Frame drum"), STR16("🥁 Hand percussion"),
+        STR16("🎼 Chord accompaniment"), STR16("🎛 Custom instrument profile")
+    };
+    for (const auto* choice : instrumentChoices) targetInstrument->appendString(choice);
+    targetInstrument->setNormalized(0.0);
+    parameters.addParameter(targetInstrument);
+
     return Steinberg::kResultOk;
 }
 
