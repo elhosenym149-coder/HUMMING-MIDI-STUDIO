@@ -137,6 +137,43 @@ Build a Library Inspector that can:
 
 When the selected patch exposes articulation metadata, map detected techniques to keyswitches, articulation lanes, or supported MIDI CCs. If no metadata is available, use a generic MIDI expression map and label unsupported techniques instead of guessing keyswitch notes.
 
+
+## 7.1 Existing DAW Arrangement Recognition and Continuation
+
+HMS should be able to inspect the currently open DAW project through a host-supported integration and present an **Arrangement Recognition** action (recognition/scan icon). The user can scan the project, review what HMS could identify, then explicitly select an existing track, instrument instance, or musical role as the continuation target.
+
+### User workflow
+1. User builds or loads an arrangement containing several instrument tracks/instances in the DAW.
+2. User presses **Recognize Arrangement** in HMS.
+3. HMS requests project/track information through the supported DAW integration and builds a read-only inventory.
+4. The inventory lists each detected track with its DAW track name, instrument/plugin or patch when exposed, role/instrument hypothesis, MIDI/audio status, range/articulation metadata when available, and recognition confidence.
+5. User selects the exact existing track/instrument to continue (or selects several tracks as context and one destination).
+6. HMS analyzes the musical context and generates/records new MIDI for that destination while preserving existing material unless the user explicitly chooses replacement.
+
+### What recognition should inspect
+- DAW track and channel names, routing, instrument/plugin identity, exposed preset/program metadata, MIDI channel, and existing MIDI/audio regions where the host API permits.
+- Existing notes and timing: tempo, meter, key/maqam clues, register, phrase boundaries, rhythmic density, chord/bass patterns, and arrangement role.
+- Library Inspector metadata already indexed by the user, to resolve a plugin patch to a known instrument profile and articulation map.
+- User labels and manual corrections, which take precedence over uncertain automatic classification.
+
+### Continuation behavior
+- Continue the selected track's musical role, register, articulation vocabulary, rhythmic feel, and phrase context rather than creating a duplicate instrument by default.
+- Respect project tempo, meter, loop/selection range, snap/grid, track mute/solo state where exposed, and the selected destination.
+- Treat existing notes as context. Never overwrite, delete, move, or revoice existing regions without an explicit user command and a preview/undo path.
+- If the user selects multiple tracks, use them as arrangement context (for example bass + chords + drums) while writing only to the explicitly selected destination track(s).
+- Distinguish observed facts from hypotheses: show the actual DAW track/patch identity separately from HMS's inferred role or instrument family.
+- If the DAW does not expose reliable project/track data, offer a manual track/patch selection or MIDI/audio export/import workflow; do not pretend to have scanned the project.
+
+### Integration boundary and safety
+- Use a documented host SDK, scripting API, or a small DAW-side companion/bridge. Do not rely on screen scraping or guessing plugin state as the primary integration.
+- Start with one verified host adapter (FL Studio is the first target); keep the project-inspection contract host-neutral.
+- Project scanning is read-only by default. Writing MIDI requires a selected destination and user action.
+- No silent project edits, no arbitrary filesystem scans, and no unsupported access to proprietary plugin/sample data.
+- Cache only the minimum project metadata needed for the current session, with a clear refresh action.
+
+**Acceptance gate:** in a real supported DAW project with multiple instrument tracks, HMS must list the tracks it can actually inspect, let the user choose one existing destination, and add a generated MIDI phrase to that destination without altering unrelated tracks or existing regions. Record a screen/video test and project diff for the host adapter.
+
+
 ## 8. Canonical event model and Maqam Stream reuse
 
 HMS owns its real-time audio analysis and canonical performance reconstruction. Reuse selected stable concepts from `maqam-stream-ai` through a versioned adapter, not by importing its entire runtime into the VST.
