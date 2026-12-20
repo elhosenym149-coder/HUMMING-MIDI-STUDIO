@@ -2,6 +2,7 @@ import ast
 import json
 import math
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -95,6 +96,21 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
         self.assertTrue(namespace["_is_number"](0.5))
         self.assertFalse(namespace["_is_number"](float("nan")))
         self.assertFalse(namespace["_is_number"](True))
+
+    def test_vst_instrument_selector_matches_versioned_profile_catalog(self):
+        profiles_path = ROOT / "config" / "instruments" / "instrument_profiles.json"
+        controller_path = ROOT / "src" / "vst3" / "HmsController.cpp"
+        profiles = json.loads(profiles_path.read_text(encoding="utf-8"))["profiles"]
+        controller = controller_path.read_text(encoding="utf-8")
+        labels = re.findall(
+            r'targetInstrument->appendString\\(STR16\\("([^"]+)"\\)\\);',
+            controller
+        )
+        self.assertEqual(labels, [profile["label"] for profile in profiles])
+        ids = [profile["id"] for profile in profiles]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(profile.get("icon") for profile in profiles))
+        self.assertTrue(all(profile.get("technique_detection_status") for profile in profiles))
 
     def test_example_clip_contract(self):
         fixture = {
