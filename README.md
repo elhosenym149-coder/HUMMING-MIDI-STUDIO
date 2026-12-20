@@ -17,7 +17,7 @@ To build only the non-plugin research/tests without downloading the VST3 SDK:
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
 
-The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. Windows build: [Open latest VST3 workflow and download the Windows artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). Linux build: [Open latest VST3 workflow and download the Linux artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). These are CI artifacts, not a tagged production release.
+The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. A first-pass Performance Input and Target Instrument selector (44 instrument/role entries with pictograms) is now present as a saved VST parameter/UI scaffold; it is not yet connected to instrument-aware DSP or arrangement scanning. Windows build: [Open latest VST3 workflow and download the Windows artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). Linux build: [Open latest VST3 workflow and download the Linux artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). These are CI artifacts, not a tagged production release.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
@@ -72,7 +72,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Note Hypothesis Experiment](docs/NOTE_HYPOTHESIS_EXPERIMENT.md)
 - [MIDI Projection Experiment](docs/MIDI_PROJECTION_EXPERIMENT.md)
 - [Experimental Pipeline Report](docs/EXPERIMENTAL_PIPELINE_REPORT.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Intelligent Performer VST specification](docs/VST_INTELLIGENT_PERFORMER_SPEC.md)\n- [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)\n- [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
 - [Decision Log](docs/DECISION_LOG.md)
