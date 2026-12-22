@@ -60,6 +60,15 @@ if(BUILD_TESTING)
     target_compile_features(hms_performance_event_model_test PRIVATE cxx_std_17)
     add_test(NAME hms_performance_event_model COMMAND hms_performance_event_model_test)
 
+    add_executable(hms_midi_expression_projector_test
+        tests/midi_expression_projector_test.cpp
+        src/core/MidiExpressionProjector.cpp)
+    target_include_directories(hms_midi_expression_projector_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_midi_expression_projector_test PRIVATE cxx_std_17)
+    set_target_properties(hms_midi_expression_projector_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_midi_expression_projector COMMAND hms_midi_expression_projector_test)
+
     add_executable(hms_maqam_interpreter_test tests/maqam_interpreter_test.cpp)
     target_link_libraries(hms_maqam_interpreter_test PRIVATE hms_maqam_interpreter)
     target_compile_features(hms_maqam_interpreter_test PRIVATE cxx_std_17)
