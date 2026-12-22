@@ -157,8 +157,18 @@ void HmsProcessor::resetTracker() noexcept {
 }
 
 Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData& data) {
-    updateParameters(data.inputParameterChanges);
     auto* events = data.outputEvents;
+    // A channel change must terminate the previous note on its original channel.
+    // Otherwise a held note can remain stuck in the destination instrument while
+    // subsequent events are sent to the newly selected channel.
+    const int previousChannel = midiChannel_;
+    updateParameters(data.inputParameterChanges);
+    if (midiChannel_ != previousChannel) {
+        closeActiveNote(events, 0);
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
+        unvoicedFrames_ = 0;
+    }
     if (bypass_) {
         closeActiveNote(events, 0);
         resetTracker();
