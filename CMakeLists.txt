@@ -30,6 +30,12 @@ else()
 endif()
 
 if(BUILD_TESTING)
+    add_executable(hms_pitch_event_adapter_test tests/pitch_event_adapter_test.cpp)
+    target_include_directories(hms_pitch_event_adapter_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_pitch_event_adapter_test PRIVATE cxx_std_17)
+    target_link_libraries(hms_pitch_event_adapter_test PRIVATE hms_pitch_tracker)
+    add_test(NAME hms_pitch_event_adapter COMMAND hms_pitch_event_adapter_test)
+
     add_executable(hms_performance_event_model_test tests/performance_event_model_test.cpp)
     target_include_directories(hms_performance_event_model_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_features(hms_performance_event_model_test PRIVATE cxx_std_17)
