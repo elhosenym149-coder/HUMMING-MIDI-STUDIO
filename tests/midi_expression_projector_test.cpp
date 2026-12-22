@@ -84,6 +84,8 @@ int main() {
     profile.midiChannel = 5;
     profile.pitchBendRangeSemitones = 12;
     profile.supportsExpression = false;
+    profile.supportsModulation = false;
+    profile.articulations.push_back({static_cast<std::uint16_t>(ArticulationKind::Vibrato), 74, 96});
     if (!MidiExpressionProjector::project(take, profile, midi, summary)) return 1;
     if (summary.notes != 1 || summary.pitchBends != 1 ||
         summary.controlChanges != 2) return 1;
@@ -96,7 +98,11 @@ int main() {
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
             return 1;
     }
-    if (!profileNote) return 1;
+    bool articulationMapped = false;
+    for (const auto& event : midi)
+        if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 74 && event.data2 == 96)
+            articulationMapped = true;
+    if (!profileNote || !articulationMapped || summary.controlChanges != 2) return 1;
 
     std::cout << "MIDI expression projection test passed\n";
     return 0;
