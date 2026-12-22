@@ -38,6 +38,9 @@ jobs:
       - name: Run native tests
         run: ctest --test-dir build -C Release --output-on-failure
 
+      - name: Validate VSTGUI editor descriptor
+        run: python tests/test_vstgui_descriptor.py
+
       - name: Run offline pitch pipeline tests
         run: python -m unittest tests/test_hms_pitch_consensus.py tests/test_hms_consensus_to_hypotheses.py tests/test_fl_studio_integration_scripts.py tests/test_vst3_library_scanner.py -v
 
@@ -46,6 +49,13 @@ jobs:
         run: |
           find build -type d -name '*.vst3' -print
           find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
+
+      - name: Validate packaged VSTGUI editor descriptor
+        shell: bash
+        run: |
+          descriptor=$(find build -path '*/Contents/Resources/hms.uidesc' -type f -print -quit)
+          test -n "$descriptor"
+          python tests/test_vstgui_descriptor.py --descriptor "$descriptor"
 
       - name: Build branded Windows installer
         if: runner.os == 'Windows'
