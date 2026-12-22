@@ -44,6 +44,9 @@ Source: "..\integrations\fl_studio\schemas\hms_midi_clip.schema.json"; DestDir: 
 Source: "..\integrations\fl_studio\schemas\hms_arrangement.schema.json"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\HMS Bridge\schemas"; Flags: ignoreversion; Tasks: flstudiointegration
 Source: "..\integrations\fl_studio\examples\hms_midi_clip.example.json"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\HMS Bridge\examples"; Flags: ignoreversion; Tasks: flstudiointegration
 Source: "..\integrations\fl_studio\README.md"; DestDir: "{userdocs}\Image-Line\FL Studio\Settings\HMS Bridge"; Flags: ignoreversion; Tasks: flstudiointegration
+Source: "..\docs\host-guides\Cubase-AI-16.txt"; DestDir: "{userdocs}\HUMMING MIDI STUDIO\DAW Setup Guides"; DestName: "Cubase AI 16.txt"; Flags: ignoreversion; Tasks: cubaseguide
+Source: "..\docs\host-guides\Ableton-Live-Lite.txt"; DestDir: "{userdocs}\HUMMING MIDI STUDIO\DAW Setup Guides"; DestName: "Ableton Live Lite.txt"; Flags: ignoreversion; Tasks: abletonguide
+Source: "..\docs\host-guides\Kontakt-8.txt"; DestDir: "{userdocs}\HUMMING MIDI STUDIO\DAW Setup Guides"; DestName: "Kontakt 8.txt"; Flags: ignoreversion; Tasks: kontaktguide
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\hms_voice_to_midi.vst3"
