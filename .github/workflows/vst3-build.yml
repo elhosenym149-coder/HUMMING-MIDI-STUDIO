@@ -1,6 +1,9 @@
 name: HMS VST3 Build
 
 on:
+  push:
+    branches:
+      - feature/live-vst3-voice-to-midi
   pull_request:
   workflow_dispatch:
 
