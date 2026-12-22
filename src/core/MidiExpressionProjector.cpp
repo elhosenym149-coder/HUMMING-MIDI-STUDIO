@@ -110,4 +110,58 @@ bool MidiExpressionProjector::project(
     return true;
 }
 
+
+bool MidiExpressionProjector::project(
+    const PerformanceTake& take, const InstrumentProfile& instrument,
+    std::vector<MidiProjectionEvent>& output, MidiProjectionSummary& summary,
+    double minimumConfidence) {
+    if (!instrument.isValid() || !std::isfinite(minimumConfidence) ||
+        minimumConfidence < 0.0 || minimumConfidence > 1.0) return false;
+
+    MidiProjectionConfig config;
+    config.channel = instrument.midiChannel;
+    config.pitchBendRangeSemitones = instrument.pitchBendRangeSemitones;
+    config.expressionController = instrument.expressionController;
+    config.vibratoController = instrument.modulationController;
+    config.minimumConfidence = minimumConfidence;
+
+    std::vector<MidiProjectionEvent> projected;
+    MidiProjectionSummary localSummary;
+    if (!project(take, projected, localSummary, config)) return false;
+
+    std::vector<MidiProjectionEvent> compatible;
+    compatible.reserve(projected.size());
+    for (auto event : projected) {
+        if (event.kind == MidiProjectionKind::NoteOn ||
+            event.kind == MidiProjectionKind::NoteOff) {
+            int mapped = 0;
+            if (!instrument.mapNote(static_cast<int>(event.data1), mapped)) {
+                if (event.kind == MidiProjectionKind::NoteOn && localSummary.notes > 0)
+                    --localSummary.notes;
+                continue;
+            }
+            event.data1 = static_cast<std::uint8_t>(mapped);
+        } else if (event.kind == MidiProjectionKind::PitchBend &&
+                   !instrument.supportsPitchBend) {
+            continue;
+        } else if (event.kind == MidiProjectionKind::ControlChange) {
+            if (event.data1 == instrument.expressionController &&
+                !instrument.supportsExpression) continue;
+        }
+        event.channel = instrument.midiChannel;
+        compatible.push_back(event);
+    }
+    localSummary.pitchBends = static_cast<std::uint32_t>(std::count_if(
+        compatible.begin(), compatible.end(), [](const MidiProjectionEvent& e) {
+            return e.kind == MidiProjectionKind::PitchBend;
+        }));
+    localSummary.controlChanges = static_cast<std::uint32_t>(std::count_if(
+        compatible.begin(), compatible.end(), [](const MidiProjectionEvent& e) {
+            return e.kind == MidiProjectionKind::ControlChange;
+        }));
+    output.swap(compatible);
+    summary = localSummary;
+    return true;
+}
+
 } // namespace hms::core
