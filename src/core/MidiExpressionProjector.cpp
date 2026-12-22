@@ -147,10 +147,37 @@ bool MidiExpressionProjector::project(
         } else if (event.kind == MidiProjectionKind::ControlChange) {
             if (event.data1 == instrument.expressionController &&
                 !instrument.supportsExpression) continue;
+            if (event.data1 == instrument.modulationController &&
+                !instrument.supportsModulation) continue;
         }
         event.channel = instrument.midiChannel;
         compatible.push_back(event);
     }
+
+    // Translate explicit articulation events through the selected instrument's
+    // articulation map. A zero-value reset is emitted at the articulation end.
+    for (const auto& sourceEvent : take.events) {
+        if (sourceEvent.kind != EventKind::Articulation ||
+            sourceEvent.confidence < minimumConfidence) continue;
+        const auto* route = instrument.routeArticulation(sourceEvent.articulation);
+        if (!route) continue;
+        MidiProjectionEvent start{MidiProjectionKind::ControlChange,
+            sourceEvent.samplePosition, instrument.midiChannel, route->controller,
+            route->value, sourceEvent.confidence};
+        compatible.push_back(start);
+        if (sourceEvent.durationSamples > 0.0) {
+            const auto end = sourceEvent.samplePosition +
+                static_cast<std::int64_t>(std::llround(sourceEvent.durationSamples));
+            compatible.push_back({MidiProjectionKind::ControlChange, end,
+                instrument.midiChannel, route->controller, 0, sourceEvent.confidence});
+        }
+    }
+    std::stable_sort(compatible.begin(), compatible.end(),
+        [](const MidiProjectionEvent& a, const MidiProjectionEvent& b) {
+            if (a.samplePosition != b.samplePosition)
+                return a.samplePosition < b.samplePosition;
+            return priority(a.kind) < priority(b.kind);
+        });
     localSummary.pitchBends = static_cast<std::uint32_t>(std::count_if(
         compatible.begin(), compatible.end(), [](const MidiProjectionEvent& e) {
             return e.kind == MidiProjectionKind::PitchBend;
