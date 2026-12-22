@@ -25,6 +25,7 @@ struct InstrumentProfile {
     std::uint8_t modulationController{1};
     bool supportsPitchBend{true};
     bool supportsExpression{true};
+    bool supportsModulation{true};
     std::vector<ArticulationRoute> articulations;
 
     [[nodiscard]] bool isValid() const noexcept {
