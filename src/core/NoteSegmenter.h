@@ -19,8 +19,7 @@ public:
         double referenceRms{0.12};
     };
 
-    NoteSegmenter() noexcept = default;
-    explicit NoteSegmenter(Config config) noexcept : config_(config) {}
+    explicit NoteSegmenter(Config config = {}) noexcept : config_(config) {}
     void reset() noexcept;
     bool push(const hms::dsp::PitchEstimate& estimate,
               std::int64_t samplePosition,

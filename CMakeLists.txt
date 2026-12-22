@@ -11,9 +11,7 @@ message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
 include(CTest)
 
-add_library(hms_pitch_tracker
-    src/dsp/PitchTracker.cpp
-)
+add_library(hms_pitch_tracker src/dsp/PitchTracker.cpp)
 target_include_directories(hms_pitch_tracker PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(hms_pitch_tracker PUBLIC cxx_std_17)
 set_target_properties(hms_pitch_tracker PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
@@ -56,6 +54,12 @@ if(BUILD_TESTING)
     set_target_properties(hms_maqam_interpreter_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_maqam_interpreter_synthetic COMMAND hms_maqam_interpreter_test)
 
+    add_executable(hms_maqam_tuning_profile_test tests/maqam_tuning_profile_test.cpp)
+    target_link_libraries(hms_maqam_tuning_profile_test PRIVATE hms_maqam_interpreter)
+    target_compile_features(hms_maqam_tuning_profile_test PRIVATE cxx_std_17)
+    set_target_properties(hms_maqam_tuning_profile_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_maqam_custom_tuning COMMAND hms_maqam_tuning_profile_test)
+
     add_executable(hms_pitch_tracker_test tests/pitch_tracker_test.cpp)
     target_link_libraries(hms_pitch_tracker_test PRIVATE hms_pitch_tracker)
     target_compile_features(hms_pitch_tracker_test PRIVATE cxx_std_17)
@@ -86,10 +90,8 @@ if(HMS_BUILD_VST3)
     add_subdirectory(src/vst3)
     if(BUILD_TESTING)
         add_executable(hms_vst3_processor_event_test
-            tests/vst3_processor_event_test.cpp
-            src/vst3/HmsProcessor.cpp
-            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp
-        )
+            tests/vst3_processor_event_test.cpp src/vst3/HmsProcessor.cpp
+            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp)
         target_include_directories(hms_vst3_processor_event_test PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3 ${vst3sdk_SOURCE_DIR}
             ${vst3sdk_SOURCE_DIR}/public.sdk ${vst3sdk_SOURCE_DIR}/pluginterfaces)
