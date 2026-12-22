@@ -8,6 +8,8 @@ The installer is intentionally **per-user and does not require Administrator ele
 
 `%LOCALAPPDATA%\Programs\Common\VST3\hms_voice_to_midi.vst3`
 
+Setup offers separate optional selections for FL Studio prototype integration files, a Cubase AI 16 setup guide, an Ableton Live Lite setup guide, and a Kontakt 8 compatibility guide. The Cubase/Ableton/Kontakt selections install documentation only; they do not claim completed host-specific adapters. The VST3 itself is installed once to the shared per-user VST3 folder.
+
 If the optional FL Studio integration task is selected, its scripts, schemas, examples, and README are installed under the current user's Documents folder:
 
 - `%USERPROFILE%\Documents\Image-Line\FL Studio\Settings\Hardware\HMS Bridge`

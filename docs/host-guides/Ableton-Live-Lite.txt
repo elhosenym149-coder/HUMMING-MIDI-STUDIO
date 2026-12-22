@@ -1,0 +1,8 @@
+HUMMING MIDI STUDIO — Ableton Live Lite setup
+
+1. Close Live before installing HMS.
+2. HMS VST3 installs to %LOCALAPPDATA%\Programs\Common\VST3\hms_voice_to_midi.vst3.
+3. Open Live Preferences > Plug-Ins, enable VST3 plug-ins, and rescan.
+4. Find HMS Voice to MIDI in the VST3 browser and insert it as an audio effect on an audio track.
+
+Limitations: This is an audio-effect VST3 prototype, not a MIDI effect or instrument. Ableton-specific project scanning, track recognition, direct MIDI routing, and arrangement continuation are not implemented or host-tested. This installer option adds this guide only.

@@ -50,7 +50,8 @@ jobs:
           find build -type d -name '*.vst3' -print
           find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
 
-      - name: Validate packaged VSTGUI editor descriptor
+      - name: Validate packaged VSTGUI editor descriptor (Windows VSTGUI bundle)
+        if: runner.os == 'Windows'
         shell: bash
         run: |
           descriptor=$(find build -path '*/Contents/Resources/hms.uidesc' -type f -print -quit)

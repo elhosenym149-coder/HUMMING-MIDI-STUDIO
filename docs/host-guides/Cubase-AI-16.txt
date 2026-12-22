@@ -1,0 +1,8 @@
+HUMMING MIDI STUDIO — Cubase AI 16 setup
+
+1. Close Cubase before installing HMS.
+2. HMS VST3 installs to %LOCALAPPDATA%\Programs\Common\VST3\hms_voice_to_midi.vst3.
+3. Open Cubase AI 16 > Studio > VST Plug-in Manager. Ensure the per-user VST3 location is scanned, then rescan.
+4. Find HMS Voice to MIDI in the VST effects list and insert it on an audio track for audio analysis.
+
+Limitations: This build is an audio-effect VST3 prototype, not a MIDI insert or instrument. Cubase project/track recognition, direct MIDI writing, and automatic destination selection are not implemented or host-tested. Use Kontakt 8 separately as an instrument on a MIDI/instrument track. HMS does not install into Kontakt or inspect proprietary NKI internals. Actual Cubase AI 16 runtime validation remains pending.

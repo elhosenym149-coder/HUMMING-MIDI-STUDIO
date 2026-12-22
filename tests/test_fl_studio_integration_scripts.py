@@ -132,6 +132,20 @@ class FlStudioIntegrationScriptTests(unittest.TestCase):
                 self.assertIn(relative_path.replace("/", "\\"), normalized_manifest)
 
 
+    def test_installer_offers_host_setup_guides(self):
+        manifest = (ROOT / "installer" / "HMS-Setup.iss").read_text(encoding="utf-8")
+        expected = {
+            "cubaseguide": "docs/host-guides/Cubase-AI-16.txt",
+            "abletonguide": "docs/host-guides/Ableton-Live-Lite.txt",
+            "kontaktguide": "docs/host-guides/Kontakt-8.txt",
+        }
+        normalized = manifest.replace("\\\\", "\\")
+        for task, relative_path in expected.items():
+            with self.subTest(task=task):
+                self.assertIn(f'Name: "{task}"', manifest)
+                self.assertTrue((ROOT / relative_path).is_file())
+                self.assertIn(relative_path.replace("/", "\\"), normalized)
+
     def test_installer_uses_per_user_paths_without_admin_elevation(self):
         manifest = (ROOT / "installer" / "HMS-Setup.iss").read_text(encoding="utf-8")
         self.assertIn("PrivilegesRequired=lowest", manifest)

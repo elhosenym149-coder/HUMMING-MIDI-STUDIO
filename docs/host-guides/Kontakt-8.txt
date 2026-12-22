@@ -1,0 +1,10 @@
+HUMMING MIDI STUDIO — Kontakt 8 compatibility note
+
+Kontakt 8 is an instrument plug-in/sampler, not a DAW installer target. HMS installs separately as a VST3 audio effect in the DAW's VST3 folder.
+
+Use Kontakt 8 as the destination instrument in your DAW:
+1. Create a MIDI/instrument track and load Kontakt 8.
+2. Load the desired Kontakt library patch.
+3. Use the DAW's supported MIDI routing workflow to send MIDI to that Kontakt instance.
+
+Limitations: HMS does not install into Kontakt and does not load or inspect NKI files. Kontakt patch/articulation discovery, keyswitch mapping, and direct track targeting are not implemented. A future optional KSP metadata handshake is planned only for libraries that explicitly support it. This installer option adds this guide only.

@@ -31,7 +31,10 @@ SetupLogging=yes
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "flstudiointegration"; Description: "Install FL Studio channel bridge and Piano Roll continuation script"; Flags: checkedonce
+Name: "flstudiointegration"; Description: "Install FL Studio channel bridge and Piano Roll continuation script (prototype)"; Flags: checkedonce
+Name: "cubaseguide"; Description: "Install Cubase AI 16 setup guide"; Flags: checkedonce
+Name: "abletonguide"; Description: "Install Ableton Live Lite setup guide"; Flags: checkedonce
+Name: "kontaktguide"; Description: "Install Kontakt 8 compatibility guide"; Flags: checkedonce
 
 [Files]
 Source: "..\build\VST3\Release\hms_voice_to_midi.vst3\*"; DestDir: "{localappdata}\Programs\Common\VST3\hms_voice_to_midi.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs

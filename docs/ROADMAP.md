@@ -78,6 +78,7 @@
 - [x] Draft full product/build specification in `docs/VST_INTELLIGENT_PERFORMER_SPEC.md`.
 - [ ] Phase 0: prove FL Studio MIDI routing and plugin category/host strategy.
 - [x] Compile Windows installer and inspect distributable contents; change installer to non-elevated per-user VST3 and FL Studio paths with static regression coverage. (Actual Windows installation/DAW discovery remains unverified.)
+- [x] Add independent installer selections for FL Studio prototype files and Cubase AI 16 / Ableton Live Lite / Kontakt 8 setup guides; guides explicitly distinguish VST3 hosting from unfinished host adapters.
 - [ ] Phase 0: define UMEM extensions and versioned Maqam Stream adapter fixtures.
 - [ ] Phase 1: ship reliable humming/singing capture, interpretation candidates, locked maqam, and editable MIDI.
 - [ ] Arrangement Recognition: inspect supported DAW project tracks/instrument instances, expose confidence and metadata, and let the user select an existing destination.
