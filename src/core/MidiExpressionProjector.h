@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/PerformanceEventModel.h"
+#include "core/InstrumentProfile.h"
 
 #include <cstdint>
 #include <vector>
@@ -44,6 +45,14 @@ public:
                         std::vector<MidiProjectionEvent>& output,
                         MidiProjectionSummary& summary,
                         const MidiProjectionConfig& config = {});
+
+    // Profile-aware worker projection: applies instrument range, octave
+    // transposition, channel, bend range and controller capabilities.
+    static bool project(const PerformanceTake& take,
+                        const InstrumentProfile& instrument,
+                        std::vector<MidiProjectionEvent>& output,
+                        MidiProjectionSummary& summary,
+                        double minimumConfidence = 0.0);
 };
 
 } // namespace hms::core
