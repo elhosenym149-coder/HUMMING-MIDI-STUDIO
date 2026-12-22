@@ -40,13 +40,13 @@
     <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 248" size="580, 238" transparent="false">
       <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="300, 18" style-no-frame="true" title="02   PERFORMANCE &amp; CAPTURE" transparent="true"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="PERFORMANCE INPUT" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="InputMode" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Performance Input" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="TARGET INSTRUMENT" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="TargetInstrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Target Instrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 30" style-no-frame="true" title="Target hint only — instrument-specific reconstruction is not active yet." transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 140" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 175" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="NoteStability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Note Stability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 175" size="250, 16" style-no-frame="true" title="Current engine: monophonic pitch tracking" transparent="true"/>
       <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 113" size="250, 18" style-no-frame="true" title="INTERPRETATION MODE" transparent="true"/>
     </view>
@@ -55,14 +55,14 @@
     <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 500" size="580, 168" transparent="false">
       <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="300, 18" style-no-frame="true" title="03   MIDI EXPRESSION" transparent="true"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="PITCH BEND RANGE" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="PitchBendRange" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Pitch Bend Range" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="MIDI CHANNEL" transparent="true"/>
-      <view back-color="Field" class="COptionMenu" control-tag="MidiChannel" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="MIDI Channel" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 111" size="250, 18" style-no-frame="true" title="VELOCITY" transparent="true"/>
-      <view class="CSlider" control-tag="MidiVelocity" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Teal" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="18, 134" size="250, 18" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" control-tag="MidiVelocity" font="Value" font-color="Teal" origin="230, 111" size="38, 18" style-no-frame="true" text-alignment="right" transparent="true"/>
+      <view class="CSlider" control-tag="MIDI Velocity" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Teal" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="18, 134" size="250, 18" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" control-tag="MIDI Velocity" font="Value" font-color="Teal" origin="230, 111" size="38, 18" style-no-frame="true" text-alignment="right" transparent="true"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 113" size="250, 18" style-no-frame="true" title="INPUT GATE" transparent="true"/>
-      <view class="CSlider" control-tag="GateThreshold" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 140" size="250, 20" transparent="false"/>
+      <view class="CSlider" control-tag="Gate Threshold" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 140" size="250, 20" transparent="false"/>
     </view>
 
     <!-- Footer / bypass -->
