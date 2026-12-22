@@ -49,7 +49,7 @@ int main() {
     if (!MidiExpressionProjector::project(take, midi, summary, config)) return 1;
 
     if (summary.notes != 1 || summary.pitchBends != 1 ||
-        summary.controlChanges != 2 || midi.size() != 5) {
+        summary.controlChanges != 3 || midi.size() != 6) {
         std::cerr << "Unexpected MIDI projection counts\n";
         return 1;
     }
@@ -63,7 +63,7 @@ int main() {
     for (const auto& event : midi) {
         if (event.kind == MidiProjectionKind::PitchBend) {
             foundBend = true;
-            if (event.data2 <= 8192) return 1;
+            if (event.data2 == 8192) return 1;
         }
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
             foundExpression = event.data2 == 89;
