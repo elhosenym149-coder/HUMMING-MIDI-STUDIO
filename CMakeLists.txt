@@ -50,6 +50,11 @@ if(BUILD_TESTING)
     target_compile_features(hms_pitch_contour_recorder_test PRIVATE cxx_std_17)
     add_test(NAME hms_pitch_contour_recorder COMMAND hms_pitch_contour_recorder_test)
 
+    add_executable(hms_expression_extractor_test tests/expression_extractor_test.cpp src/core/ExpressionExtractor.cpp)
+    target_include_directories(hms_expression_extractor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_expression_extractor_test PRIVATE cxx_std_17)
+    add_test(NAME hms_expression_extractor COMMAND hms_expression_extractor_test)
+
     add_executable(hms_performance_event_model_test tests/performance_event_model_test.cpp)
     target_include_directories(hms_performance_event_model_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_features(hms_performance_event_model_test PRIVATE cxx_std_17)
