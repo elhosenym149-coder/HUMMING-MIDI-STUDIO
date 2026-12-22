@@ -30,6 +30,11 @@ else()
 endif()
 
 if(BUILD_TESTING)
+    add_executable(hms_performance_event_model_test tests/performance_event_model_test.cpp)
+    target_include_directories(hms_performance_event_model_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_performance_event_model_test PRIVATE cxx_std_17)
+    add_test(NAME hms_performance_event_model COMMAND hms_performance_event_model_test)
+
     add_executable(hms_maqam_interpreter_test tests/maqam_interpreter_test.cpp)
     target_link_libraries(hms_maqam_interpreter_test PRIVATE hms_maqam_interpreter)
     target_compile_features(hms_maqam_interpreter_test PRIVATE cxx_std_17)

@@ -74,13 +74,13 @@
     <control-tag name="Maqam" tag="1000"/>
     <control-tag name="Tonic" tag="1001"/>
     <control-tag name="Interpretation" tag="1002"/>
-    <control-tag name="Gate Threshold" tag="1003"/>
-    <control-tag name="Pitch Bend Range" tag="1004"/>
+    <control-tag name="GateThreshold" tag="1003"/>
+    <control-tag name="PitchBendRange" tag="1004"/>
     <control-tag name="Bypass" tag="1005"/>
-    <control-tag name="MIDI Channel" tag="1006"/>
-    <control-tag name="MIDI Velocity" tag="1007"/>
-    <control-tag name="Note Stability" tag="1008"/>
-    <control-tag name="Performance Input" tag="1009"/>
-    <control-tag name="Target Instrument" tag="1010"/>
+    <control-tag name="MidiChannel" tag="1006"/>
+    <control-tag name="MidiVelocity" tag="1007"/>
+    <control-tag name="NoteStability" tag="1008"/>
+    <control-tag name="InputMode" tag="1009"/>
+    <control-tag name="TargetInstrument" tag="1010"/>
   </control-tags>
 </vstgui-ui-description>
