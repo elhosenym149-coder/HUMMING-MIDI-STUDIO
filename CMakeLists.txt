@@ -14,27 +14,36 @@ include(CTest)
 add_library(hms_pitch_tracker
     src/dsp/PitchTracker.cpp
 )
-target_include_directories(hms_pitch_tracker PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
+target_include_directories(hms_pitch_tracker PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(hms_pitch_tracker PUBLIC cxx_std_17)
-set_target_properties(hms_pitch_tracker PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED YES
-    CXX_EXTENSIONS NO
-)
+set_target_properties(hms_pitch_tracker PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(MSVC)
     target_compile_options(hms_pitch_tracker PRIVATE /W4 /permissive-)
 else()
     target_compile_options(hms_pitch_tracker PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+add_library(hms_maqam_interpreter src/dsp/MaqamInterpreter.cpp)
+target_include_directories(hms_maqam_interpreter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(hms_maqam_interpreter PUBLIC cxx_std_17)
+set_target_properties(hms_maqam_interpreter PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+if(MSVC)
+    target_compile_options(hms_maqam_interpreter PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_maqam_interpreter PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 if(BUILD_TESTING)
     add_executable(hms_pitch_event_adapter_test tests/pitch_event_adapter_test.cpp)
     target_include_directories(hms_pitch_event_adapter_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_compile_features(hms_pitch_event_adapter_test PRIVATE cxx_std_17)
     target_link_libraries(hms_pitch_event_adapter_test PRIVATE hms_pitch_tracker)
+    target_compile_features(hms_pitch_event_adapter_test PRIVATE cxx_std_17)
     add_test(NAME hms_pitch_event_adapter COMMAND hms_pitch_event_adapter_test)
+
+    add_executable(hms_note_segmenter_test tests/note_segmenter_test.cpp src/core/NoteSegmenter.cpp)
+    target_include_directories(hms_note_segmenter_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_note_segmenter_test PRIVATE cxx_std_17)
+    add_test(NAME hms_note_segmenter COMMAND hms_note_segmenter_test)
 
     add_executable(hms_performance_event_model_test tests/performance_event_model_test.cpp)
     target_include_directories(hms_performance_event_model_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -44,44 +53,17 @@ if(BUILD_TESTING)
     add_executable(hms_maqam_interpreter_test tests/maqam_interpreter_test.cpp)
     target_link_libraries(hms_maqam_interpreter_test PRIVATE hms_maqam_interpreter)
     target_compile_features(hms_maqam_interpreter_test PRIVATE cxx_std_17)
-    set_target_properties(hms_maqam_interpreter_test PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED YES
-        CXX_EXTENSIONS NO
-    )
+    set_target_properties(hms_maqam_interpreter_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_maqam_interpreter_synthetic COMMAND hms_maqam_interpreter_test)
 
     add_executable(hms_pitch_tracker_test tests/pitch_tracker_test.cpp)
     target_link_libraries(hms_pitch_tracker_test PRIVATE hms_pitch_tracker)
     target_compile_features(hms_pitch_tracker_test PRIVATE cxx_std_17)
-    set_target_properties(hms_pitch_tracker_test PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED YES
-        CXX_EXTENSIONS NO
-    )
+    set_target_properties(hms_pitch_tracker_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_live_pitch_tracker_synthetic COMMAND hms_pitch_tracker_test)
 endif()
 
-add_library(hms_maqam_interpreter
-    src/dsp/MaqamInterpreter.cpp
-)
-target_include_directories(hms_maqam_interpreter PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-target_compile_features(hms_maqam_interpreter PUBLIC cxx_std_17)
-set_target_properties(hms_maqam_interpreter PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED YES
-    CXX_EXTENSIONS NO
-)
-if(MSVC)
-    target_compile_options(hms_maqam_interpreter PRIVATE /W4 /permissive-)
-else()
-    target_compile_options(hms_maqam_interpreter PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
 option(HMS_BUILD_VST3 "Build the native HUMMING MIDI STUDIO VST3 plug-in" ON)
-
 if(HMS_BUILD_VST3)
     include(FetchContent)
     set(SMTG_ENABLE_VST3_PLUGIN_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -91,7 +73,6 @@ if(HMS_BUILD_VST3)
     else()
         set(SMTG_ENABLE_VSTGUI_SUPPORT OFF CACHE BOOL "" FORCE)
     endif()
-
     FetchContent_Declare(vst3sdk
         GIT_REPOSITORY https://github.com/steinbergmedia/vst3sdk.git
         GIT_TAG 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
@@ -99,16 +80,10 @@ if(HMS_BUILD_VST3)
         GIT_SHALLOW FALSE
     )
     FetchContent_MakeAvailable(vst3sdk)
-
-    # The SDK's plug-in helper functions are defined in its directory scope.
-    # Export these source roots into our sibling plug-in directory so the
-    # helper adds the platform ModuleEntry implementation to our target.
     set(SDK_ROOT ${vst3sdk_SOURCE_DIR})
     set(public_sdk_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/public.sdk)
     set(pluginterfaces_SOURCE_DIR ${vst3sdk_SOURCE_DIR}/pluginterfaces)
-
     add_subdirectory(src/vst3)
-
     if(BUILD_TESTING)
         add_executable(hms_vst3_processor_event_test
             tests/vst3_processor_event_test.cpp
@@ -116,87 +91,47 @@ if(HMS_BUILD_VST3)
             ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp
         )
         target_include_directories(hms_vst3_processor_event_test PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3
-            ${vst3sdk_SOURCE_DIR}
-            ${vst3sdk_SOURCE_DIR}/public.sdk
-            ${vst3sdk_SOURCE_DIR}/pluginterfaces
-        )
-        target_link_libraries(hms_vst3_processor_event_test PRIVATE
-            sdk hms_pitch_tracker hms_maqam_interpreter
-        )
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3 ${vst3sdk_SOURCE_DIR}
+            ${vst3sdk_SOURCE_DIR}/public.sdk ${vst3sdk_SOURCE_DIR}/pluginterfaces)
+        target_link_libraries(hms_vst3_processor_event_test PRIVATE sdk hms_pitch_tracker hms_maqam_interpreter)
         target_compile_features(hms_vst3_processor_event_test PRIVATE cxx_std_17)
-        set_target_properties(hms_vst3_processor_event_test PROPERTIES
-            CXX_STANDARD 17
-            CXX_STANDARD_REQUIRED YES
-            CXX_EXTENSIONS NO
-        )
-        add_test(NAME hms_vst3_processor_midi_event_integration
-                 COMMAND hms_vst3_processor_event_test)
+        set_target_properties(hms_vst3_processor_event_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+        add_test(NAME hms_vst3_processor_midi_event_integration COMMAND hms_vst3_processor_event_test)
     endif()
 endif()
 
 add_executable(hms_toolchain_probe src/toolchain_probe.cpp)
 target_compile_features(hms_toolchain_probe PRIVATE cxx_std_17)
-set_target_properties(hms_toolchain_probe PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED YES
-    CXX_EXTENSIONS NO
-)
-
+set_target_properties(hms_toolchain_probe PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(MSVC)
     target_compile_options(hms_toolchain_probe PRIVATE /W4 /permissive-)
 else()
     target_compile_options(hms_toolchain_probe PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_library(hms_yin_experiment
-    experiments/yin_baseline/src/yin.cpp
-    experiments/yin_baseline/src/wav_reader.cpp
-)
-target_include_directories(hms_yin_experiment PUBLIC
-    experiments/yin_baseline/include
-)
+add_library(hms_yin_experiment experiments/yin_baseline/src/yin.cpp experiments/yin_baseline/src/wav_reader.cpp)
+target_include_directories(hms_yin_experiment PUBLIC experiments/yin_baseline/include)
 target_compile_features(hms_yin_experiment PUBLIC cxx_std_17)
-set_target_properties(hms_yin_experiment PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED YES
-    CXX_EXTENSIONS NO
-)
-
+set_target_properties(hms_yin_experiment PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(MSVC)
     target_compile_options(hms_yin_experiment PRIVATE /W4 /permissive-)
 else()
     target_compile_options(hms_yin_experiment PRIVATE -Wall -Wextra -Wpedantic)
 endif()
-
-add_executable(hms_yin_probe
-    experiments/yin_baseline/src/yin_probe.cpp
-)
+add_executable(hms_yin_probe experiments/yin_baseline/src/yin_probe.cpp)
 target_link_libraries(hms_yin_probe PRIVATE hms_yin_experiment)
 target_compile_features(hms_yin_probe PRIVATE cxx_std_17)
-set_target_properties(hms_yin_probe PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED YES
-    CXX_EXTENSIONS NO
-)
+set_target_properties(hms_yin_probe PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(MSVC)
     target_compile_options(hms_yin_probe PRIVATE /W4 /permissive-)
 else()
     target_compile_options(hms_yin_probe PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_library(hms_umem_experiment
-    experiments/umem_core/src/umem.cpp
-)
-target_include_directories(hms_umem_experiment PUBLIC
-    experiments/umem_core/include
-)
+add_library(hms_umem_experiment experiments/umem_core/src/umem.cpp)
+target_include_directories(hms_umem_experiment PUBLIC experiments/umem_core/include)
 target_compile_features(hms_umem_experiment PUBLIC cxx_std_17)
-set_target_properties(hms_umem_experiment PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED YES
-    CXX_EXTENSIONS NO
-)
+set_target_properties(hms_umem_experiment PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(MSVC)
     target_compile_options(hms_umem_experiment PRIVATE /W4 /permissive-)
 else()
@@ -204,16 +139,10 @@ else()
 endif()
 
 if(BUILD_TESTING)
-    add_executable(hms_yin_experiment_test
-        experiments/yin_baseline/tests/yin_test.cpp
-    )
+    add_executable(hms_yin_experiment_test experiments/yin_baseline/tests/yin_test.cpp)
     target_link_libraries(hms_yin_experiment_test PRIVATE hms_yin_experiment)
     target_compile_features(hms_yin_experiment_test PRIVATE cxx_std_17)
-    set_target_properties(hms_yin_experiment_test PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED YES
-        CXX_EXTENSIONS NO
-    )
+    set_target_properties(hms_yin_experiment_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     if(MSVC)
         target_compile_options(hms_yin_experiment_test PRIVATE /W4 /permissive-)
     else()
@@ -221,16 +150,10 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME hms_yin_synthetic_baseline COMMAND hms_yin_experiment_test)
 
-    add_executable(hms_umem_experiment_test
-        experiments/umem_core/tests/umem_test.cpp
-    )
+    add_executable(hms_umem_experiment_test experiments/umem_core/tests/umem_test.cpp)
     target_link_libraries(hms_umem_experiment_test PRIVATE hms_umem_experiment)
     target_compile_features(hms_umem_experiment_test PRIVATE cxx_std_17)
-    set_target_properties(hms_umem_experiment_test PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED YES
-        CXX_EXTENSIONS NO
-    )
+    set_target_properties(hms_umem_experiment_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     if(MSVC)
         target_compile_options(hms_umem_experiment_test PRIVATE /W4 /permissive-)
     else()
@@ -240,11 +163,7 @@ if(BUILD_TESTING)
 
     add_executable(hms_toolchain_test tests/toolchain_test.cpp)
     target_compile_features(hms_toolchain_test PRIVATE cxx_std_17)
-    set_target_properties(hms_toolchain_test PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED YES
-        CXX_EXTENSIONS NO
-    )
+    set_target_properties(hms_toolchain_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     if(MSVC)
         target_compile_options(hms_toolchain_test PRIVATE /W4 /permissive-)
     else()
