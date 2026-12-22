@@ -14,6 +14,20 @@ enum class EventOrigin : std::uint8_t {
     Detected, Inferred, UserEdited, Imported
 };
 
+// Stable numeric values are serialized into PerformanceEvent::articulation.
+// Never reorder existing values; append new articulation kinds at the end.
+enum class ArticulationKind : std::uint16_t {
+    None = 0,
+    Vibrato = 1,
+    Glide = 2,
+    Trill = 3,
+    Slide = 4,
+    Staccato = 5,
+    Legato = 6,
+    Accent = 7,
+    Tremolo = 8
+};
+
 struct PerformanceEvent {
     EventKind kind{EventKind::Note};
     EventOrigin origin{EventOrigin::Detected};
