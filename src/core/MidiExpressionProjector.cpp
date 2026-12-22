@@ -1,0 +1,113 @@
+#include "core/MidiExpressionProjector.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace hms::core {
+namespace {
+constexpr double kA4MidiCents = 6900.0;
+
+int nearestNote(double cents) noexcept {
+    return static_cast<int>(std::lround(cents / 100.0));
+}
+
+std::uint16_t bendValue(double cents, int note, int range) noexcept {
+    const double offset = cents - static_cast<double>(note) * 100.0;
+    const double normalized = std::clamp(offset /
+        (100.0 * static_cast<double>(range)), -1.0, 1.0);
+    return static_cast<std::uint16_t>(std::clamp(
+        std::lround(8192.0 + normalized * 8191.0), 0L, 16383L));
+}
+
+int priority(MidiProjectionKind kind) noexcept {
+    switch (kind) {
+    case MidiProjectionKind::NoteOff: return 0;
+    case MidiProjectionKind::PitchBend: return 1;
+    case MidiProjectionKind::ControlChange: return 2;
+    case MidiProjectionKind::NoteOn: return 3;
+    }
+    return 4;
+}
+}
+
+bool MidiExpressionProjector::project(
+    const PerformanceTake& take, std::vector<MidiProjectionEvent>& output,
+    MidiProjectionSummary& summary, const MidiProjectionConfig& cfg) {
+    summary = {};
+    if (!take.isValid() || cfg.channel > 15 || cfg.velocity < 1 ||
+        cfg.velocity > 127 || cfg.pitchBendRangeSemitones < 1 ||
+        cfg.pitchBendRangeSemitones > 24 ||
+        cfg.expressionController > 127 || cfg.vibratoController > 127 ||
+        !std::isfinite(cfg.minimumConfidence) || cfg.minimumConfidence < 0.0 ||
+        cfg.minimumConfidence > 1.0) return false;
+
+    std::vector<MidiProjectionEvent> projected;
+    projected.reserve(take.events.size() * 2);
+    struct NoteSpan { std::int64_t start; std::int64_t end; int note; };
+    std::vector<NoteSpan> notes;
+    notes.reserve(take.events.size());
+
+    for (const auto& event : take.events) {
+        if (event.confidence < cfg.minimumConfidence) continue;
+        if (event.kind == EventKind::Note) {
+            const int note = nearestNote(event.pitchCents);
+            if (note < 0 || note > 127) continue;
+            const auto duration = static_cast<std::int64_t>(
+                std::llround(event.durationSamples));
+            const auto end = event.samplePosition + std::max<std::int64_t>(1, duration);
+            notes.push_back({event.samplePosition, end, note});
+            projected.push_back({MidiProjectionKind::NoteOn, event.samplePosition,
+                cfg.channel, static_cast<std::uint8_t>(note),
+                static_cast<std::uint16_t>(event.velocity == 0 ? cfg.velocity : event.velocity),
+                event.confidence});
+            projected.push_back({MidiProjectionKind::NoteOff, end, cfg.channel,
+                static_cast<std::uint8_t>(note), 0, event.confidence});
+            ++summary.notes;
+        }
+    }
+
+    for (const auto& event : take.events) {
+        if (event.confidence < cfg.minimumConfidence) continue;
+        if (event.kind == EventKind::Pitch) {
+            const auto it = std::find_if(notes.begin(), notes.end(), [&](const NoteSpan& n) {
+                return event.samplePosition >= n.start && event.samplePosition < n.end;
+            });
+            if (it == notes.end()) continue;
+            projected.push_back({MidiProjectionKind::PitchBend, event.samplePosition,
+                cfg.channel, 0, bendValue(event.pitchCents, it->note,
+                                          cfg.pitchBendRangeSemitones), event.confidence});
+            ++summary.pitchBends;
+        } else if (event.kind == EventKind::Dynamics) {
+            const auto value = static_cast<std::uint16_t>(std::clamp(
+                std::lround(std::clamp(event.value, 0.0, 1.0) * 127.0), 0L, 127L));
+            projected.push_back({MidiProjectionKind::ControlChange, event.samplePosition,
+                cfg.channel, cfg.expressionController, value, event.confidence});
+            ++summary.controlChanges;
+        } else if (event.kind == EventKind::Articulation &&
+                   event.articulation == static_cast<std::uint16_t>(ArticulationKind::Vibrato)) {
+            const auto value = static_cast<std::uint16_t>(std::clamp(
+                std::lround(std::clamp(event.value / 100.0, 0.0, 1.0) * 127.0),
+                0L, 127L));
+            projected.push_back({MidiProjectionKind::ControlChange, event.samplePosition,
+                cfg.channel, cfg.vibratoController, value, event.confidence});
+            ++summary.controlChanges;
+            const auto end = event.samplePosition +
+                static_cast<std::int64_t>(std::llround(event.durationSamples));
+            projected.push_back({MidiProjectionKind::ControlChange, end,
+                cfg.channel, cfg.vibratoController, 0, event.confidence});
+            ++summary.controlChanges;
+        }
+    }
+
+    std::stable_sort(projected.begin(), projected.end(),
+        [](const MidiProjectionEvent& a, const MidiProjectionEvent& b) {
+            if (a.samplePosition != b.samplePosition)
+                return a.samplePosition < b.samplePosition;
+            return priority(a.kind) < priority(b.kind);
+        });
+    output.swap(projected);
+    return true;
+}
+
+} // namespace hms::core
