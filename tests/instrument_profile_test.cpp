@@ -22,7 +22,7 @@ int main() {
         bass.routeArticulation(1)->controller != 1) return 1;
 
     bass.octaveTranspose = 1;
-    if (bass.mapNote(60, target) || bass.mapNote(48, target) || target != 60) {
+    if (bass.mapNote(60, target) || !bass.mapNote(48, target) || target != 60) {
         // 48 transposes to 60 and is valid; 60 transposes outside the range.
         return 1;
     }
