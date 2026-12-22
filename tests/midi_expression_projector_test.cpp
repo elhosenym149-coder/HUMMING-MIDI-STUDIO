@@ -75,6 +75,29 @@ int main() {
     MidiProjectionConfig invalid = config;
     invalid.pitchBendRangeSemitones = 0;
     if (MidiExpressionProjector::project(take, midi, summary, invalid)) return 1;
+    InstrumentProfile profile;
+    profile.id = "test-transposed";
+    profile.displayName = "Test Transposed Instrument";
+    profile.lowestMidiNote = 60;
+    profile.highestMidiNote = 80;
+    profile.octaveTranspose = 1;
+    profile.midiChannel = 5;
+    profile.pitchBendRangeSemitones = 12;
+    profile.supportsExpression = false;
+    if (!MidiExpressionProjector::project(take, profile, midi, summary)) return 1;
+    if (summary.notes != 1 || summary.pitchBends != 1 ||
+        summary.controlChanges != 2) return 1;
+    bool profileNote = false;
+    for (const auto& event : midi) {
+        if (event.channel != 5) return 1;
+        if (event.kind == MidiProjectionKind::NoteOn) {
+            profileNote = event.data1 == 73;
+        }
+        if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
+            return 1;
+    }
+    if (!profileNote) return 1;
+
     std::cout << "MIDI expression projection test passed\n";
     return 0;
 }
