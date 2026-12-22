@@ -14,12 +14,18 @@ enum class EventOrigin : std::uint8_t {
     Detected, Inferred, UserEdited, Imported
 };
 
+enum class ArticulationKind : std::uint16_t {
+    None = 0, Vibrato = 1, Glide = 2, Slide = 3, Trill = 4,
+    Staccato = 5, Legato = 6, Breath = 7, Percussive = 8
+};
+
 struct PerformanceEvent {
     EventKind kind{EventKind::Note};
     EventOrigin origin{EventOrigin::Detected};
     std::int64_t samplePosition{0};
     double durationSamples{0.0};
-    double pitchCents{0.0};
+    double pitchCents{0.0};       // Interpreted pitch, absolute MIDI cents.
+    double rawPitchCents{0.0};    // Uncorrected measured pitch contour.
     double value{0.0};
     double confidence{0.0};
     std::uint8_t channel{0};
@@ -29,7 +35,7 @@ struct PerformanceEvent {
     [[nodiscard]] bool isValid() const noexcept {
         return samplePosition >= 0 &&
                std::isfinite(durationSamples) && durationSamples >= 0.0 &&
-               std::isfinite(pitchCents) &&
+               std::isfinite(pitchCents) && std::isfinite(rawPitchCents) &&
                std::isfinite(value) &&
                std::isfinite(confidence) && confidence >= 0.0 && confidence <= 1.0 &&
                channel <= 15 && velocity <= 127;
@@ -50,7 +56,6 @@ struct PerformanceTake {
                            [](const PerformanceEvent& event) { return event.isValid(); });
     }
 
-    // Stable ordering preserves capture order for simultaneous events.
     bool normalize() {
         if (!isValid()) return false;
         std::stable_sort(events.begin(), events.end(),
