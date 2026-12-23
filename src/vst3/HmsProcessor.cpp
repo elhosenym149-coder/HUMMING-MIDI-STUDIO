@@ -187,6 +187,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     updateParameters(data.inputParameterChanges);
     if (midiChannel_ != previousChannel || targetInstrument_ != previousTargetInstrument) {
         closeActiveNote(events, 0);
+        // RPN pitch-bend range is channel-scoped; re-send it after changing
+        // either the MIDI channel or the selected destination profile.
+        lastSentPitchBendRange_ = 0;
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
         unvoicedFrames_ = 0;
