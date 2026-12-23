@@ -1,10 +1,19 @@
 #include "core/PerformanceCaptureWorker.h"
+#include "core/NoteSegmenter.h"
 
 #include <chrono>
 #include <cmath>
 #include <utility>
 
 namespace hms::core {
+namespace {
+void appendCompletedNotes(PreRecordSessionEngine& session, PerformanceTake& notes) {
+    for (const auto& note : notes.events) {
+        if (!session.append(note)) throw std::runtime_error("Could not append segmented note");
+    }
+    notes.events.clear();
+}
+}
 
 PerformanceCaptureWorker::~PerformanceCaptureWorker() {
     if (thread_.joinable()) {
@@ -21,15 +30,12 @@ bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
         (currentState != PerformanceCaptureWorkerState::Idle &&
          currentState != PerformanceCaptureWorkerState::Finished) ||
         !config.isValid() || !std::isfinite(sampleRate) ||
-        sampleRate < 8000.0 || sampleRate > 384000.0)
-        return false;
-
-    queue_.reset(); // previous thread is joined and producers are quiescent here.
+        sampleRate < 8000.0 || sampleRate > 384000.0) return false;
+    queue_.reset();
     producersInFlight_.store(0, std::memory_order_relaxed);
     failed_.store(false, std::memory_order_relaxed);
     result_ = {};
     state_.store(PerformanceCaptureWorkerState::Starting, std::memory_order_release);
-
     try {
         thread_ = std::thread(&PerformanceCaptureWorker::run, this, config,
                               sampleRate, std::move(takeName));
@@ -42,17 +48,13 @@ bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
 }
 
 bool PerformanceCaptureWorker::enqueue(const PerformanceEvent& event) noexcept {
-    if (state_.load(std::memory_order_acquire) !=
-        PerformanceCaptureWorkerState::Recording)
+    if (state_.load(std::memory_order_acquire) != PerformanceCaptureWorkerState::Recording)
         return false;
-
     producersInFlight_.fetch_add(1, std::memory_order_acq_rel);
-    if (state_.load(std::memory_order_acquire) !=
-        PerformanceCaptureWorkerState::Recording) {
+    if (state_.load(std::memory_order_acquire) != PerformanceCaptureWorkerState::Recording) {
         producersInFlight_.fetch_sub(1, std::memory_order_release);
         return false;
     }
-
     const bool accepted = queue_.tryPush(event);
     producersInFlight_.fetch_sub(1, std::memory_order_release);
     return accepted;
@@ -62,82 +64,79 @@ bool PerformanceCaptureWorker::stop(PreRecordSessionResult& result) {
     auto current = state_.load(std::memory_order_acquire);
     while (current == PerformanceCaptureWorkerState::Starting ||
            current == PerformanceCaptureWorkerState::Recording) {
-        if (state_.compare_exchange_weak(
-                current, PerformanceCaptureWorkerState::Stopping,
-                std::memory_order_acq_rel, std::memory_order_acquire))
-            break;
+        if (state_.compare_exchange_weak(current, PerformanceCaptureWorkerState::Stopping,
+                std::memory_order_acq_rel, std::memory_order_acquire)) break;
     }
-
     if (!thread_.joinable()) return false;
-
-    // Stop is called off the audio thread. Close the producer gate and wait for
-    // any enqueue already in flight before allowing the worker to drain/finish.
     while (producersInFlight_.load(std::memory_order_acquire) != 0)
         std::this_thread::yield();
-
     thread_.join();
-    if (state_.load(std::memory_order_acquire) !=
-            PerformanceCaptureWorkerState::Finished ||
-        failed_.load(std::memory_order_acquire))
-        return false;
-
+    if (state_.load(std::memory_order_acquire) != PerformanceCaptureWorkerState::Finished ||
+        failed_.load(std::memory_order_acquire)) return false;
     result = std::move(result_);
     return true;
 }
 
-void PerformanceCaptureWorker::run(PreRecordSessionConfig config,
-                                   double sampleRate,
+void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleRate,
                                    std::string takeName) noexcept {
     try {
         PreRecordSessionEngine session;
-        if (!session.prepare(config, sampleRate, std::move(takeName)) ||
-            !session.start()) {
+        if (!session.prepare(config, sampleRate, std::move(takeName)) || !session.start()) {
             failed_.store(true, std::memory_order_release);
-            state_.store(PerformanceCaptureWorkerState::Finished,
-                         std::memory_order_release);
+            state_.store(PerformanceCaptureWorkerState::Finished, std::memory_order_release);
             return;
         }
+        NoteSegmenter::Config segmentConfig{};
+        segmentConfig.releaseSamples = static_cast<std::int64_t>(sampleRate * 0.08);
+        segmentConfig.minimumNoteSamples = static_cast<std::int64_t>(sampleRate * 0.04);
+        NoteSegmenter segmenter(segmentConfig);
+        PerformanceTake completedNotes;
+        completedNotes.sampleRate = sampleRate;
+
+        auto consume = [&](const PerformanceEvent& event) {
+            if (!session.append(event)) {
+                failed_.store(true, std::memory_order_relaxed);
+                return;
+            }
+            if (event.kind != EventKind::Pitch) return;
+            hms::dsp::PitchEstimate estimate{};
+            estimate.voiced = event.confidence >= segmentConfig.minimumConfidence;
+            estimate.frequencyHz = 440.0 * std::pow(2.0, (event.pitchCents - 6900.0) / 1200.0);
+            estimate.confidence = event.confidence;
+            estimate.rms = event.rms;
+            if (segmenter.push(estimate, event.samplePosition, completedNotes))
+                appendCompletedNotes(session, completedNotes);
+        };
 
         auto expected = PerformanceCaptureWorkerState::Starting;
-        (void)state_.compare_exchange_strong(
-            expected, PerformanceCaptureWorkerState::Recording,
-            std::memory_order_acq_rel, std::memory_order_acquire);
-
+        (void)state_.compare_exchange_strong(expected, PerformanceCaptureWorkerState::Recording,
+                std::memory_order_acq_rel, std::memory_order_acquire);
         for (;;) {
             bool consumedAny = false;
             PerformanceEvent event{};
             while (queue_.tryPop(event)) {
                 consumedAny = true;
-                if (!session.append(event))
-                    failed_.store(true, std::memory_order_relaxed);
+                consume(event);
             }
-
-            if (state_.load(std::memory_order_acquire) ==
-                    PerformanceCaptureWorkerState::Stopping &&
+            if (state_.load(std::memory_order_acquire) == PerformanceCaptureWorkerState::Stopping &&
                 producersInFlight_.load(std::memory_order_acquire) == 0) {
                 if (!queue_.tryPop(event)) break;
-                if (!session.append(event))
-                    failed_.store(true, std::memory_order_relaxed);
+                consume(event);
                 continue;
             }
-
-            if (!consumedAny)
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            if (!consumedAny) std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
-
+        (void)segmenter.flush(completedNotes);
+        appendCompletedNotes(session, completedNotes);
         PreRecordSessionResult completed;
-        if (!session.finish(completed)) {
-            failed_.store(true, std::memory_order_release);
-        } else {
+        if (!session.finish(completed)) failed_.store(true, std::memory_order_release);
+        else {
             completed.droppedEventCount = queue_.droppedEvents();
             result_ = std::move(completed);
         }
     } catch (...) {
         failed_.store(true, std::memory_order_release);
     }
-
-    state_.store(PerformanceCaptureWorkerState::Finished,
-                 std::memory_order_release);
+    state_.store(PerformanceCaptureWorkerState::Finished, std::memory_order_release);
 }
-
 } // namespace hms::core

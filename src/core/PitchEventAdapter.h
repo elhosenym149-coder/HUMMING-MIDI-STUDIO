@@ -31,6 +31,7 @@ public:
         event.pitchCents = 6900.0 + 1200.0 * std::log2(estimate.frequencyHz / 440.0);
         event.value = estimate.frequencyHz;
         event.confidence = estimate.confidence;
+        event.rms = estimate.rms;
         return take.append(event);
     }
 };

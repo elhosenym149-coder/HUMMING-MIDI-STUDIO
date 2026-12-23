@@ -128,7 +128,8 @@ if(BUILD_TESTING)
         tests/performance_capture_worker_test.cpp
         src/core/PerformanceCaptureWorker.cpp
         src/core/PreRecordSessionEngine.cpp
-        src/core/PerformanceQuantizer.cpp)
+        src/core/PerformanceQuantizer.cpp
+        src/core/NoteSegmenter.cpp)
     target_include_directories(hms_performance_capture_worker_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_features(hms_performance_capture_worker_test PRIVATE cxx_std_17)
     target_link_libraries(hms_performance_capture_worker_test PRIVATE Threads::Threads)

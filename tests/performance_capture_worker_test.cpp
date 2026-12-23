@@ -72,6 +72,39 @@ int main() {
     assert(result.rawTake.events[1].samplePosition == 2500);
     assert(result.droppedEventCount == 0);
 
+    // A stream of pitch frames is segmented into note events on the worker.
+    assert(worker.start(config, 48000.0, "Pitch take"));
+    for (int i = 0; i < 1000 && worker.state() == PerformanceCaptureWorkerState::Starting; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    assert(worker.state() == PerformanceCaptureWorkerState::Recording);
+    for (std::int64_t position = 0; position <= 6000; position += 512) {
+        PerformanceEvent frame{};
+        frame.kind = EventKind::Pitch;
+        frame.samplePosition = position;
+        frame.pitchCents = 6900.0;
+        frame.rawPitchCents = 6900.0;
+        frame.confidence = 0.95;
+        frame.rms = 0.15;
+        assert(worker.enqueue(frame));
+    }
+    PerformanceEvent silence{};
+    silence.kind = EventKind::Pitch;
+    silence.samplePosition = 11000;
+    silence.confidence = 0.0;
+    silence.rms = 0.0;
+    assert(worker.enqueue(silence));
+    PreRecordSessionResult pitchResult;
+    assert(worker.stop(pitchResult));
+    bool foundSegmentedNote = false;
+    for (const auto& event : pitchResult.rawTake.events) {
+        if (event.kind == EventKind::Note) {
+            foundSegmentedNote = true;
+            assert(event.durationSamples >= 1900.0);
+            assert(event.pitchCents > 6890.0 && event.pitchCents < 6910.0);
+        }
+    }
+    assert(foundSegmentedNote);
+
     assert(worker.start(config, 44100.0, "Second take"));
     for (int i = 0; i < 1000 &&
          worker.state() == PerformanceCaptureWorkerState::Starting; ++i)

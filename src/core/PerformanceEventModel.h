@@ -40,6 +40,7 @@ struct PerformanceEvent {
     double rawPitchCents{0.0};
     double value{0.0};
     double confidence{0.0};
+    double rms{0.0}; // Pitch-frame RMS, separate from event value.
     std::uint8_t channel{0};
     std::uint8_t velocity{0};
     std::uint16_t articulation{0};
@@ -51,6 +52,7 @@ struct PerformanceEvent {
                std::isfinite(rawPitchCents) &&
                std::isfinite(value) &&
                std::isfinite(confidence) && confidence >= 0.0 && confidence <= 1.0 &&
+               std::isfinite(rms) && rms >= 0.0 &&
                channel <= 15 && velocity <= 127;
     }
 };
