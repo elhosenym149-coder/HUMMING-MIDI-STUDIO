@@ -74,6 +74,15 @@ int main() {
     assert(tripletSummary.quantizedOnsets >= 1);
     assert(tripletOutput.events[0].samplePosition == 0);
 
+    // Sixteenth-note triplet grid is also accepted.
+    options.gridDenominator = 24;
+    PerformanceTake sixteenthTripletOutput;
+    PerformanceQuantizeSummary sixteenthTripletSummary;
+    assert(PerformanceQuantizer::apply(take, options, sixteenthTripletOutput,
+                                       sixteenthTripletSummary));
+    assert(sixteenthTripletSummary.quantizedOnsets >= 1);
+    assert(sixteenthTripletOutput.events[0].samplePosition == 0);
+
     options.gridDenominator = 16;
     options.tempoBpm = 0.0;
     PerformanceTake unchanged = output;
