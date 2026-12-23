@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <limits>
 
 using namespace hms::core;
 
@@ -104,6 +105,60 @@ int main() {
     assert(PerformanceQuantizer::apply(swingTake, options, swingOutput, swingSummary));
     assert(swingOutput.events[0].samplePosition == 7200);
     assert(swingSummary.quantizedOnsets == 1);
+
+    // A note can be shifted safely while an expression event inside it
+    // would overflow when it follows the same positive timing correction.
+    // Reject the whole refinement and leave both output and summary untouched.
+    PerformanceTake overflowTake;
+    overflowTake.sampleRate = 384000.0;
+    const auto maxSample = std::numeric_limits<std::int64_t>::max();
+    PerformanceEvent edgeNote{};
+    edgeNote.kind = EventKind::Note;
+    edgeNote.samplePosition = maxSample - 1200000;
+    edgeNote.durationSamples = 1150000.0;
+    edgeNote.pitchCents = 6000.0;
+    edgeNote.confidence = 0.99;
+    assert(overflowTake.append(edgeNote));
+    PerformanceEvent edgePitch{};
+    edgePitch.kind = EventKind::Pitch;
+    edgePitch.samplePosition = maxSample - 100000;
+    edgePitch.pitchCents = 6025.0;
+    edgePitch.confidence = 0.99;
+    assert(overflowTake.append(edgePitch));
+
+    options.tempoBpm = 20.0;
+    options.gridDenominator = 4;
+    options.strength = 1.0;
+    options.toleranceGridFraction = 0.5;
+    options.swing = 0.0;
+    PerformanceTake overflowOutput = overflowTake;
+    PerformanceQuantizeSummary overflowSummary{};
+    overflowSummary.quantizedOnsets = 77;
+    assert(!PerformanceQuantizer::apply(overflowTake, options,
+                                        overflowOutput, overflowSummary));
+    assert(overflowOutput.events[0].samplePosition ==
+           overflowTake.events[0].samplePosition);
+    assert(overflowOutput.events[1].samplePosition ==
+           overflowTake.events[1].samplePosition);
+    assert(overflowSummary.quantizedOnsets == 77);
+
+    // Huge subdivision indices cannot be represented exactly as doubles.
+    // The quantizer must fail closed rather than risk an invalid integer cast.
+    PerformanceTake hugeTake;
+    hugeTake.sampleRate = 8000.0;
+    PerformanceEvent hugeNote{};
+    hugeNote.kind = EventKind::Note;
+    hugeNote.samplePosition = maxSample;
+    hugeNote.durationSamples = 1000.0;
+    hugeNote.pitchCents = 6000.0;
+    hugeNote.confidence = 0.99;
+    assert(hugeTake.append(hugeNote));
+    options.tempoBpm = 300.0;
+    options.gridDenominator = 32;
+    PerformanceTake hugeOutput;
+    PerformanceQuantizeSummary hugeSummary;
+    assert(!PerformanceQuantizer::apply(hugeTake, options,
+                                        hugeOutput, hugeSummary));
 
     options.swing = 0.0;
     options.tempoBpm = 0.0;

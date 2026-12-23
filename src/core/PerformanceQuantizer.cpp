@@ -33,21 +33,58 @@ bool validOptions(const PerformanceTake& take,
         options.graceNoteMinimumGridFraction >= 0.0 &&
         options.graceNoteMinimumGridFraction <= 1.0;
 }
-double nearestGrid(double position, double grid, double swing) {
-    const auto base = static_cast<std::int64_t>(std::floor(position / grid));
-    double best = 0.0;
+// Keep the exclusive upper bound exact: double(INT64_MAX) rounds to 2^63.
+constexpr double kInt64UpperExclusive = 9223372036854775808.0;
+constexpr double kLargestExactInteger = 9007199254740991.0;
+
+bool nearestGrid(double position, double grid, double swing, double& best) {
+    const double base = std::floor(position / grid);
+    // Beyond 2^53, a double cannot represent every subdivision index exactly.
+    // Reject rather than silently choosing the wrong swing parity or grid slot.
+    if (!std::isfinite(base) || base < 0.0 || base > kLargestExactInteger)
+        return false;
+
     double distance = std::numeric_limits<double>::max();
-    for (std::int64_t index = std::max<std::int64_t>(0, base - 1);
-         index <= base + 2; ++index) {
-        const double target = static_cast<double>(index) * grid +
-            ((index & 1) ? swing * grid : 0.0);
+    bool found = false;
+    for (int offset = -1; offset <= 2; ++offset) {
+        const double index = base + static_cast<double>(offset);
+        if (index < 0.0) continue;
+        double target = index * grid;
+        if (std::fmod(index, 2.0) >= 1.0) target += swing * grid;
+        if (!std::isfinite(target) || target < 0.0 ||
+            target >= kInt64UpperExclusive)
+            continue;
         const double candidateDistance = std::abs(position - target);
         if (candidateDistance < distance) {
             distance = candidateDistance;
             best = target;
+            found = true;
         }
     }
-    return best;
+    return found;
+}
+
+bool roundedInt64(double value, std::int64_t& result) {
+    if (!std::isfinite(value) || value < -kInt64UpperExclusive ||
+        value >= kInt64UpperExclusive)
+        return false;
+    const double rounded = std::round(value);
+    if (rounded < -kInt64UpperExclusive || rounded >= kInt64UpperExclusive)
+        return false;
+    result = static_cast<std::int64_t>(rounded);
+    return true;
+}
+
+bool addShift(std::int64_t position, std::int64_t delta,
+              std::int64_t& shifted) {
+    const auto maximum = std::numeric_limits<std::int64_t>::max();
+    if (delta > 0 && position > maximum - delta) return false;
+    if (delta < 0) {
+        const auto magnitude = static_cast<std::uint64_t>(-(delta + 1)) + 1U;
+        if (magnitude > static_cast<std::uint64_t>(position)) return false;
+    }
+    shifted = position + delta;
+    return shifted >= 0;
 }
 }
 
@@ -74,8 +111,10 @@ bool PerformanceQuantizer::apply(
             ++local.preservedGraceNotes;
             continue;
         }
-        const double target = nearestGrid(static_cast<double>(event.samplePosition),
-                                          grid, options.swing);
+        double target = 0.0;
+        if (!nearestGrid(static_cast<double>(event.samplePosition), grid,
+                         options.swing, target))
+            return false;
         const double rawDelta = target - static_cast<double>(event.samplePosition);
         if (std::abs(rawDelta) > grid * options.toleranceGridFraction) {
             ++local.preservedOutsideTolerance;
@@ -83,15 +122,14 @@ bool PerformanceQuantizer::apply(
         }
         const double adjusted = rawDelta * options.strength;
         if (std::abs(adjusted) < 0.5) continue;
-        const auto delta = static_cast<std::int64_t>(std::llround(adjusted));
-        if (event.durationSamples > static_cast<double>(std::numeric_limits<std::int64_t>::max()))
+        std::int64_t delta = 0;
+        if (!roundedInt64(adjusted, delta)) return false;
+        std::int64_t duration = 0;
+        if (!roundedInt64(event.durationSamples, duration)) continue;
+        std::int64_t shiftedStart = 0;
+        if (event.samplePosition > std::numeric_limits<std::int64_t>::max() - duration ||
+            !addShift(event.samplePosition, delta, shiftedStart))
             continue;
-        const auto duration = static_cast<std::int64_t>(std::llround(event.durationSamples));
-        if (event.samplePosition > std::numeric_limits<std::int64_t>::max() - duration)
-            continue;
-        if (delta > 0 && event.samplePosition > std::numeric_limits<std::int64_t>::max() - delta)
-            continue;
-        if (event.samplePosition + delta < 0) continue;
         const auto end = event.samplePosition + duration;
         shifts.push_back({event.samplePosition, end, delta});
         local.maximumShiftSamples = std::max(local.maximumShiftSamples,
@@ -113,13 +151,21 @@ bool PerformanceQuantizer::apply(
             });
         if (shift != shifts.end() &&
             event.kind != EventKind::Note && event.kind != EventKind::PercussionHit) {
-            event.samplePosition += shift->delta;
+            std::int64_t shiftedPosition = 0;
+            if (!addShift(event.samplePosition, shift->delta, shiftedPosition))
+                return false;
+            event.samplePosition = shiftedPosition;
             ++local.shiftedExpressionEvents;
         } else if (event.kind == EventKind::Note ||
                    event.kind == EventKind::PercussionHit) {
             const auto own = std::find_if(shifts.begin(), shifts.end(),
                 [&](const NoteShift& note) { return note.start == event.samplePosition; });
-            if (own != shifts.end()) event.samplePosition += own->delta;
+            if (own != shifts.end()) {
+                std::int64_t shiftedPosition = 0;
+                if (!addShift(event.samplePosition, own->delta, shiftedPosition))
+                    return false;
+                event.samplePosition = shiftedPosition;
+            }
         }
     }
     if (!refined.normalize()) return false;
