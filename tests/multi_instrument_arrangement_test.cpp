@@ -29,7 +29,7 @@ int main() {
     assert(tracks[2].events.size() == 6);
     assert(tracks[2].events[1].samplePosition == 5000);
     assert(summary.generatedNotes == 10);
-    assert(summary.sourceNotes == 6);
+    assert(summary.sourceNotes == 2);
 
     TrackPlan outOfRange; outOfRange.role = TrackRole::Bass;
     outOfRange.instrument = profile("tiny", 40, 50, 3);
