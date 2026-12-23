@@ -59,8 +59,11 @@ int main() {
     data.numOutputs = 1;
     data.outputs = &output;
     data.outputEvents = &events;
+    ParameterChanges statusOutput(4);
+    data.outputParameterChanges = &statusOutput;
 
     bool sawNoteOn = false;
+    bool sawVirtualMidiOffStatus = false;
     bool sawNoteOff = false;
     bool sawPitchBend = false;
     bool sawPitchBendRangeRpn = false;
@@ -86,6 +89,19 @@ int main() {
         if (processor.process(data) != kResultOk) {
             std::cerr << "Processor rejected an audio block\n";
             return 1;
+        }
+        if (blockStart == 0) {
+            auto* statusQueue = statusOutput.getParameterData(0);
+            Steinberg::Vst::ParamValue statusValue = -1.0;
+            Steinberg::int32 statusPoint = 0;
+            Steinberg::int32 statusOffset = -1;
+            if (statusQueue != nullptr && statusQueue->getParameterId() ==
+                    hms::vst3::kVirtualMidiStatusParameter &&
+                statusQueue->getPoint(0, statusOffset, statusValue) == kResultTrue &&
+                statusOffset == 0 && std::abs(statusValue) < 1.0e-9) {
+                sawVirtualMidiOffStatus = true;
+            }
+            data.outputParameterChanges = nullptr;
         }
 
         for (int i = 0; i < blockSize; ++i) {
@@ -138,6 +154,10 @@ int main() {
 
     processor.setActive(false);
 
+    if (!sawVirtualMidiOffStatus) {
+        std::cerr << "Virtual MIDI status parameter did not report Off when disabled\n";
+        return 1;
+    }
     if (!sawNoteOn || !sawNoteOff || !sawPitchBend || !sawPitchBendRangeRpn ||
         !sawBendImmediatelyBeforeFirstNoteOn || noteOnCount != 1 || noteOffCount != 1) {
         std::cerr << "Expected one MIDI note-on/off, pitch bend, and pitch-bend-range RPN; "
