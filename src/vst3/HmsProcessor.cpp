@@ -197,35 +197,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     // A channel change must terminate the previous note on its original channel.
     // Otherwise a held note can remain stuck in the destination instrument while
     // subsequent events are sent to the newly selected channel.
-    const int previousChannel = midiChannel_;
-    const int previousTargetInstrument = targetInstrument_;
-    const int previousInputMode = inputMode_;
-    updateParameters(data.inputParameterChanges);
-    if (inputMode_ != previousInputMode) {
-        closeActiveNote(events, 0);
-        pitchTracker_.reset();
-        percussionDetector_.reset();
-        percussionNoteSamplesRemaining_ = 0;
-        switch (inputMode_) {
-        case 1: pitchTracker_.setFrequencyRange(70.0, 650.0); break;
-        case 2: pitchTracker_.setFrequencyRange(65.0, 1100.0); break;
-        case 3: pitchTracker_.setFrequencyRange(50.0, 1500.0); break;
-        case 5: pitchTracker_.setFrequencyRange(50.0, 1500.0); break;
-        default: pitchTracker_.setFrequencyRange(80.0, 800.0); break;
-        }
-        candidateNote_ = -1;
-        candidateNoteFrames_ = 0;
-        unvoicedFrames_ = 0;
-    }
-    if (midiChannel_ != previousChannel || targetInstrument_ != previousTargetInstrument) {
-        closeActiveNote(events, 0);
-        // RPN pitch-bend range is channel-scoped; re-send it after changing
-        // either the MIDI channel or the selected destination profile.
-        lastSentPitchBendRange_ = 0;
-        candidateNote_ = -1;
-        candidateNoteFrames_ = 0;
-        unvoicedFrames_ = 0;
-    }
+    parameterPointCursors_.fill(0);
     if (bypass_) {
         closeActiveNote(events, 0);
         resetTracker();
@@ -259,7 +231,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     if (data.symbolicSampleSize == Steinberg::Vst::kSample32) {
         const auto* samples = data.inputs[0].channelBuffers32[0];
         if (samples != nullptr) {
-            if (!bypass_) processFloat(samples, data.numSamples, events);
+            processFloat(samples, data.numSamples, events, data.inputParameterChanges);
             if (data.numOutputs > 0 && data.outputs != nullptr &&
                 data.outputs[0].numChannels > 0 &&
                 data.outputs[0].channelBuffers32[0] != nullptr) {
@@ -274,7 +246,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     } else if (data.symbolicSampleSize == Steinberg::Vst::kSample64) {
         const auto* samples = data.inputs[0].channelBuffers64[0];
         if (samples != nullptr) {
-            if (!bypass_) processDouble(samples, data.numSamples, events);
+            processDouble(samples, data.numSamples, events, data.inputParameterChanges);
             if (data.numOutputs > 0 && data.outputs != nullptr &&
                 data.outputs[0].numChannels > 0 &&
                 data.outputs[0].channelBuffers64[0] != nullptr) {
@@ -291,16 +263,20 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
 }
 
 void HmsProcessor::processFloat(const float* samples, Steinberg::int32 count,
-                                Steinberg::Vst::IEventList* events) {
+                                Steinberg::Vst::IEventList* events,
+                                Steinberg::Vst::IParameterChanges* changes) {
     for (Steinberg::int32 i = 0; i < count; ++i) {
-        processSample(static_cast<double>(samples[i]), i, events);
+        updateParametersAtOffset(changes, i, events);
+        if (!bypass_) processSample(static_cast<double>(samples[i]), i, events);
     }
 }
 
 void HmsProcessor::processDouble(const double* samples, Steinberg::int32 count,
-                                 Steinberg::Vst::IEventList* events) {
+                                 Steinberg::Vst::IEventList* events,
+                                 Steinberg::Vst::IParameterChanges* changes) {
     for (Steinberg::int32 i = 0; i < count; ++i) {
-        processSample(samples[i], i, events);
+        updateParametersAtOffset(changes, i, events);
+        if (!bypass_) processSample(samples[i], i, events);
     }
 }
 
@@ -427,20 +403,31 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     emitPitchBend(events, sampleOffset, activeNote_, targetFrequency);
 }
 
-void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept {
+void HmsProcessor::updateParametersAtOffset(
+    Steinberg::Vst::IParameterChanges* changes, Steinberg::int32 offset,
+    Steinberg::Vst::IEventList* events) noexcept {
     if (changes == nullptr) return;
-    const Steinberg::int32 count = changes->getParameterCount();
-    for (Steinberg::int32 i = 0; i < count; ++i) {
+    const auto queueCount = std::min<Steinberg::int32>(
+        changes->getParameterCount(), static_cast<Steinberg::int32>(parameterPointCursors_.size()));
+    for (Steinberg::int32 i = 0; i < queueCount; ++i) {
         auto* queue = changes->getParameterData(i);
-        if (queue == nullptr || queue->getPointCount() < 1) continue;
-        Steinberg::Vst::ParamValue value = 0.0;
-        Steinberg::int32 sampleOffset = 0;
-        for (Steinberg::int32 point = 0; point < queue->getPointCount(); ++point) {
-            if (queue->getPoint(point, sampleOffset, value) != Steinberg::kResultTrue) {
+        if (queue == nullptr) continue;
+        auto& cursor = parameterPointCursors_[static_cast<std::size_t>(i)];
+        while (cursor < queue->getPointCount()) {
+            Steinberg::Vst::ParamValue value = 0.0;
+            Steinberg::int32 sampleOffset = 0;
+            if (queue->getPoint(cursor, sampleOffset, value) != Steinberg::kResultTrue) {
+                ++cursor;
                 continue;
             }
-            (void)sampleOffset;
+            if (sampleOffset > offset) break;
+            ++cursor;
             value = std::clamp(value, 0.0, 1.0);
+            const int oldMode = inputMode_;
+            const int oldChannel = midiChannel_;
+            const int oldTarget = targetInstrument_;
+            const int oldBendRange = pitchBendRangeSemitones_;
+            const bool oldBypass = bypass_;
             switch (queue->getParameterId()) {
             case kMaqamParameter:
                 maqamIndex_ = static_cast<int>(std::lround(value * 7.0));
@@ -481,7 +468,44 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
                 activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
                 break;
             default:
-                break;
+                continue;
+            }
+
+            const auto eventOffset = std::max<Steinberg::int32>(0, sampleOffset);
+            if (inputMode_ != oldMode) {
+                closeActiveNote(events, eventOffset);
+                pitchTracker_.reset();
+                percussionDetector_.reset();
+                percussionNoteSamplesRemaining_ = 0;
+                switch (inputMode_) {
+                case 1: pitchTracker_.setFrequencyRange(70.0, 650.0); break;
+                case 2: pitchTracker_.setFrequencyRange(65.0, 1100.0); break;
+                case 3: pitchTracker_.setFrequencyRange(50.0, 1500.0); break;
+                case 5: pitchTracker_.setFrequencyRange(50.0, 1500.0); break;
+                default: pitchTracker_.setFrequencyRange(80.0, 800.0); break;
+                }
+                candidateNote_ = -1;
+                candidateNoteFrames_ = 0;
+                unvoicedFrames_ = 0;
+            }
+            if (midiChannel_ != oldChannel || targetInstrument_ != oldTarget) {
+                closeActiveNote(events, eventOffset);
+                lastSentPitchBendRange_ = 0;
+                candidateNote_ = -1;
+                candidateNoteFrames_ = 0;
+                unvoicedFrames_ = 0;
+            }
+            if (pitchBendRangeSemitones_ != oldBendRange) lastSentPitchBendRange_ = 0;
+            if (!oldBypass && bypass_) {
+                closeActiveNote(events, eventOffset);
+                resetTracker();
+            }
+            const auto* profile = activeInstrumentProfile();
+            const bool supportsBend = profile == nullptr || profile->supportsPitchBend;
+            if (!bypass_ && inputMode_ != 4 && supportsBend && events != nullptr &&
+                lastSentPitchBendRange_ != pitchBendRangeSemitones_) {
+                emitPitchBendRange(events, eventOffset);
+                lastSentPitchBendRange_ = pitchBendRangeSemitones_;
             }
         }
     }
