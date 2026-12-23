@@ -171,6 +171,15 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     virtualMidi->appendString(STR16("On"));
     virtualMidi->setNormalized(0.0);
     parameters.addParameter(virtualMidi);
+
+    auto* virtualMidiStatus = new Steinberg::Vst::StringListParameter(
+        STR16("Virtual MIDI Status"), kVirtualMidiStatusParameter);
+    virtualMidiStatus->appendString(STR16("Off"));
+    virtualMidiStatus->appendString(STR16("Searching for HMS Virtual MIDI"));
+    virtualMidiStatus->appendString(STR16("Connected"));
+    virtualMidiStatus->getInfo().flags |= Steinberg::Vst::ParameterInfo::kIsReadOnly;
+    virtualMidiStatus->setNormalized(0.0);
+    parameters.addParameter(virtualMidiStatus);
     return Steinberg::kResultOk;
 }
 
