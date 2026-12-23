@@ -74,3 +74,5 @@ The user can choose whether the take follows the DAW transport or HMS's own reco
 ## Implemented quantize subdivisions
 
 The worker-side soft quantizer and pre-record configuration validator accept straight grids (quarter, eighth, sixteenth and 32nd) plus triplet grids (eighth-note triplets and sixteenth-note triplets). The triplet subdivisions are encoded as denominators 12 and 24 respectively, using one quarter-note duration divided into that many equal subdivisions per four quarter-note beats. Native tests cover both session validation and actual quantizer output. This is algorithm/configuration support only; a pre-record UI and capture-lifecycle hookup remain outstanding.
+
+The quantizer regression suite also checks that swing delays odd subdivision slots (rather than applying a straight-grid snap), while preserving the non-destructive source take. The swing regression is included in the current CI run; it is not counted as passing until that run completes.
