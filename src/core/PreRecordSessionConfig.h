@@ -58,7 +58,8 @@ struct PreRecordSessionConfig {
             !std::isfinite(quantize.strength) || quantize.strength < 0.0 ||
             quantize.strength > 1.0 ||
             !(quantize.gridDenominator == 4 || quantize.gridDenominator == 8 ||
-              quantize.gridDenominator == 16 || quantize.gridDenominator == 32) ||
+              quantize.gridDenominator == 12 || quantize.gridDenominator == 16 ||
+              quantize.gridDenominator == 24 || quantize.gridDenominator == 32) ||
             !std::isfinite(quantize.toleranceGridFraction) ||
             quantize.toleranceGridFraction < 0.0 || quantize.toleranceGridFraction > 0.5 ||
             !std::isfinite(quantize.swing) || quantize.swing < 0.0 || quantize.swing > 0.33 ||
