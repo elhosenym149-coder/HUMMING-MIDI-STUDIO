@@ -15,6 +15,7 @@ public:
     VirtualMidiOutput& operator=(const VirtualMidiOutput&) = delete;
     static std::vector<std::wstring> deviceNames();
     static bool isSupported() noexcept;
+    static bool encodeShortMessage(const hms::core::MidiProjectionEvent& event, std::uint32_t& packed) noexcept;
     bool openByName(const std::wstring& name, std::wstring& error);
     bool openDevice(std::uint32_t deviceIndex, std::wstring& error);
     void close() noexcept;
