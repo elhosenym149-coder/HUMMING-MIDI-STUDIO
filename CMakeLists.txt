@@ -34,7 +34,8 @@ target_include_directories(hms_virtual_midi_output PUBLIC ${CMAKE_CURRENT_SOURCE
 target_compile_features(hms_virtual_midi_output PUBLIC cxx_std_17)
 target_link_libraries(hms_virtual_midi_output PUBLIC Threads::Threads)
 set_target_properties(hms_virtual_midi_output PROPERTIES
-    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+    POSITION_INDEPENDENT_CODE ON)
 if(WIN32)
     target_link_libraries(hms_virtual_midi_output PRIVATE winmm)
 endif()
