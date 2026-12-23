@@ -59,9 +59,9 @@ struct TimedMidi {
 std::uint8_t eventPriority(MidiProjectionKind kind) {
     switch (kind) {
     case MidiProjectionKind::NoteOff: return 0;
-    case MidiProjectionKind::PitchBend: return 1;
-    case MidiProjectionKind::ControlChange: return 2;
-    case MidiProjectionKind::NoteOn: return 3;
+    case MidiProjectionKind::PitchBend: return 2;
+    case MidiProjectionKind::ControlChange: return 3;
+    case MidiProjectionKind::NoteOn: return 4;
     }
     return 4;
 }
@@ -180,7 +180,7 @@ bool StandardMidiFileWriter::encode(
                 {ch, 101, 127}, {ch, 100, 127}
             };
             for (const auto& cc : rpn)
-                events.push_back({0, cc[0], cc[1], cc[2], 3, 2});
+                events.push_back({0, cc[0], cc[1], cc[2], 3, 1});
         }
 
         std::stable_sort(events.begin(), events.end(),
