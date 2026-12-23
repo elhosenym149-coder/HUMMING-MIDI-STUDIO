@@ -22,6 +22,8 @@ void PercussionOnsetDetector::reset() noexcept {
     midEnergy_ = 0.0;
     highEnergy_ = 0.0;
     cooldownSamples_ = 0;
+    pendingSamples_ = 0;
+    onsetPending_ = false;
     armed_ = true;
 }
 
@@ -50,8 +52,18 @@ bool PercussionOnsetDetector::pushSample(double sample, PercussionHit& hit) noex
     if (fastEnergy_ < releaseThreshold) armed_ = true;
 
     const double onsetThreshold = std::max(8.0e-5, slowEnergy_ * 3.0);
-    if (!armed_ || cooldownSamples_ != 0 || fastEnergy_ < onsetThreshold)
+    if (!onsetPending_) {
+        if (!armed_ || cooldownSamples_ != 0 || fastEnergy_ < onsetThreshold)
+            return false;
+        // Wait briefly for the low/mid/high energy estimates to settle before
+        // assigning a drum class; this avoids classifying every transient as a hat.
+        onsetPending_ = true;
+        pendingSamples_ = static_cast<std::size_t>(sampleRateHz_ * 0.008);
+        armed_ = false;
         return false;
+    }
+    if (pendingSamples_ > 0 && --pendingSamples_ > 0) return false;
+    onsetPending_ = false;
 
     const double bandTotal = lowEnergy_ + midEnergy_ + highEnergy_ + 1.0e-12;
     const double lowRatio = lowEnergy_ / bandTotal;
