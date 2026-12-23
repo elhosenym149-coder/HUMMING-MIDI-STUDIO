@@ -33,6 +33,40 @@ bool VirtualMidiOutput::isSupported() noexcept {
     return false;
 #endif
 }
+bool VirtualMidiOutput::encodeShortMessage(
+    const hms::core::MidiProjectionEvent& event, std::uint32_t& packed) noexcept {
+    using Kind = hms::core::MidiProjectionKind;
+    if (event.channel > 15 || event.data1 > 127 || event.data2 > 16383) return false;
+    std::uint8_t status = 0;
+    std::uint8_t first = event.data1;
+    std::uint8_t second = 0;
+    switch (event.kind) {
+    case Kind::NoteOn:
+        if (event.data2 > 127) return false;
+        status = static_cast<std::uint8_t>(0x90 | event.channel);
+        second = static_cast<std::uint8_t>(event.data2);
+        break;
+    case Kind::NoteOff:
+        if (event.data2 > 127) return false;
+        status = static_cast<std::uint8_t>(0x80 | event.channel);
+        second = static_cast<std::uint8_t>(event.data2);
+        break;
+    case Kind::ControlChange:
+        if (event.data2 > 127) return false;
+        status = static_cast<std::uint8_t>(0xB0 | event.channel);
+        second = static_cast<std::uint8_t>(event.data2);
+        break;
+    case Kind::PitchBend:
+        status = static_cast<std::uint8_t>(0xE0 | event.channel);
+        first = static_cast<std::uint8_t>(event.data2 & 0x7F);
+        second = static_cast<std::uint8_t>((event.data2 >> 7) & 0x7F);
+        break;
+    }
+    packed = static_cast<std::uint32_t>(status) |
+        (static_cast<std::uint32_t>(first) << 8) |
+        (static_cast<std::uint32_t>(second) << 16);
+    return true;
+}
 std::vector<std::wstring> VirtualMidiOutput::deviceNames() {
     std::vector<std::wstring> names;
 #ifdef _WIN32
@@ -102,36 +136,16 @@ bool VirtualMidiOutput::isOpen() const noexcept {
 #endif
 }
 bool VirtualMidiOutput::send(const hms::core::MidiProjectionEvent& event, std::wstring& error) {
-    using Kind = hms::core::MidiProjectionKind;
-    if (event.channel > 15 || event.data1 > 127 || event.data2 > 16383) {
-        error = L"Invalid MIDI channel or data value."; return false;
-    }
-    std::uint8_t status = 0, first = event.data1, second = 0;
-    switch (event.kind) {
-    case hms::core::MidiProjectionKind::NoteOn:
-        if (event.data2 > 127) { error = L"Note velocity must be 0..127."; return false; }
-        status = static_cast<std::uint8_t>(0x90 | event.channel);
-        second = static_cast<std::uint8_t>(event.data2); break;
-    case hms::core::MidiProjectionKind::NoteOff:
-        if (event.data2 > 127) { error = L"Note-off velocity must be 0..127."; return false; }
-        status = static_cast<std::uint8_t>(0x80 | event.channel);
-        second = static_cast<std::uint8_t>(event.data2); break;
-    case hms::core::MidiProjectionKind::ControlChange:
-        if (event.data2 > 127) { error = L"Controller value must be 0..127."; return false; }
-        status = static_cast<std::uint8_t>(0xB0 | event.channel);
-        second = static_cast<std::uint8_t>(event.data2); break;
-    case Kind::PitchBend:
-        status = static_cast<std::uint8_t>(0xE0 | event.channel);
-        first = static_cast<std::uint8_t>(event.data2 & 0x7F);
-        second = static_cast<std::uint8_t>((event.data2 >> 7) & 0x7F); break;
+    std::uint32_t packed = 0;
+    if (!encodeShortMessage(event, packed)) {
+        error = L"Invalid MIDI channel or data value.";
+        return false;
     }
 #ifdef _WIN32
     if (!impl_) { error = L"No MIDI output endpoint is open."; return false; }
     std::lock_guard<std::mutex> lock(impl_->mutex);
     if (!impl_->handle) { error = L"No MIDI output endpoint is open."; return false; }
-    const DWORD packed = static_cast<DWORD>(status) |
-        (static_cast<DWORD>(first) << 8) | (static_cast<DWORD>(second) << 16);
-    const auto result = midiOutShortMsg(impl_->handle, packed);
+    const auto result = midiOutShortMsg(impl_->handle, static_cast<DWORD>(packed));
     if (result != MMSYSERR_NOERROR) {
         wchar_t message[MAXERRORLENGTH]{};
         error = midiOutGetErrorTextW(result, message, MAXERRORLENGTH) == MMSYSERR_NOERROR
@@ -140,7 +154,7 @@ bool VirtualMidiOutput::send(const hms::core::MidiProjectionEvent& event, std::w
     }
     error.clear(); return true;
 #else
-    (void)status; (void)first; (void)second;
+    (void)packed;
     error = L"Virtual MIDI output is currently implemented for Windows only."; return false;
 #endif
 }
