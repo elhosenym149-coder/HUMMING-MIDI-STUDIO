@@ -25,6 +25,13 @@ int main() {
     config.performanceSource = PerformanceSource::Singing;
     assert(config.isValid());
 
+    // Triplet subdivisions are first-class session quantize choices.
+    config.quantize.gridDenominator = 12; // Eighth-note triplets.
+    assert(config.isValid());
+    config.quantize.gridDenominator = 24; // Sixteenth-note triplets.
+    assert(config.isValid());
+    config.quantize.gridDenominator = 16;
+
     config.destinationMode = DestinationMode::MultiInstrument;
     config.instruments.push_back(instrument("qanun", 1));
     assert(config.isValid());
