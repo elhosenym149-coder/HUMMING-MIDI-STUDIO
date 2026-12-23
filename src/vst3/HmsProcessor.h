@@ -2,6 +2,7 @@
 
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "dsp/PitchTracker.h"
+#include "dsp/PercussionOnsetDetector.h"
 #include "core/InstrumentProfileCatalog.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/base/ibstream.h"
@@ -39,13 +40,16 @@ private:
     void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
     void processSample(double sample, Steinberg::int32 sampleOffset, Steinberg::Vst::IEventList* events);
     void updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept;
-    void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note);
+    void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, int velocityOverride = -1);
     void emitNoteOff(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
     void emitPitchBendCenter(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBendRange(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
 
     hms::dsp::PitchTracker pitchTracker_{};
+    hms::dsp::PercussionOnsetDetector percussionDetector_{};
+    double sampleRateHz_{44100.0};
+    int percussionNoteSamplesRemaining_{0};
     // Profiles are built once on construction; the audio callback only reads
     // immutable entries and never allocates or copies profile strings/vectors.
     std::vector<hms::core::InstrumentProfile> instrumentProfiles_{};
