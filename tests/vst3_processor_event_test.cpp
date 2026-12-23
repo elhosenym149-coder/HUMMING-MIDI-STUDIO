@@ -62,6 +62,7 @@ int main() {
     bool sawNoteOff = false;
     bool sawPitchBend = false;
     bool sawPitchBendRangeRpn = false;
+    bool sawBendImmediatelyBeforeFirstNoteOn = false;
     int noteOnCount = 0;
     int noteOffCount = 0;
 
@@ -98,6 +99,15 @@ int main() {
             if (events.getEvent(eventIndex, event) != kResultTrue) continue;
 
             if (event.type == Event::kNoteOnEvent) {
+                if (eventIndex > 0) {
+                    Event previous{};
+                    if (events.getEvent(eventIndex - 1, previous) == kResultTrue &&
+                        previous.type == Event::kLegacyMIDICCOutEvent &&
+                        previous.midiCCOut.controlNumber == kPitchBend &&
+                        previous.sampleOffset == event.sampleOffset) {
+                        sawBendImmediatelyBeforeFirstNoteOn = true;
+                    }
+                }
                 sawNoteOn = true;
                 ++noteOnCount;
                 if (event.noteOn.pitch != 57 || event.noteOn.channel != 0 ||
@@ -127,7 +137,7 @@ int main() {
     processor.setActive(false);
 
     if (!sawNoteOn || !sawNoteOff || !sawPitchBend || !sawPitchBendRangeRpn ||
-        noteOnCount != 1 || noteOffCount != 1) {
+        !sawBendImmediatelyBeforeFirstNoteOn || noteOnCount != 1 || noteOffCount != 1) {
         std::cerr << "Expected one MIDI note-on/off, pitch bend, and pitch-bend-range RPN; "
                   << "got note-ons=" << noteOnCount << " note-offs=" << noteOffCount
                   << " pitch-bend=" << sawPitchBend
