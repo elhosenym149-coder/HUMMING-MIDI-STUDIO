@@ -108,15 +108,15 @@ bool VirtualMidiOutput::send(const hms::core::MidiProjectionEvent& event, std::w
     }
     std::uint8_t status = 0, first = event.data1, second = 0;
     switch (event.kind) {
-    case Kind::NoteOn:
+    case hms::core::MidiProjectionKind::NoteOn:
         if (event.data2 > 127) { error = L"Note velocity must be 0..127."; return false; }
         status = static_cast<std::uint8_t>(0x90 | event.channel);
         second = static_cast<std::uint8_t>(event.data2); break;
-    case Kind::NoteOff:
+    case hms::core::MidiProjectionKind::NoteOff:
         if (event.data2 > 127) { error = L"Note-off velocity must be 0..127."; return false; }
         status = static_cast<std::uint8_t>(0x80 | event.channel);
         second = static_cast<std::uint8_t>(event.data2); break;
-    case Kind::ControlChange:
+    case hms::core::MidiProjectionKind::ControlChange:
         if (event.data2 > 127) { error = L"Controller value must be 0..127."; return false; }
         status = static_cast<std::uint8_t>(0xB0 | event.channel);
         second = static_cast<std::uint8_t>(event.data2); break;
@@ -146,15 +146,15 @@ bool VirtualMidiOutput::send(const hms::core::MidiProjectionEvent& event, std::w
 }
 bool VirtualMidiOutput::sendNoteOn(std::uint8_t channel, std::uint8_t note,
                                    std::uint8_t velocity, std::wstring& error) {
-    return send({Kind::NoteOn, 0, channel, note, velocity, 1.0}, error);
+    return send({hms::core::MidiProjectionKind::NoteOn, 0, channel, note, velocity, 1.0}, error);
 }
 bool VirtualMidiOutput::sendNoteOff(std::uint8_t channel, std::uint8_t note,
                                     std::uint8_t velocity, std::wstring& error) {
-    return send({Kind::NoteOff, 0, channel, note, velocity, 1.0}, error);
+    return send({hms::core::MidiProjectionKind::NoteOff, 0, channel, note, velocity, 1.0}, error);
 }
 bool VirtualMidiOutput::sendAllNotesOff(std::wstring& error) {
     for (std::uint8_t channel = 0; channel < 16; ++channel) {
-        if (!send({Kind::ControlChange, 0, channel, 123, 0, 1.0}, error)) return false;
+        if (!send({hms::core::MidiProjectionKind::ControlChange, 0, channel, 123, 0, 1.0}, error)) return false;
     }
     return true;
 }
