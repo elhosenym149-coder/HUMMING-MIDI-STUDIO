@@ -61,6 +61,7 @@ public:
                 !std::isfinite(n.confidence) || n.confidence < 0.0 || n.confidence > 1.0)
                 return false;
         }
+        summary.sourceNotes = static_cast<std::uint32_t>(source.size());
         for (const auto& p : plans) {
             if (!p.instrument.isValid() || p.velocityScale > 200 ||
                 p.arpeggioStepSamples <= 0 || p.chordIntervals.empty()) return false;
@@ -68,7 +69,6 @@ public:
             track.role = p.role;
             track.instrument = p.instrument;
             for (const auto& n : source) {
-                ++summary.sourceNotes;
                 std::vector<int> tones;
                 switch (p.role) {
                     case TrackRole::Lead: tones = {n.midiNote}; break;
