@@ -135,7 +135,8 @@ if(HMS_BUILD_VST3)
     if(BUILD_TESTING)
         add_executable(hms_vst3_processor_event_test
             tests/vst3_processor_event_test.cpp src/vst3/HmsProcessor.cpp
-            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp)
+            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/eventlist.cpp
+            ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/parameterchanges.cpp)
         target_include_directories(hms_vst3_processor_event_test PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3 ${vst3sdk_SOURCE_DIR}
             ${vst3sdk_SOURCE_DIR}/public.sdk ${vst3sdk_SOURCE_DIR}/pluginterfaces)
