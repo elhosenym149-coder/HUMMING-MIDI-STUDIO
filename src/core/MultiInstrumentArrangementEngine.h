@@ -63,8 +63,13 @@ public:
         }
         summary.sourceNotes = static_cast<std::uint32_t>(source.size());
         for (const auto& p : plans) {
+            const bool needsHarmony = p.role == TrackRole::Chordal ||
+                p.role == TrackRole::Pad || p.role == TrackRole::Arpeggio ||
+                p.role == TrackRole::CounterMelody;
             if (!p.instrument.isValid() || p.velocityScale > 200 ||
-                p.arpeggioStepSamples <= 0 || p.chordIntervals.empty()) return false;
+                static_cast<std::uint8_t>(p.role) > static_cast<std::uint8_t>(TrackRole::Percussion) ||
+                (p.role == TrackRole::Arpeggio && p.arpeggioStepSamples <= 0) ||
+                (needsHarmony && p.chordIntervals.empty())) return false;
             ArrangementTrack track;
             track.role = p.role;
             track.instrument = p.instrument;
