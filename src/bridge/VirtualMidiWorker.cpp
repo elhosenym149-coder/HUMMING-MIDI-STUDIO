@@ -26,6 +26,7 @@ bool VirtualMidiWorker::enqueue(const hms::core::MidiProjectionEvent& event) noe
     const auto next = (write + 1) % kQueueCapacity;
     if (next == readIndex_.load(std::memory_order_acquire)) {
         dropped_.fetch_add(1, std::memory_order_relaxed);
+        panicRequested_.store(true, std::memory_order_release);
         return false;
     }
     queue_[write] = event;
@@ -47,6 +48,15 @@ void VirtualMidiWorker::run() noexcept {
     VirtualMidiOutput output;
     auto retryAt = clock::time_point::min();
     while (running_.load(std::memory_order_acquire)) {
+        if (panicRequested_.exchange(false, std::memory_order_acq_rel)) {
+            // A dropped NoteOff can otherwise leave a destination instrument hanging.
+            // Clear queued events and reset every channel before resuming transport.
+            if (output.isOpen()) {
+                std::wstring error;
+                (void)output.sendAllNotesOff(error);
+            }
+            discardPending();
+        }
         if (!enabled_.load(std::memory_order_acquire)) {
             if (output.isOpen()) {
                 std::wstring error;
