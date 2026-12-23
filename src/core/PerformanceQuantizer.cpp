@@ -4,6 +4,7 @@
 #include <cmath>
 #include <limits>
 #include <vector>
+#include <utility>
 
 namespace hms::core {
 namespace {
@@ -82,9 +83,15 @@ bool PerformanceQuantizer::apply(
         const double adjusted = rawDelta * options.strength;
         if (std::abs(adjusted) < 0.5) continue;
         const auto delta = static_cast<std::int64_t>(std::llround(adjusted));
-        const auto end = event.samplePosition +
-            static_cast<std::int64_t>(std::llround(event.durationSamples));
+        if (event.durationSamples > static_cast<double>(std::numeric_limits<std::int64_t>::max()))
+            continue;
+        const auto duration = static_cast<std::int64_t>(std::llround(event.durationSamples));
+        if (event.samplePosition > std::numeric_limits<std::int64_t>::max() - duration)
+            continue;
+        if (delta > 0 && event.samplePosition > std::numeric_limits<std::int64_t>::max() - delta)
+            continue;
         if (event.samplePosition + delta < 0) continue;
+        const auto end = event.samplePosition + duration;
         shifts.push_back({event.samplePosition, end, delta});
         local.maximumShiftSamples = std::max(local.maximumShiftSamples,
                                               std::abs(static_cast<double>(delta)));
