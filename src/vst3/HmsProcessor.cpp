@@ -94,11 +94,11 @@ Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
 Steinberg::tresult PLUGIN_API HmsProcessor::getState(Steinberg::IBStream* state) {
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0x484D5031; // HMP1
-    Steinberg::int32 version = 2;
+    Steinberg::int32 version = 3;
     Steinberg::int32 values[] = {
         maqamIndex_, tonic_, interpretationMode_, pitchBendRangeSemitones_,
         midiChannel_, midiVelocity_, noteStabilityFrames_, bypass_ ? 1 : 0,
-        targetInstrument_
+        targetInstrument_, inputMode_
     };
     Steinberg::int32 written = 0;
     if (state->write(&magic, sizeof(magic), &written) != Steinberg::kResultOk ||
@@ -119,13 +119,13 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0;
     Steinberg::int32 version = 0;
-    Steinberg::int32 values[9]{};
+    Steinberg::int32 values[10]{};
     Steinberg::int32 read = 0;
     if (state->read(&magic, sizeof(magic), &read) != Steinberg::kResultOk ||
         read != sizeof(magic) || magic != 0x484D5031) return Steinberg::kResultFalse;
     if (state->read(&version, sizeof(version), &read) != Steinberg::kResultOk ||
-        read != sizeof(version) || (version != 1 && version != 2)) return Steinberg::kResultFalse;
-    const Steinberg::int32 valueCount = version == 1 ? 8 : 9;
+        read != sizeof(version) || (version < 1 || version > 3)) return Steinberg::kResultFalse;
+    const Steinberg::int32 valueCount = version == 1 ? 8 : (version == 2 ? 9 : 10);
     for (Steinberg::int32 i = 0; i < valueCount; ++i) {
         auto& value = values[i];
         if (state->read(&value, sizeof(value), &read) != Steinberg::kResultOk ||
@@ -140,7 +140,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
         values[2] < 0 || values[2] > 2 || values[3] < 1 || values[3] > 12 ||
         values[4] < 0 || values[4] > 15 || values[5] < 1 || values[5] > 127 ||
         values[6] < 1 || values[6] > 5 || values[7] < 0 || values[7] > 1 ||
-        (version == 2 && (values[8] < 0 || values[8] >= kTargetInstrumentOptionCount))) {
+        (version >= 2 && (values[8] < 0 || values[8] >= kTargetInstrumentOptionCount)) ||
+        (version >= 3 && (values[9] < 0 || values[9] >= kInputModeOptionCount))) {
         return Steinberg::kResultFalse;
     }
     maqamIndex_ = values[0];
@@ -151,8 +152,16 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     midiVelocity_ = values[5];
     noteStabilityFrames_ = values[6];
     bypass_ = values[7] != 0;
-    targetInstrument_ = version == 2 ? values[8] : 0;
+    targetInstrument_ = version >= 2 ? values[8] : 0;
+    inputMode_ = version >= 3 ? values[9] : 0;
     activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
+    switch (inputMode_) {
+    case 1: pitchTracker_.setFrequencyRange(70.0, 650.0); break; // humming
+    case 2: pitchTracker_.setFrequencyRange(65.0, 1100.0); break; // singing
+    case 3: pitchTracker_.setFrequencyRange(50.0, 1500.0); break; // instrument imitation
+    case 5: pitchTracker_.setFrequencyRange(50.0, 1500.0); break; // recorded pitched source
+    default: pitchTracker_.setFrequencyRange(80.0, 800.0); break; // auto / percussion placeholder
+    }
     minimumRms_ = gate;
     resetTracker();
     return Steinberg::kResultOk;
@@ -184,7 +193,20 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     // subsequent events are sent to the newly selected channel.
     const int previousChannel = midiChannel_;
     const int previousTargetInstrument = targetInstrument_;
+    const int previousInputMode = inputMode_;
     updateParameters(data.inputParameterChanges);
+    if (inputMode_ != previousInputMode) {
+        switch (inputMode_) {
+        case 1: pitchTracker_.setFrequencyRange(70.0, 650.0); break;
+        case 2: pitchTracker_.setFrequencyRange(65.0, 1100.0); break;
+        case 3: pitchTracker_.setFrequencyRange(50.0, 1500.0); break;
+        case 5: pitchTracker_.setFrequencyRange(50.0, 1500.0); break;
+        default: pitchTracker_.setFrequencyRange(80.0, 800.0); break;
+        }
+        candidateNote_ = -1;
+        candidateNoteFrames_ = 0;
+        unvoicedFrames_ = 0;
+    }
     if (midiChannel_ != previousChannel || targetInstrument_ != previousTargetInstrument) {
         closeActiveNote(events, 0);
         // RPN pitch-bend range is channel-scoped; re-send it after changing
@@ -197,6 +219,11 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     if (bypass_) {
         closeActiveNote(events, 0);
         resetTracker();
+    }
+    if (inputMode_ == 4) {
+        // Beatboxing/percussion mode currently has no validated transient classifier.
+        // Keep audio pass-through safe and do not emit false pitched MIDI notes.
+        closeActiveNote(events, 0);
     }
     const auto* selectedProfile = activeInstrumentProfile();
     const bool supportsPitchBend = selectedProfile == nullptr || selectedProfile->supportsPitchBend;
@@ -275,6 +302,7 @@ void HmsProcessor::processDouble(const double* samples, Steinberg::int32 count,
 void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
                                  Steinberg::Vst::IEventList* events) {
     hms::dsp::PitchEstimate pitch{};
+    if (inputMode_ == 4) return;
     if (!pitchTracker_.pushSample(sample, minimumRms_, pitch)) return;
 
     if (!pitch.voiced || pitch.confidence < kMinimumConfidence) {
@@ -367,7 +395,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     }
 
     // Preserve glides and quarter-tone offsets at every analysis hop.
-    emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
+    emitPitchBend(events, sampleOffset, activeNote_, targetFrequency);
 }
 
 void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept {
@@ -413,6 +441,10 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
                 break;
             case kNoteStabilityParameter:
                 noteStabilityFrames_ = 1 + static_cast<int>(std::lround(value * 4.0));
+                break;
+            case kInputModeParameter:
+                inputMode_ = static_cast<int>(std::lround(
+                    value * static_cast<double>(kInputModeOptionCount - 1)));
                 break;
             case kTargetInstrumentParameter:
                 targetInstrument_ = static_cast<int>(std::lround(
