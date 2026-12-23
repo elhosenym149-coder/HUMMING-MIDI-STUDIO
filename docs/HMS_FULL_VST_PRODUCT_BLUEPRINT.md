@@ -148,3 +148,5 @@ Core worker-side components now added:
 - `PerformanceQuantizer`: non-destructive soft onset quantization with tempo/grid/swing/strength/tolerance controls, grace-note protection and expression-event alignment. It is a worker-side engine and is not yet connected to a capture UI or the live VST callback.
 
 These additions do not imply completed direct microphone capture, host transport synchronization, real-time quantized MIDI, multi-lane VST output, or verified recording in FL Studio, Cubase AI 16 or Ableton Live Lite.
+
+- `PreRecordSessionConfig`: validated session model for BPM/host-tempo preference, meter/count-in, maqam/tonic, correction mode, capture source, performance source, solo/multi-instrument/library-set destination and synchronized quantizer settings. It is configuration data only; the full pre-record UI, direct microphone device capture and host-tempo connection are still pending.
