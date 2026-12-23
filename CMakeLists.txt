@@ -75,6 +75,13 @@ if(BUILD_TESTING)
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_midi_expression_projector COMMAND hms_midi_expression_projector_test)
 
+    add_executable(hms_pre_record_session_config_test tests/pre_record_session_config_test.cpp)
+    target_include_directories(hms_pre_record_session_config_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_pre_record_session_config_test PRIVATE cxx_std_17)
+    set_target_properties(hms_pre_record_session_config_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_pre_record_session_config COMMAND hms_pre_record_session_config_test)
+
     add_executable(hms_performance_quantizer_test
         tests/performance_quantizer_test.cpp
         src/core/PerformanceQuantizer.cpp)
