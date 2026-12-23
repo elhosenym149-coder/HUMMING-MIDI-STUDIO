@@ -54,6 +54,15 @@ int main() {
     assert(midiTracks[0].events.size() == 2);
     assert(midiTracks[0].events[0].data1 == 36 && midiTracks[0].events[0].channel == 9);
 
+    TrackPlan octaveTrack; octaveTrack.role = TrackRole::Lead;
+    octaveTrack.instrument = profile("octave-test", 72, 84, 4);
+    octaveTrack.instrument.octaveTranspose = 1;
+    octaveTrack.chordIntervals.clear(); octaveTrack.arpeggioStepSamples = 0;
+    std::vector<ArrangementSourceNote> octaveSource{{0, 22050, 60, 90, 0, 0.95}};
+    assert(MultiInstrumentArrangementEngine::render(octaveSource, {octaveTrack}, tracks, summary));
+    assert(MultiTrackMidiProjector::project(tracks, 44100.0, midiTracks, midiSummary));
+    assert(midiTracks[0].events[0].data1 == 72);
+
     TrackPlan outOfRange; outOfRange.role = TrackRole::Bass;
     outOfRange.instrument = profile("tiny", 40, 50, 3);
     assert(MultiInstrumentArrangementEngine::render(source, {outOfRange}, tracks, summary));
