@@ -38,6 +38,7 @@ private:
     const hms::core::InstrumentProfile* activeInstrumentProfile() const noexcept;
 
     void resetTracker() noexcept;
+    void publishVirtualMidiStatus(Steinberg::Vst::IParameterChanges* changes) noexcept;
     void queueVirtualMidi(hms::core::MidiProjectionKind kind, int channel, int data1, int data2) noexcept;
     void closeActiveNote(Steinberg::Vst::IEventList* events, Steinberg::int32 offset) noexcept;
     void processFloat(const float* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events, Steinberg::Vst::IParameterChanges* changes);
@@ -71,6 +72,7 @@ private:
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
     bool virtualMidiEnabled_{false};
+    int lastReportedVirtualMidiStatus_{-1};
     bool activeNotePitchBend_{false};
     int activeNote_{-1};
     int activeNoteChannel_{0};
