@@ -20,6 +20,14 @@ void PitchTracker::setSampleRate(double sampleRateHz) noexcept {
     }
 }
 
+void PitchTracker::setFrequencyRange(double minimumHz, double maximumHz) noexcept {
+    if (!std::isfinite(minimumHz) || !std::isfinite(maximumHz) ||
+        minimumHz < 20.0 || maximumHz <= minimumHz || maximumHz > 5000.0) return;
+    minimumFrequencyHz_ = minimumHz;
+    maximumFrequencyHz_ = maximumHz;
+    reset();
+}
+
 void PitchTracker::reset() noexcept {
     ring_.fill(0.0);
     orderedFrame_.fill(0.0);
@@ -76,9 +84,9 @@ PitchEstimate PitchTracker::estimate(double minimumRms) noexcept {
     if (result.rms < minimumRms) return result;
 
     const auto minLag = static_cast<std::size_t>(
-        std::max(2.0, std::floor(effectiveRate / kMaximumFrequencyHz)));
+        std::max(2.0, std::floor(effectiveRate / maximumFrequencyHz_)));
     const auto maxLag = static_cast<std::size_t>(
-        std::ceil(effectiveRate / kMinimumFrequencyHz));
+        std::ceil(effectiveRate / minimumFrequencyHz_));
     if (maxLag >= frameSize / 2 || minLag >= maxLag) return result;
 
     const std::size_t comparisonSize = frameSize - maxLag;
@@ -133,8 +141,8 @@ PitchEstimate PitchTracker::estimate(double minimumRms) noexcept {
     result.frequencyHz = effectiveRate / period;
     result.confidence = std::clamp(1.0 - score, 0.0, 1.0);
     result.voiced = std::isfinite(result.frequencyHz) &&
-                    result.frequencyHz >= kMinimumFrequencyHz &&
-                    result.frequencyHz <= kMaximumFrequencyHz;
+                    result.frequencyHz >= minimumFrequencyHz_ &&
+                    result.frequencyHz <= maximumFrequencyHz_;
     return result;
 }
 
