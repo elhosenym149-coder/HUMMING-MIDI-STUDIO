@@ -6,6 +6,12 @@ on:
       - feature/live-vst3-voice-to-midi
   pull_request:
   workflow_dispatch:
+    inputs:
+      build_installer:
+        description: "Build the Windows installer only after DAW integration is verified"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -62,7 +68,7 @@ jobs:
           python tests/test_vstgui_descriptor.py --descriptor "$descriptor"
 
       - name: Build branded Windows installer
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch' && inputs.build_installer == true
         shell: pwsh
         run: |
           choco install innosetup --yes --no-progress
@@ -71,7 +77,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows Setup.exe
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch' && inputs.build_installer == true
         uses: actions/upload-artifact@v4
         with:
           name: hms-windows-installer
