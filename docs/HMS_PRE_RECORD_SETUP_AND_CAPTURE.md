@@ -98,3 +98,10 @@ The CMake test targets explicitly undefine NDEBUG in Release builds (`/UNDEBUG` 
 
 
 With assertions enabled in Release CI, the note-segmenter test exposed an invalid fixture that attempted to flush a second note after only one pitch sample (zero duration). The fixture now supplies a second same-pitch hop before flush so the note meets its configured 500-sample minimum; the segmenter threshold itself is unchanged.
+
+
+## Capture worker foundation
+
+A dedicated worker now owns the pre-record session engine and drains the SPSC queue away from the audio callback. The audio-thread-facing enqueue path only validates and copies a fixed-size event into the bounded queue; session vector growth, quantization, and take construction happen on the worker. Start and stop are control-thread operations. Stop closes the producer gate, waits for in-flight producers off the audio thread, drains remaining events, and returns raw/refined takes plus the queue-overflow count. A completed worker can be restarted after its thread has joined.
+
+Native coverage exercises invalid sample-rate rejection, worker state transitions, FIFO capture, retained maqam/tonic/tempo settings, empty-take finalization, and a second recording lifecycle. This worker is not yet connected to HmsProcessor's pitch-estimation callbacks or VSTGUI record controls; live VST recording is therefore still not claimed.

@@ -124,6 +124,18 @@ if(BUILD_TESTING)
     target_link_libraries(hms_performance_event_queue_test PRIVATE Threads::Threads)
     add_test(NAME hms_performance_event_queue COMMAND hms_performance_event_queue_test)
 
+    add_executable(hms_performance_capture_worker_test
+        tests/performance_capture_worker_test.cpp
+        src/core/PerformanceCaptureWorker.cpp
+        src/core/PreRecordSessionEngine.cpp
+        src/core/PerformanceQuantizer.cpp)
+    target_include_directories(hms_performance_capture_worker_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_performance_capture_worker_test PRIVATE cxx_std_17)
+    target_link_libraries(hms_performance_capture_worker_test PRIVATE Threads::Threads)
+    set_target_properties(hms_performance_capture_worker_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_performance_capture_worker COMMAND hms_performance_capture_worker_test)
+
     add_executable(hms_performance_quantizer_test
         tests/performance_quantizer_test.cpp
         src/core/PerformanceQuantizer.cpp)

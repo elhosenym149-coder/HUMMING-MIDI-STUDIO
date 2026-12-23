@@ -17,6 +17,8 @@ struct PreRecordSessionResult {
     PerformanceTake rawTake{};
     PerformanceTake refinedTake{};
     PerformanceQuantizeSummary quantizeSummary{};
+    // Number of event pushes rejected because the real-time queue was full.
+    std::uint32_t droppedEventCount{0};
 };
 
 // Worker-side take lifecycle. This class is deliberately not real-time safe:
