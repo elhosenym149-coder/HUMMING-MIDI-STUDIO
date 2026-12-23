@@ -38,6 +38,25 @@ bool checkTone(double sampleRate, double frequency) {
     return true;
 }
 
+bool checkToneWithRange(double sampleRate, double frequency, double minimumHz, double maximumHz) {
+    hms::dsp::PitchTracker tracker;
+    tracker.setSampleRate(sampleRate);
+    tracker.setFrequencyRange(minimumHz, maximumHz);
+    hms::dsp::PitchEstimate estimate{};
+    const int sampleCount = static_cast<int>(sampleRate * 0.20);
+    int voicedFrames = 0;
+    for (int i = 0; i < sampleCount; ++i) {
+        const double phase = 2.0 * kPi * frequency * static_cast<double>(i) / sampleRate;
+        if (tracker.pushSample(0.25 * std::sin(phase), 0.002, estimate) && estimate.voiced)
+            ++voicedFrames;
+    }
+    if (voicedFrames == 0 || !estimate.voiced) {
+        std::cerr << "Configured pitch range failed for " << frequency << " Hz\\n";
+        return false;
+    }
+    const double cents = std::abs(1200.0 * std::log2(estimate.frequencyHz / frequency));
+    return cents <= 25.0;
+}
 bool checkGate(double sampleRate) {
     hms::dsp::PitchTracker tracker;
     tracker.setSampleRate(sampleRate);
@@ -59,6 +78,8 @@ int main() {
         for (double frequency : tones) {
             if (!checkTone(sampleRate, frequency)) return 1;
         }
+        if (!checkToneWithRange(sampleRate, 55.0, 50.0, 1500.0) ||
+            !checkToneWithRange(sampleRate, 1100.0, 50.0, 1500.0)) return 1;
         if (!checkGate(sampleRate)) {
             std::cerr << "Noise gate failed at " << sampleRate << " Hz sample rate\n";
             return 1;
