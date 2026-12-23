@@ -20,6 +20,8 @@ public:
 
 private:
     double sampleRateHz_{44100.0};
+    double lowAlpha_{0.0211};
+    double midAlpha_{0.2485};
     double lowPass150_{0.0};
     double lowPass2k_{0.0};
     double fastEnergy_{0.0};
