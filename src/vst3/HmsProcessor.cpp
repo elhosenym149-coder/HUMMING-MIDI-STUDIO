@@ -62,7 +62,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::initialize(Steinberg::FUnknown* cont
 Steinberg::tresult PLUGIN_API HmsProcessor::setupProcessing(Steinberg::Vst::ProcessSetup& setup) {
     const auto result = AudioEffect::setupProcessing(setup);
     if (result == Steinberg::kResultOk && setup.sampleRate > 0.0) {
+        sampleRateHz_ = setup.sampleRate;
         pitchTracker_.setSampleRate(setup.sampleRate);
+        percussionDetector_.setSampleRate(setup.sampleRate);
         resetTracker();
     }
     return result;
@@ -72,7 +74,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
     if (state) {
         resetTracker();
     } else {
-        activeNote_ = -1;
+        resetTracker();
     }
     return AudioEffect::setActive(state);
 }
@@ -178,6 +180,8 @@ void HmsProcessor::closeActiveNote(Steinberg::Vst::IEventList* events,
 
 void HmsProcessor::resetTracker() noexcept {
     pitchTracker_.reset();
+    percussionDetector_.reset();
+    percussionNoteSamplesRemaining_ = 0;
     activeNote_ = -1;
     activeNoteChannel_ = midiChannel_;
     candidateNote_ = -1;
@@ -196,6 +200,10 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     const int previousInputMode = inputMode_;
     updateParameters(data.inputParameterChanges);
     if (inputMode_ != previousInputMode) {
+        closeActiveNote(events, 0);
+        pitchTracker_.reset();
+        percussionDetector_.reset();
+        percussionNoteSamplesRemaining_ = 0;
         switch (inputMode_) {
         case 1: pitchTracker_.setFrequencyRange(70.0, 650.0); break;
         case 2: pitchTracker_.setFrequencyRange(65.0, 1100.0); break;
@@ -220,14 +228,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
         closeActiveNote(events, 0);
         resetTracker();
     }
-    if (inputMode_ == 4) {
-        // Beatboxing/percussion mode currently has no validated transient classifier.
-        // Keep audio pass-through safe and do not emit false pitched MIDI notes.
-        closeActiveNote(events, 0);
-    }
     const auto* selectedProfile = activeInstrumentProfile();
     const bool supportsPitchBend = selectedProfile == nullptr || selectedProfile->supportsPitchBend;
-    if (!bypass_ && supportsPitchBend && events != nullptr &&
+    if (!bypass_ && inputMode_ != 4 && supportsPitchBend && events != nullptr &&
         lastSentPitchBendRange_ != pitchBendRangeSemitones_) {
         emitPitchBendRange(events, 0);
         lastSentPitchBendRange_ = pitchBendRangeSemitones_;
@@ -301,8 +304,20 @@ void HmsProcessor::processDouble(const double* samples, Steinberg::int32 count,
 
 void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
                                  Steinberg::Vst::IEventList* events) {
+    if (inputMode_ == 4) {
+        if (percussionNoteSamplesRemaining_ > 0 && --percussionNoteSamplesRemaining_ == 0)
+            closeActiveNote(events, sampleOffset);
+        hms::dsp::PercussionHit hit{};
+        if (percussionDetector_.pushSample(sample, hit)) {
+            if (activeNote_ >= 0) closeActiveNote(events, sampleOffset);
+            activeNote_ = hit.midiNote;
+            activeNoteChannel_ = midiChannel_;
+            emitNoteOn(events, sampleOffset, activeNote_, hit.velocity);
+            percussionNoteSamplesRemaining_ = std::max(1, static_cast<int>(sampleRateHz_ * 0.06));
+        }
+        return;
+    }
     hms::dsp::PitchEstimate pitch{};
-    if (inputMode_ == 4) return;
     if (!pitchTracker_.pushSample(sample, minimumRms_, pitch)) return;
 
     if (!pitch.voiced || pitch.confidence < kMinimumConfidence) {
@@ -459,7 +474,7 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
 }
 
 void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
-                              Steinberg::int32 offset, int note) {
+                              Steinberg::int32 offset, int note, int velocityOverride) {
     if (events == nullptr) return;
     Steinberg::Vst::Event event{};
     event.busIndex = 0;
@@ -468,7 +483,8 @@ void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
     event.noteOn.channel = static_cast<Steinberg::int16>(activeNoteChannel_);
     event.noteOn.pitch = static_cast<Steinberg::int16>(note);
     event.noteOn.tuning = 0.0f;
-    event.noteOn.velocity = static_cast<Steinberg::Vst::ParamValue>(midiVelocity_) / 127.0;
+    const int velocity = velocityOverride > 0 ? velocityOverride : midiVelocity_;
+    event.noteOn.velocity = static_cast<Steinberg::Vst::ParamValue>(velocity) / 127.0;
     event.noteOn.length = 0;
     event.noteOn.noteId = -1;
     events->addEvent(event);
