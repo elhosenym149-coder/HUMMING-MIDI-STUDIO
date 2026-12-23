@@ -57,6 +57,16 @@ struct PreRecordSessionConfig {
             static_cast<unsigned>(destinationMode) > 2 ||
             !std::isfinite(quantize.strength) || quantize.strength < 0.0 ||
             quantize.strength > 1.0 ||
+            !(quantize.gridDenominator == 4 || quantize.gridDenominator == 8 ||
+              quantize.gridDenominator == 16 || quantize.gridDenominator == 32) ||
+            !std::isfinite(quantize.toleranceGridFraction) ||
+            quantize.toleranceGridFraction < 0.0 || quantize.toleranceGridFraction > 0.5 ||
+            !std::isfinite(quantize.swing) || quantize.swing < 0.0 || quantize.swing > 0.33 ||
+            !std::isfinite(quantize.minimumConfidence) ||
+            quantize.minimumConfidence < 0.0 || quantize.minimumConfidence > 1.0 ||
+            !std::isfinite(quantize.graceNoteMinimumGridFraction) ||
+            quantize.graceNoteMinimumGridFraction < 0.0 ||
+            quantize.graceNoteMinimumGridFraction > 1.0 ||
             !std::isfinite(quantize.tempoBpm) ||
             std::abs(quantize.tempoBpm - tempoBpm) > 1.0e-6 ||
             instruments.empty())
