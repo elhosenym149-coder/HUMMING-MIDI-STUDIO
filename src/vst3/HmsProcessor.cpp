@@ -32,19 +32,9 @@ HmsProcessor::HmsProcessor()
 }
 
 int HmsProcessor::profileIndexForTarget(int targetInstrument) noexcept {
-    // Indices match the Target Instrument StringListParameter in HmsController.
-    switch (targetInstrument) {
-    case 2: case 3: case 4: return 1; // acoustic/electric/classical guitar
-    case 5: case 6: case 7: return 2; // electric/acoustic/synth bass
-    case 8: case 9: case 10: return 0; // piano/electric piano/organ
-    case 12: return 3; // violin
-    case 17: return 4; // flute/piccolo
-    case 26: return 5; // oud
-    case 27: return 6; // qanun
-    case 28: case 29: return 7; // ney/kawala
-    case 36: case 37: case 38: case 39: case 40: case 41: return 8; // drum kit and hand percussion
-    default: return -1; // voice, auto, and currently unprofiled targets
-    }
+    // The 42 catalog entries are ordered exactly like menu choices 2..43.
+    return targetInstrument >= 2 && targetInstrument < kTargetInstrumentOptionCount
+        ? targetInstrument - 2 : -1;
 }
 
 const hms::core::InstrumentProfile* HmsProcessor::activeInstrumentProfile() const noexcept {
