@@ -73,6 +73,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setupProcessing(Steinberg::Vst::Proc
 
 Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
     resetTracker();
+    lastReportedVirtualMidiStatus_ = -1;
     const auto result = AudioEffect::setActive(state);
     if (result == Steinberg::kResultOk) {
         if (state) {
@@ -203,6 +204,7 @@ void HmsProcessor::resetTracker() noexcept {
 
 Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData& data) {
     auto* events = data.outputEvents;
+    publishVirtualMidiStatus(data.outputParameterChanges);
     // A channel change must terminate the previous note on its original channel.
     // Otherwise a held note can remain stuck in the destination instrument while
     // subsequent events are sent to the newly selected channel.
@@ -269,6 +271,20 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
         }
     }
     return Steinberg::kResultOk;
+}
+
+void HmsProcessor::publishVirtualMidiStatus(
+    Steinberg::Vst::IParameterChanges* changes) noexcept {
+    if (changes == nullptr) return;
+    const int status = !virtualMidiEnabled_ ? 0 : (virtualMidiWorker_.isConnected() ? 2 : 1);
+    if (status == lastReportedVirtualMidiStatus_) return;
+    Steinberg::int32 queueIndex = 0;
+    auto* queue = changes->addParameterData(kVirtualMidiStatusParameter, queueIndex);
+    if (queue == nullptr) return;
+    Steinberg::int32 pointIndex = 0;
+    const auto normalized = static_cast<Steinberg::Vst::ParamValue>(status) / 2.0;
+    if (queue->addPoint(0, normalized, pointIndex) == Steinberg::kResultTrue)
+        lastReportedVirtualMidiStatus_ = status;
 }
 
 void HmsProcessor::processFloat(const float* samples, Steinberg::int32 count,
