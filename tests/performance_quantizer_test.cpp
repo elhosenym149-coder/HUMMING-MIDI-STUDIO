@@ -25,7 +25,7 @@ int main() {
 
     PerformanceEvent outside{};
     outside.kind = EventKind::Note;
-    outside.samplePosition = 4000;
+    outside.samplePosition = 9000;
     outside.durationSamples = 5000;
     outside.pitchCents = 6200.0;
     outside.confidence = 0.95;
