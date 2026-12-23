@@ -43,7 +43,7 @@
       <view back-color="Field" class="COptionMenu" control-tag="Performance Input" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="TARGET INSTRUMENT" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Target Instrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 30" style-no-frame="true" title="Profiles map MIDI range for piano, guitars, bass, strings, winds and Arabic instruments." transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 30" style-no-frame="true" title="Target profiles map MIDI range and expression support; sounds load in your DAW." transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 140" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 175" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Note Stability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
