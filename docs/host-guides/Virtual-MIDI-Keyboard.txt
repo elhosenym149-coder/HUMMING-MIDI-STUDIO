@@ -1,0 +1,60 @@
+HUMMING MIDI STUDIO — Windows Virtual MIDI Keyboard Route
+
+Purpose
+HMS can send the notes it detects to a separate Windows MIDI output endpoint. A DAW can then receive that endpoint as if it were an external MIDI keyboard. This is separate from the VST3 host MIDI event output.
+
+Important boundaries
+- This route currently uses the Windows WinMM MIDI output API.
+- HMS does not create or install a virtual MIDI driver/port. Install a virtual MIDI port provider such as loopMIDI separately.
+- Create one output port with this exact name: HMS Virtual MIDI.
+- The VST3 must be active in the DAW and VIRTUAL MIDI OUT must be enabled in the HMS editor.
+- The HMS editor reports Off, Searching for HMS Virtual MIDI, or Connected. Connected means Windows opened the endpoint; it does not prove the DAW track is armed or recording.
+- Do not enable both the host's direct MIDI-event route and the virtual MIDI bridge into the same destination track, or duplicate notes may be recorded.
+- The audio-analysis track and the MIDI-receiving instrument track are separate tracks.
+
+1. Create the Windows MIDI port
+1. Install and open loopMIDI (or another provider that exposes a WinMM MIDI output endpoint).
+2. Add a port named exactly HMS Virtual MIDI.
+3. Leave the port running while the DAW is open.
+
+2. Configure HMS
+1. Insert HMS Voice to MIDI as an audio effect on the track receiving the microphone/audio signal.
+2. Enable VIRTUAL MIDI OUT in the HMS editor.
+3. Wait for the status line to show Connected.
+4. If it stays on Searching, confirm the virtual port exists, is running, and is named HMS Virtual MIDI. Toggle VIRTUAL MIDI OUT off and on after correcting the port.
+
+3. Configure the receiving DAW track
+
+Cubase AI 16
+1. Keep the microphone/audio track with HMS inserted and receiving the live input.
+2. Create a separate MIDI track.
+3. Set the MIDI track input to HMS Virtual MIDI (or All MIDI Inputs for a quick check).
+4. Set its output to the intended instrument track/device, such as the Kontakt 8 instance.
+5. Enable record on the MIDI track and start recording.
+
+FL Studio
+1. Keep the microphone/audio signal routed through a Mixer insert containing HMS.
+2. Open Options > MIDI Settings and enable the HMS Virtual MIDI input in the Input list.
+3. Set the input port/channel as needed for the receiving instrument/plugin.
+4. Arm the intended recording workflow and verify that incoming notes appear in the Piano Roll before relying on a full take.
+5. Use only one MIDI route to the destination instrument.
+
+Ableton Live Lite
+1. Keep the microphone/audio track with HMS inserted and receiving the live input.
+2. Open Preferences > Link, Tempo & MIDI and enable Track for the HMS Virtual MIDI input port.
+3. Create a separate MIDI track. Set MIDI From to HMS Virtual MIDI and Monitor to In (or Auto while armed).
+4. Set MIDI To to the intended instrument track/device, such as Kontakt 8.
+5. Arm the MIDI track and record a short test phrase.
+
+4. Verify before a real take
+- Make a short humming/singing test with clear note changes.
+- Confirm the destination instrument sounds.
+- Confirm MIDI notes are recorded on the receiving track, not only heard live.
+- Check that note-offs are present and notes do not hang after stopping.
+- For quarter tones and glides, configure the destination instrument to receive pitch bend and use the same pitch-bend range as HMS.
+- If duplicate notes occur, disable either the DAW's direct HMS MIDI event input or VIRTUAL MIDI OUT; do not leave both paths feeding the same track.
+
+Known limitations
+- This guide describes the intended routing workflow; actual runtime recording has not yet been verified in Cubase AI 16, FL Studio, or Ableton Live Lite.
+- HMS currently analyses a monophonic pitch stream. This bridge does not turn it into polyphonic transcription or automatic multi-instrument arrangement.
+- Endpoint status confirms the Windows port handle only. It does not detect DAW track selection, arm state, or successful MIDI recording.
