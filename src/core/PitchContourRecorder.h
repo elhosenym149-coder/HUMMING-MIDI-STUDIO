@@ -14,10 +14,10 @@ class PitchContourRecorder {
 public:
     struct Config {
         double minimumConfidence{0.55};
-        bool useCustomTuning{false};
-        hms::dsp::MaqamTuning tuning{};
-        double tonicCents{6900.0};
-        double correctionStrength{0.35};
+        int maqamIndex{0};
+        int tonicPitchClass{9}; // A; matches the 6900-cent reference pitch.
+        hms::dsp::InterpretationMode interpretationMode{
+            hms::dsp::InterpretationMode::Expressive};
         std::int64_t minimumFrameSpacing{1};
     };
 
