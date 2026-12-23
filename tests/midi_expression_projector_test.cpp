@@ -6,6 +6,10 @@
 
 int main() {
     using namespace hms::core;
+    auto fail = [](const char* message) {
+        std::cerr << "MIDI projection contract failure: " << message << '\n';
+        return 1;
+    };
     PerformanceTake take;
     take.sampleRate = 48000.0;
 
@@ -13,24 +17,24 @@ int main() {
     note.kind = EventKind::Note;
     note.samplePosition = 1000;
     note.durationSamples = 48000;
-    note.pitchCents = 6050.0; // C#4 plus a quarter-tone offset.
+    note.pitchCents = 6050.0;
     note.velocity = 101;
     note.confidence = 0.95;
-    if (!take.append(note)) return 1;
+    if (!take.append(note)) return fail("could not append note");
 
     PerformanceEvent pitch{};
     pitch.kind = EventKind::Pitch;
     pitch.samplePosition = 24000;
     pitch.pitchCents = 6075.0;
     pitch.confidence = 0.9;
-    if (!take.append(pitch)) return 1;
+    if (!take.append(pitch)) return fail("could not append pitch");
 
     PerformanceEvent dynamics{};
     dynamics.kind = EventKind::Dynamics;
     dynamics.samplePosition = 12000;
     dynamics.value = 0.7;
     dynamics.confidence = 0.9;
-    if (!take.append(dynamics)) return 1;
+    if (!take.append(dynamics)) return fail("could not append dynamics");
 
     PerformanceEvent vibrato{};
     vibrato.kind = EventKind::Articulation;
@@ -39,42 +43,47 @@ int main() {
     vibrato.value = 35.0;
     vibrato.articulation = static_cast<std::uint16_t>(ArticulationKind::Vibrato);
     vibrato.confidence = 0.8;
-    if (!take.append(vibrato)) return 1;
+    if (!take.append(vibrato)) return fail("could not append vibrato");
 
     std::vector<MidiProjectionEvent> midi;
     MidiProjectionSummary summary{};
     MidiProjectionConfig config{};
     config.channel = 2;
     config.pitchBendRangeSemitones = 2;
-    if (!MidiExpressionProjector::project(take, midi, summary, config)) return 1;
+    if (!MidiExpressionProjector::project(take, midi, summary, config))
+        return fail("base projection rejected valid take/config");
 
     if (summary.notes != 1 || summary.pitchBends != 1 ||
         summary.controlChanges != 3 || midi.size() != 6) {
-        std::cerr << "Unexpected MIDI projection counts\n";
-        return 1;
+        std::cerr << "base counts: notes=" << summary.notes
+                  << " bends=" << summary.pitchBends
+                  << " CC=" << summary.controlChanges
+                  << " events=" << midi.size() << '\n';
+        return fail("unexpected base projection counts");
     }
     if (midi.front().kind != MidiProjectionKind::NoteOn ||
         midi.front().data1 != 61 || midi.front().channel != 2 ||
-        midi.front().data2 != 101) {
-        std::cerr << "Incorrect note-on projection\n";
-        return 1;
-    }
+        midi.front().data2 != 101) return fail("incorrect note-on projection");
+
     bool foundBend = false, foundExpression = false, foundVibrato = false;
     for (const auto& event : midi) {
         if (event.kind == MidiProjectionKind::PitchBend) {
             foundBend = true;
-            if (event.data2 == 8192) return 1;
+            if (event.data2 == 8192) return fail("pitch bend unexpectedly centered");
         }
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
             foundExpression = event.data2 == 89;
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 1)
             foundVibrato = event.data2 > 0;
     }
-    if (!foundBend || !foundExpression || !foundVibrato) return 1;
+    if (!foundBend || !foundExpression || !foundVibrato)
+        return fail("missing pitch bend, expression, or vibrato CC");
 
     MidiProjectionConfig invalid = config;
     invalid.pitchBendRangeSemitones = 0;
-    if (MidiExpressionProjector::project(take, midi, summary, invalid)) return 1;
+    if (MidiExpressionProjector::project(take, midi, summary, invalid))
+        return fail("invalid bend range was accepted");
+
     InstrumentProfile profile;
     profile.id = "test-transposed";
     profile.displayName = "Test Transposed Instrument";
@@ -85,25 +94,34 @@ int main() {
     profile.pitchBendRangeSemitones = 12;
     profile.supportsExpression = false;
     profile.supportsModulation = false;
-    profile.articulations.push_back({static_cast<std::uint16_t>(ArticulationKind::Vibrato), 74, 96});
-    if (!MidiExpressionProjector::project(take, profile, midi, summary)) return 1;
-    if (summary.notes != 1 || summary.pitchBends != 1 ||
-        summary.controlChanges != 2) return 1;
-    bool profileNote = false;
-    for (const auto& event : midi) {
-        if (event.channel != 5) return 1;
-        if (event.kind == MidiProjectionKind::NoteOn) {
-            profileNote = event.data1 == 73;
-        }
-        if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
-            return 1;
-    }
-    bool articulationMapped = false;
-    for (const auto& event : midi)
-        if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 74 && event.data2 == 96)
-            articulationMapped = true;
-    if (!profileNote || !articulationMapped || summary.controlChanges != 2) return 1;
+    profile.articulations.push_back({
+        static_cast<std::uint16_t>(ArticulationKind::Vibrato), 74, 96});
+    if (!MidiExpressionProjector::project(take, profile, midi, summary))
+        return fail("profile-aware projection rejected valid profile/take");
 
+    if (summary.notes != 1 || summary.pitchBends != 1 ||
+        summary.controlChanges != 2) {
+        std::cerr << "profile counts: notes=" << summary.notes
+                  << " bends=" << summary.pitchBends
+                  << " CC=" << summary.controlChanges
+                  << " events=" << midi.size() << '\n';
+        return fail("unexpected profile projection counts");
+    }
+
+    bool profileNote = false;
+    bool articulationMapped = false;
+    for (const auto& event : midi) {
+        if (event.channel != 5) return fail("profile event used wrong MIDI channel");
+        if (event.kind == MidiProjectionKind::NoteOn)
+            profileNote = event.data1 == 73;
+        if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
+            return fail("unsupported expression CC was emitted");
+        if (event.kind == MidiProjectionKind::ControlChange &&
+            event.data1 == 74 && event.data2 == 96)
+            articulationMapped = true;
+    }
+    if (!profileNote) return fail("octave-transposed note was not mapped to 73");
+    if (!articulationMapped) return fail("instrument articulation route was not emitted");
     std::cout << "MIDI expression projection test passed\n";
     return 0;
 }
