@@ -120,6 +120,8 @@ CI evidence on the current implementation: Linux VST3 build, native tests (15/15
 
 The existing multi-instrument arrangement engine remains an offline engine requiring explicit source notes and harmony intervals. It is not yet connected to a live multi-lane VST output or a host track-recognition workflow.
 
+The VST3 MIDI event path now establishes channel pitch-bend before the corresponding NoteOn, both for the first detected note and for note transitions. This avoids a brief equal-tempered attack before a quarter-tone/maqam bend is applied. A processor integration assertion checks that the first NoteOn is immediately preceded by the pitch-bend event at the same sample offset. This change is committed, but its new Windows/Linux CI run is still pending; it is not yet counted as a passed release gate.
+
 ## Engineering sequence
 
 1. Stabilize editor/controller binding and prove real host editor creation.
