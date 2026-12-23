@@ -10,6 +10,24 @@ int main() {
         std::cerr << "MIDI projection contract failure: " << message << '\n';
         return 1;
     };
+    PerformanceTake percussionTake;
+    percussionTake.sampleRate = 44100.0;
+    PerformanceEvent kick;
+    kick.kind = EventKind::PercussionHit;
+    kick.samplePosition = 100;
+    kick.durationSamples = 2205;
+    kick.pitchCents = 3600.0; // GM Bass Drum 1
+    kick.velocity = 100;
+    kick.confidence = 0.99;
+    assert(percussionTake.append(kick));
+    std::vector<MidiProjectionEvent> percussionMidi;
+    MidiProjectionSummary percussionSummary;
+    assert(MidiExpressionProjector::project(percussionTake, percussionMidi, percussionSummary));
+    assert(percussionSummary.notes == 1);
+    assert(percussionMidi.size() == 2);
+    assert(percussionMidi[0].kind == MidiProjectionKind::NoteOn && percussionMidi[0].data1 == 36);
+    assert(percussionMidi[1].kind == MidiProjectionKind::NoteOff && percussionMidi[1].data1 == 36);
+
     PerformanceTake take;
     take.sampleRate = 48000.0;
 
