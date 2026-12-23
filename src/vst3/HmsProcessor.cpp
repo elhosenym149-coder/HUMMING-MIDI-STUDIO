@@ -387,8 +387,10 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         activeNotePitchBend_ = profile == nullptr || profile->supportsPitchBend;
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
-        emitNoteOn(events, sampleOffset, activeNote_);
+        // Pitch bend is channel-wide: establish the tuned pitch before NoteOn
+        // so the first sample is not briefly played at the equal-tempered note.
         emitPitchBend(events, sampleOffset, activeNote_, targetFrequency);
+        emitNoteOn(events, sampleOffset, activeNote_);
         return;
     }
 
@@ -409,9 +411,13 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         emitNoteOff(events, sampleOffset);
         activeNote_ = note;
         activeNoteChannel_ = midiChannel_;
+        // Keep the same channel bend state, but set the new note's bend before
+        // its NoteOn to avoid a transient pitch error on note transitions.
+        emitPitchBend(events, sampleOffset, activeNote_, targetFrequency);
         emitNoteOn(events, sampleOffset, activeNote_);
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
+        return;
     } else {
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
