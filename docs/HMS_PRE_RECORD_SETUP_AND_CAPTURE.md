@@ -69,3 +69,8 @@ The user can choose whether the take follows the DAW transport or HMS's own reco
 - Measure soft-quantize timing error and ensure small intentional deviations remain.
 - Test one-lane, multi-lane and Kontakt-hosted library workflows independently.
 - Clearly label experimental polyphonic, timbre-recognition and library-specific articulation capabilities.
+
+
+## Implemented quantize subdivisions
+
+The worker-side soft quantizer and pre-record configuration validator accept straight grids (quarter, eighth, sixteenth and 32nd) plus triplet grids (eighth-note triplets and sixteenth-note triplets). The triplet subdivisions are encoded as denominators 12 and 24 respectively, using one quarter-note duration divided into that many equal subdivisions per four quarter-note beats. Native tests cover both session validation and actual quantizer output. This is algorithm/configuration support only; a pre-record UI and capture-lifecycle hookup remain outstanding.
