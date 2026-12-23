@@ -27,6 +27,8 @@ private:
     std::array<hms::core::MidiProjectionEvent, kQueueCapacity> queue_{};
     std::atomic<std::size_t> readIndex_{0}, writeIndex_{0};
     std::atomic<bool> running_{false}, enabled_{false}, connected_{false};
+    // If the bounded SPSC queue overflows, force an all-notes-off recovery on the worker.
+    std::atomic<bool> panicRequested_{false};
     std::atomic<std::uint64_t> dropped_{0};
     std::wstring portName_{L"HMS Virtual MIDI"};
     std::thread thread_{};
