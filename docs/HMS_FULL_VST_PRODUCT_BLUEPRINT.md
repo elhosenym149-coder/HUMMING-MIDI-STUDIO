@@ -135,3 +135,16 @@ VST parameter automation is now consumed at its sample offsets while iterating t
 8. Implement and verify FL Studio adapter; then Cubase and Ableton host routes.
 9. Add library-aware articulation mapping and Kontakt destination workflow.
 10. Package, regression-test and publish a release only after the gates above pass.
+
+
+## Pre-record setup and capture workflow — 2026-12-23
+
+The accepted pre-record workflow is specified in [HMS_PRE_RECORD_SETUP_AND_CAPTURE.md](HMS_PRE_RECORD_SETUP_AND_CAPTURE.md). Before recording, the user must be able to choose tempo, meter/count-in, maqam/tonic, input mode, correction strength, quantize grid/swing/tolerance, and destination mode (solo instrument, multiple instrument lanes, or a metadata-backed multi-instrument library/set).
+
+The capture design has two explicit routes: (1) a future HMS standalone/direct-device capture subsystem, and (2) DAW-owned microphone/audio routing into HMS's audio input. A VST3 instance does not independently own the DAW's audio-device selection. MIDI event output is advertised only for a host route verified in that host; otherwise the fallback is a MIDI file or a tested bridge/import workflow.
+
+Core worker-side components now added:
+- `StandardMidiFileWriter`: Type-1 SMF byte encoder with a tempo track, independent named instrument tracks, delta-time encoding, note/CC/pitch-bend events and per-track pitch-bend RPN setup. It returns bytes; file-dialog integration and DAW round-trip tests remain outstanding.
+- `PerformanceQuantizer`: non-destructive soft onset quantization with tempo/grid/swing/strength/tolerance controls, grace-note protection and expression-event alignment. It is a worker-side engine and is not yet connected to a capture UI or the live VST callback.
+
+These additions do not imply completed direct microphone capture, host transport synchronization, real-time quantized MIDI, multi-lane VST output, or verified recording in FL Studio, Cubase AI 16 or Ableton Live Lite.
