@@ -19,14 +19,17 @@ int main() {
     kick.pitchCents = 3600.0; // GM Bass Drum 1
     kick.velocity = 100;
     kick.confidence = 0.99;
-    assert(percussionTake.append(kick));
+    if (!percussionTake.append(kick)) return fail("could not append percussion hit");
     std::vector<MidiProjectionEvent> percussionMidi;
     MidiProjectionSummary percussionSummary;
-    assert(MidiExpressionProjector::project(percussionTake, percussionMidi, percussionSummary));
-    assert(percussionSummary.notes == 1);
-    assert(percussionMidi.size() == 2);
-    assert(percussionMidi[0].kind == MidiProjectionKind::NoteOn && percussionMidi[0].data1 == 36);
-    assert(percussionMidi[1].kind == MidiProjectionKind::NoteOff && percussionMidi[1].data1 == 36);
+    if (!MidiExpressionProjector::project(percussionTake, percussionMidi, percussionSummary))
+        return fail("percussion projection rejected valid hit");
+    if (percussionSummary.notes != 1) return fail("percussion hit was not counted as a note");
+    if (percussionMidi.size() != 2) return fail("percussion hit did not produce note-on/off");
+    if (percussionMidi[0].kind != MidiProjectionKind::NoteOn || percussionMidi[0].data1 != 36)
+        return fail("incorrect percussion note-on");
+    if (percussionMidi[1].kind != MidiProjectionKind::NoteOff || percussionMidi[1].data1 != 36)
+        return fail("incorrect percussion note-off");
 
     PerformanceTake take;
     take.sampleRate = 48000.0;
