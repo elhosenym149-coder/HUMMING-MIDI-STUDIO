@@ -1,4 +1,7 @@
 #include "core/MultiTrackMidiProjector.h"
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <vector>
 
