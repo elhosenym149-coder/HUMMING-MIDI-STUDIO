@@ -157,7 +157,10 @@ bool MidiExpressionProjector::project(
     // Translate explicit articulation events through the selected instrument's
     // articulation map. A zero-value reset is emitted at the articulation end.
     for (const auto& sourceEvent : take.events) {
-        if (sourceEvent.kind != EventKind::Articulation ||
+        const bool explicitArticulation = sourceEvent.kind == EventKind::Articulation;
+        const bool noteArticulation = sourceEvent.kind == EventKind::Note &&
+            sourceEvent.articulation != static_cast<std::uint16_t>(ArticulationKind::None);
+        if ((!explicitArticulation && !noteArticulation) ||
             sourceEvent.confidence < minimumConfidence) continue;
         const auto* route = instrument.routeArticulation(sourceEvent.articulation);
         if (!route) continue;
