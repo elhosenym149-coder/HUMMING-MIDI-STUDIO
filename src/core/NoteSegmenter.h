@@ -24,7 +24,7 @@ public:
     void reset() noexcept;
     bool push(const hms::dsp::PitchEstimate& estimate,
               std::int64_t samplePosition,
-              PerformanceTake& take);
+              PerformanceTake& take, double rawPitchCents = 0.0);
     bool flush(PerformanceTake& take);
 
 private:
@@ -34,6 +34,7 @@ private:
     std::int64_t startSample_{0};
     std::int64_t lastVoicedSample_{0};
     double pitchCents_{0.0};
+    double rawPitchCents_{0.0};
     double confidenceSum_{0.0};
     std::uint32_t confidenceCount_{0};
     double peakRms_{0.0};

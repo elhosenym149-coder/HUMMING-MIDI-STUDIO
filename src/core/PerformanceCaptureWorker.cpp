@@ -105,7 +105,7 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
             estimate.frequencyHz = 440.0 * std::pow(2.0, (event.pitchCents - 6900.0) / 1200.0);
             estimate.confidence = event.confidence;
             estimate.rms = event.rms;
-            if (segmenter.push(estimate, event.samplePosition, completedNotes))
+            if (segmenter.push(estimate, event.samplePosition, completedNotes, event.rawPitchCents))
                 appendCompletedNotes(session, completedNotes);
         };
 

@@ -82,7 +82,7 @@ int main() {
         frame.kind = EventKind::Pitch;
         frame.samplePosition = position;
         frame.pitchCents = 6900.0;
-        frame.rawPitchCents = 6900.0;
+        frame.rawPitchCents = 6892.0;
         frame.confidence = 0.95;
         frame.rms = 0.15;
         assert(worker.enqueue(frame));
@@ -101,6 +101,7 @@ int main() {
             foundSegmentedNote = true;
             assert(event.durationSamples >= 1900.0);
             assert(event.pitchCents > 6890.0 && event.pitchCents < 6910.0);
+            assert(event.rawPitchCents > 6880.0 && event.rawPitchCents < 6900.0);
         }
     }
     assert(foundSegmentedNote);

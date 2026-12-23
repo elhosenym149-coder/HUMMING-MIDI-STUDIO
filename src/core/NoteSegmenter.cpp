@@ -10,6 +10,7 @@ void NoteSegmenter::reset() noexcept {
     startSample_ = 0;
     lastVoicedSample_ = 0;
     pitchCents_ = 0.0;
+    rawPitchCents_ = 0.0;
     confidenceSum_ = 0.0;
     confidenceCount_ = 0;
     peakRms_ = 0.0;
@@ -26,6 +27,7 @@ bool NoteSegmenter::closeNote(std::int64_t endSample, PerformanceTake& take) {
         event.samplePosition = startSample_;
         event.durationSamples = static_cast<double>(duration);
         event.pitchCents = pitchCents_;
+        event.rawPitchCents = rawPitchCents_ > 0.0 ? rawPitchCents_ : pitchCents_;
         event.value = peakRms_;
         event.confidence = confidenceSum_ / static_cast<double>(confidenceCount_);
         const double normalized = config_.referenceRms > 0.0
@@ -43,7 +45,7 @@ bool NoteSegmenter::closeNote(std::int64_t endSample, PerformanceTake& take) {
 
 bool NoteSegmenter::push(const hms::dsp::PitchEstimate& estimate,
                          std::int64_t samplePosition,
-                         PerformanceTake& take) {
+                         PerformanceTake& take, double rawPitchCents) {
     if (samplePosition < 0) return false;
     const bool valid = estimate.voiced &&
         std::isfinite(estimate.frequencyHz) && estimate.frequencyHz > 0.0 &&
@@ -67,10 +69,12 @@ bool NoteSegmenter::push(const hms::dsp::PitchEstimate& estimate,
         active_ = true;
         startSample_ = samplePosition;
         pitchCents_ = cents;
+        rawPitchCents_ = std::isfinite(rawPitchCents) && rawPitchCents > 0.0 ? rawPitchCents : cents;
         confidenceSum_ = 0.0;
         confidenceCount_ = 0;
         peakRms_ = 0.0;
     }
+    if (std::isfinite(rawPitchCents) && rawPitchCents > 0.0) rawPitchCents_ = rawPitchCents;
     lastVoicedSample_ = samplePosition;
     confidenceSum_ += estimate.confidence;
     ++confidenceCount_;
