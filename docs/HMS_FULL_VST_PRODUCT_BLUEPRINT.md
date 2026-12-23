@@ -99,9 +99,26 @@ Dark studio surface, restrained warm accent for maqam identity, teal for live si
 
 ## Current known baseline and blockers
 
-The current codebase contains a VST3 audio-effect processor with a monophonic pitch-tracking path, MIDI event output, maqam/tonic and expression parameters, VSTGUI descriptor, instrument labels, FL Studio bridge/import scaffolding, and DAW setup guides. It does not yet provide the complete capture/arrangement/piano-roll experience, separate instrument/percussion/polyphonic engines, verified DAW track recognition/continuation, or host-tested universal routing. Some current UI selectors are metadata-only and must not be represented as active engines.
+The current codebase contains a VST3 audio-effect processor with monophonic pitch tracking, MIDI event output, maqam/tonic parameters, target-instrument profiles, input-mode-dependent pitch ranges, and an experimental onset-based percussion path. It still does not provide the complete capture/arrangement/piano-roll experience, robust polyphonic or timbre-aware instrument recognition, verified DAW track recognition/continuation, or host-tested universal routing. The multi-instrument arrangement engine remains offline and is not wired to live multi-lane output.
 
 The immediate source-level issue addressed alongside this contract: VSTGUI control tags must match the controller parameter titles exactly. The editor descriptor is updated to use the actual parameter titles for input mode, target instrument, note stability, bend range, MIDI channel, velocity and gate threshold. This source change still requires Windows CI and real-host validation.
+
+## Implementation status — 2026-12-23
+
+The live processor now consumes the target-instrument and performance-input parameters. The target menu maps to 42 immutable-at-runtime generic MIDI profiles with conservative note ranges and pitch-bend/expression capabilities. These profiles constrain MIDI output; they do not load destination sounds or infer Kontakt library-specific keyswitches.
+
+Input-mode behavior currently implemented:
+- Auto: default 80–800 Hz analysis range.
+- Humming: 70–650 Hz.
+- Singing: 65–1100 Hz.
+- Instrument imitation and recorded pitched source: 50–1500 Hz. This widens monophonic pitch tracking; it is not polyphonic or timbre recognition.
+- Beatboxing/percussion: an allocation-free onset detector estimates broad low/mid/high energy and emits experimental GM kick (36), snare (38), and closed hi-hat (42) notes. It is not yet a trained drum/timbre classifier and must be validated against real beatboxing and percussion recordings.
+
+Processor state is version 3 and reads prior processor-state versions 1 and 2. Pitch-bend frequency calculation accounts for profile octave transposition. The percussion detector and expanded pitch-range tests are included in the native test suite.
+
+CI evidence on the current implementation: Linux VST3 build, native tests (15/15), VSTGUI descriptor validation, and offline pitch-pipeline checks passed. C++17 CMake tests also passed on Linux and Windows. The Windows VST3 configure/build and all real-host DAW checks remain release blockers. CI does not prove that the editor opens or MIDI routing works in Cubase AI 16, FL Studio, or Ableton Live Lite.
+
+The existing multi-instrument arrangement engine remains an offline engine requiring explicit source notes and harmony intervals. It is not yet connected to a live multi-lane VST output or a host track-recognition workflow.
 
 ## Engineering sequence
 
@@ -109,7 +126,7 @@ The immediate source-level issue addressed alongside this contract: VSTGUI contr
 2. Build the full UI shell and connect every active control to processor state.
 3. Refactor canonical event model and add offline capture/refine pipeline.
 4. Add maqam/tuning registry and cents-aware MIDI projection.
-5. Add separate percussion and instrument-imitation engines.
+5. Validate and improve the experimental percussion engine; add timbre-aware instrument-imitation analysis beyond the current monophonic pitch-range mode.
 6. Add polyphonic/chord engine with benchmarked confidence.
 7. Add multi-lane arrangement, piano roll and expression editing.
 8. Implement and verify FL Studio adapter; then Cubase and Ableton host routes.
