@@ -2,6 +2,8 @@
 
 #include "public.sdk/source/vst/hosting/eventlist.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
+#include "public.sdk/source/vst/hosting/parameterchanges.h"
+#include "HmsIds.h"
 
 #include <cmath>
 #include <iostream>
@@ -142,6 +144,84 @@ int main() {
                   << "got note-ons=" << noteOnCount << " note-offs=" << noteOffCount
                   << " pitch-bend=" << sawPitchBend
                   << " RPN=" << sawPitchBendRangeRpn << "\n";
+        return 1;
+    }
+
+    // Verify a MIDI-channel automation point closes the currently held note
+    // at the exact sample offset, rather than applying the final block value
+    // to the entire block.
+    hms::vst3::HmsProcessor automatedProcessor;
+    if (automatedProcessor.initialize(nullptr) != kResultOk ||
+        automatedProcessor.setupProcessing(setup) != kResultOk ||
+        automatedProcessor.setActive(true) != kResultOk) {
+        std::cerr << "Automation processor activation failed\n";
+        return 1;
+    }
+    data.inputParameterChanges = nullptr;
+    bool automationNoteStarted = false;
+    for (int block = 0; block < 50 && !automationNoteStarted; ++block) {
+        for (int i = 0; i < blockSize; ++i) {
+            const int absoluteSample = block * blockSize + i;
+            const double phase = 2.0 * 3.14159265358979323846 * frequency *
+                static_cast<double>(absoluteSample) / sampleRate;
+            audio[static_cast<std::size_t>(i)] =
+                static_cast<Sample32>(0.25 * std::sin(phase));
+        }
+        events.clear();
+        if (automatedProcessor.process(data) != kResultOk) {
+            std::cerr << "Automation warm-up block failed\n";
+            return 1;
+        }
+        for (int32 i = 0; i < events.getEventCount(); ++i) {
+            Event event{};
+            if (events.getEvent(i, event) == kResultTrue &&
+                event.type == Event::kNoteOnEvent) automationNoteStarted = true;
+        }
+    }
+    if (!automationNoteStarted) {
+        std::cerr << "Automation test could not establish a held note\n";
+        return 1;
+    }
+
+    ParameterChanges automation(4);
+    int queueIndex = 0;
+    auto* channelQueue = automation.addParameterData(hms::vst3::kMidiChannelParameter, queueIndex);
+    if (channelQueue == nullptr) {
+        std::cerr << "Could not create MIDI-channel automation queue\n";
+        return 1;
+    }
+    int pointIndex = 0;
+    if (channelQueue->addPoint(128, 1.0 / 15.0, pointIndex) != kResultTrue) {
+        std::cerr << "Could not add MIDI-channel automation point\n";
+        return 1;
+    }
+    data.inputParameterChanges = &automation;
+    for (int i = 0; i < blockSize; ++i) {
+        const int absoluteSample = 50 * blockSize + i;
+        const double phase = 2.0 * 3.14159265358979323846 * frequency *
+            static_cast<double>(absoluteSample) / sampleRate;
+        audio[static_cast<std::size_t>(i)] =
+            static_cast<Sample32>(0.25 * std::sin(phase));
+    }
+    events.clear();
+    if (automatedProcessor.process(data) != kResultOk) {
+        std::cerr << "Automation transition block failed\n";
+        return 1;
+    }
+    data.inputParameterChanges = nullptr;
+    bool sawOffsetNoteOff = false;
+    for (int32 i = 0; i < events.getEventCount(); ++i) {
+        Event event{};
+        if (events.getEvent(i, event) == kResultTrue &&
+            event.type == Event::kNoteOffEvent &&
+            event.noteOff.channel == 0 &&
+            event.sampleOffset == 128) {
+            sawOffsetNoteOff = true;
+        }
+    }
+    automatedProcessor.setActive(false);
+    if (!sawOffsetNoteOff) {
+        std::cerr << "MIDI-channel automation did not close the old note at sample 128\n";
         return 1;
     }
 
