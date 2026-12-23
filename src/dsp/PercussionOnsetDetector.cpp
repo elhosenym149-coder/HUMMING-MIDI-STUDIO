@@ -8,6 +8,8 @@ namespace hms::dsp {
 void PercussionOnsetDetector::setSampleRate(double sampleRateHz) noexcept {
     if (std::isfinite(sampleRateHz) && sampleRateHz >= 8000.0 && sampleRateHz <= 384000.0)
         sampleRateHz_ = sampleRateHz;
+    lowAlpha_ = 1.0 - std::exp(-2.0 * 3.14159265358979323846 * 150.0 / sampleRateHz_);
+    midAlpha_ = 1.0 - std::exp(-2.0 * 3.14159265358979323846 * 2000.0 / sampleRateHz_);
     reset();
 }
 
@@ -27,10 +29,8 @@ bool PercussionOnsetDetector::pushSample(double sample, PercussionHit& hit) noex
     if (!std::isfinite(sample)) sample = 0.0;
     sample = std::clamp(sample, -1.0, 1.0);
 
-    const double lowAlpha = 1.0 - std::exp(-2.0 * 3.14159265358979323846 * 150.0 / sampleRateHz_);
-    const double midAlpha = 1.0 - std::exp(-2.0 * 3.14159265358979323846 * 2000.0 / sampleRateHz_);
-    lowPass150_ += lowAlpha * (sample - lowPass150_);
-    lowPass2k_ += midAlpha * (sample - lowPass2k_);
+    lowPass150_ += lowAlpha_ * (sample - lowPass150_);
+    lowPass2k_ += midAlpha_ * (sample - lowPass2k_);
 
     const double low = lowPass150_;
     const double mid = lowPass2k_ - lowPass150_;
