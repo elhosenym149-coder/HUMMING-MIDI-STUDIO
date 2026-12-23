@@ -17,7 +17,7 @@ int main() {
     assert(packed == 0x00003C82u);
     assert(VirtualMidiOutput::encodeShortMessage(
         {MidiProjectionKind::ControlChange, 0, 15, 11, 127, 1.0}, packed));
-    assert(packed == 0x007FBFBFu);
+    assert(packed == 0x007F0BBFu);
     assert(VirtualMidiOutput::encodeShortMessage(
         {MidiProjectionKind::PitchBend, 0, 0, 0, 8192, 1.0}, packed));
     assert(packed == 0x004000E0u);
