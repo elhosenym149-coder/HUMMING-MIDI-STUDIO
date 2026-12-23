@@ -1,6 +1,7 @@
 #include "HmsProcessor.h"
 #include "HmsIds.h"
 #include "dsp/MaqamInterpreter.h"
+#include "core/InstrumentProfileCatalog.h"
 
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
@@ -25,8 +26,32 @@ double parabolicOffset(double left, double center, double right) noexcept {
 }
 } // namespace
 
-HmsProcessor::HmsProcessor() {
+HmsProcessor::HmsProcessor()
+    : instrumentProfiles_(hms::core::InstrumentProfileCatalog::builtIn()) {
     setControllerClass(kHmsControllerUID);
+}
+
+int HmsProcessor::profileIndexForTarget(int targetInstrument) noexcept {
+    // Indices match the Target Instrument StringListParameter in HmsController.
+    switch (targetInstrument) {
+    case 2: case 3: case 4: return 1; // acoustic/electric/classical guitar
+    case 5: case 6: case 7: return 2; // electric/acoustic/synth bass
+    case 8: case 9: case 10: return 0; // piano/electric piano/organ
+    case 12: return 3; // violin
+    case 17: return 4; // flute/piccolo
+    case 26: return 5; // oud
+    case 27: return 6; // qanun
+    case 28: case 29: return 7; // ney/kawala
+    case 37: case 38: case 39: case 40: case 41: return 8; // percussion
+    default: return -1; // voice, auto, and currently unprofiled targets
+    }
+}
+
+const hms::core::InstrumentProfile* HmsProcessor::activeInstrumentProfile() const noexcept {
+    if (activeInstrumentProfileIndex_ < 0 ||
+        static_cast<std::size_t>(activeInstrumentProfileIndex_) >= instrumentProfiles_.size())
+        return nullptr;
+    return &instrumentProfiles_[static_cast<std::size_t>(activeInstrumentProfileIndex_)];
 }
 
 Steinberg::FUnknown* HmsProcessor::createInstance(void*) {
@@ -79,10 +104,11 @@ Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
 Steinberg::tresult PLUGIN_API HmsProcessor::getState(Steinberg::IBStream* state) {
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0x484D5031; // HMP1
-    Steinberg::int32 version = 1;
+    Steinberg::int32 version = 2;
     Steinberg::int32 values[] = {
         maqamIndex_, tonic_, interpretationMode_, pitchBendRangeSemitones_,
-        midiChannel_, midiVelocity_, noteStabilityFrames_, bypass_ ? 1 : 0
+        midiChannel_, midiVelocity_, noteStabilityFrames_, bypass_ ? 1 : 0,
+        targetInstrument_
     };
     Steinberg::int32 written = 0;
     if (state->write(&magic, sizeof(magic), &written) != Steinberg::kResultOk ||
@@ -103,13 +129,15 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0;
     Steinberg::int32 version = 0;
-    Steinberg::int32 values[8]{};
+    Steinberg::int32 values[9]{};
     Steinberg::int32 read = 0;
     if (state->read(&magic, sizeof(magic), &read) != Steinberg::kResultOk ||
         read != sizeof(magic) || magic != 0x484D5031) return Steinberg::kResultFalse;
     if (state->read(&version, sizeof(version), &read) != Steinberg::kResultOk ||
-        read != sizeof(version) || version != 1) return Steinberg::kResultFalse;
-    for (auto& value : values) {
+        read != sizeof(version) || (version != 1 && version != 2)) return Steinberg::kResultFalse;
+    const Steinberg::int32 valueCount = version == 1 ? 8 : 9;
+    for (Steinberg::int32 i = 0; i < valueCount; ++i) {
+        auto& value = values[i];
         if (state->read(&value, sizeof(value), &read) != Steinberg::kResultOk ||
             read != sizeof(value)) return Steinberg::kResultFalse;
     }
@@ -121,7 +149,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     if (values[0] < 0 || values[0] > 7 || values[1] < 0 || values[1] > 11 ||
         values[2] < 0 || values[2] > 2 || values[3] < 1 || values[3] > 12 ||
         values[4] < 0 || values[4] > 15 || values[5] < 1 || values[5] > 127 ||
-        values[6] < 1 || values[6] > 5 || values[7] < 0 || values[7] > 1) {
+        values[6] < 1 || values[6] > 5 || values[7] < 0 || values[7] > 1 ||
+        (version == 2 && (values[8] < 0 || values[8] >= kTargetInstrumentOptionCount))) {
         return Steinberg::kResultFalse;
     }
     maqamIndex_ = values[0];
@@ -132,6 +161,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     midiVelocity_ = values[5];
     noteStabilityFrames_ = values[6];
     bypass_ = values[7] != 0;
+    targetInstrument_ = version == 2 ? values[8] : 0;
+    activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
     minimumRms_ = gate;
     resetTracker();
     return Steinberg::kResultOk;
@@ -162,8 +193,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     // Otherwise a held note can remain stuck in the destination instrument while
     // subsequent events are sent to the newly selected channel.
     const int previousChannel = midiChannel_;
+    const int previousTargetInstrument = targetInstrument_;
     updateParameters(data.inputParameterChanges);
-    if (midiChannel_ != previousChannel) {
+    if (midiChannel_ != previousChannel || targetInstrument_ != previousTargetInstrument) {
         closeActiveNote(events, 0);
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
@@ -173,7 +205,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
         closeActiveNote(events, 0);
         resetTracker();
     }
-    if (!bypass_ && events != nullptr &&
+    const auto* selectedProfile = activeInstrumentProfile();
+    const bool supportsPitchBend = selectedProfile == nullptr || selectedProfile->supportsPitchBend;
+    if (!bypass_ && supportsPitchBend && events != nullptr &&
         lastSentPitchBendRange_ != pitchBendRangeSemitones_) {
         emitPitchBendRange(events, 0);
         lastSentPitchBendRange_ = pitchBendRangeSemitones_;
@@ -265,8 +299,24 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     const double interpretedFrequency = hms::dsp::MaqamInterpreter::apply(
         pitch.frequencyHz, maqamIndex_, tonic_,
         static_cast<hms::dsp::InterpretationMode>(interpretationMode_));
-    const int note = static_cast<int>(std::lround(
+    int note = static_cast<int>(std::lround(
         69.0 + 12.0 * std::log2(interpretedFrequency / 440.0)));
+    double targetFrequency = interpretedFrequency;
+    if (const auto* profile = activeInstrumentProfile()) {
+        int mappedNote = 0;
+        if (!profile->mapNote(note, mappedNote)) {
+            candidateNote_ = -1;
+            candidateNoteFrames_ = 0;
+            if (activeNote_ >= 0) {
+                emitNoteOff(events, sampleOffset);
+                emitPitchBendCenter(events, sampleOffset);
+                activeNote_ = -1;
+            }
+            return;
+        }
+        note = mappedNote;
+        targetFrequency *= std::pow(2.0, static_cast<double>(profile->octaveTranspose));
+    }
     if (note < 0 || note > 127) {
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
@@ -294,7 +344,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
         emitNoteOn(events, sampleOffset, activeNote_);
-        emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
+        emitPitchBend(events, sampleOffset, activeNote_, targetFrequency);
         return;
     }
 
@@ -308,7 +358,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
 
         const bool largeJump = std::abs(note - activeNote_) >= 4;
         if (candidateNoteFrames_ < noteStabilityFrames_ && !largeJump) {
-            emitPitchBend(events, sampleOffset, activeNote_, interpretedFrequency);
+            emitPitchBend(events, sampleOffset, activeNote_, targetFrequency);
             return;
         }
 
@@ -371,6 +421,11 @@ void HmsProcessor::updateParameters(Steinberg::Vst::IParameterChanges* changes) 
             case kNoteStabilityParameter:
                 noteStabilityFrames_ = 1 + static_cast<int>(std::lround(value * 4.0));
                 break;
+            case kTargetInstrumentParameter:
+                targetInstrument_ = static_cast<int>(std::lround(
+                    value * static_cast<double>(kTargetInstrumentOptionCount - 1)));
+                activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
+                break;
             default:
                 break;
             }
@@ -411,7 +466,9 @@ void HmsProcessor::emitNoteOff(Steinberg::Vst::IEventList* events,
 
 void HmsProcessor::emitPitchBend(Steinberg::Vst::IEventList* events,
                                  Steinberg::int32 offset, int note, double frequencyHz) {
-    if (events == nullptr || !(frequencyHz > 0.0)) return;
+    const auto* profile = activeInstrumentProfile();
+    if (events == nullptr || !(frequencyHz > 0.0) ||
+        (profile != nullptr && !profile->supportsPitchBend)) return;
     const double cents = 1200.0 * std::log2(frequencyHz / midiFrequency(note));
     const double normalized = std::clamp(
         cents / (100.0 * static_cast<double>(pitchBendRangeSemitones_)), -1.0, 1.0);
