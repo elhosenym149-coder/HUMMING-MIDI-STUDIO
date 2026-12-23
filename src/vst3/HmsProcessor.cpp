@@ -42,7 +42,7 @@ int HmsProcessor::profileIndexForTarget(int targetInstrument) noexcept {
     case 26: return 5; // oud
     case 27: return 6; // qanun
     case 28: case 29: return 7; // ney/kawala
-    case 37: case 38: case 39: case 40: case 41: return 8; // percussion
+    case 36: case 37: case 38: case 39: case 40: case 41: return 8; // drum kit and hand percussion
     default: return -1; // voice, auto, and currently unprofiled targets
     }
 }
