@@ -40,6 +40,8 @@ int main() {
     assert(segmenter.push(voiced(523.251), 3512, take));
     assert(take.events.size() == 2);
     assert(take.events[1].samplePosition == 3000);
+    // Give the second note at least the configured minimum duration before flush.
+    assert(!segmenter.push(voiced(523.251), 4024, take));
     assert(segmenter.flush(take));
     assert(take.events.size() == 3);
     return 0;

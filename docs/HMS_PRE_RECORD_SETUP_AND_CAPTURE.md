@@ -95,3 +95,6 @@ The queue is currently a tested core primitive. The VST3 processor is not yet wi
 ## Native test assertion policy
 
 The CMake test targets explicitly undefine NDEBUG in Release builds (`/UNDEBUG` on MSVC and `-UNDEBUG` on GCC/Clang). This keeps the repository's assert-based native checks active in CI instead of allowing Release optimization flags to compile the assertions away. The queue test uses a negative sample position as its invalid-event fixture, because a default-constructed PerformanceEvent is a valid zero-valued event.
+
+
+With assertions enabled in Release CI, the note-segmenter test exposed an invalid fixture that attempted to flush a second note after only one pitch sample (zero duration). The fixture now supplies a second same-pitch hop before flush so the note meets its configured 500-sample minimum; the segmenter threshold itself is unchanged.
