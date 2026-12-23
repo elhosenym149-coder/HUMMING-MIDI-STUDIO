@@ -36,6 +36,8 @@ struct PerformanceEvent {
     std::int64_t samplePosition{0};
     double durationSamples{0.0};
     double pitchCents{0.0};
+    // Uncorrected detected pitch is retained separately from interpreted pitch.
+    double rawPitchCents{0.0};
     double value{0.0};
     double confidence{0.0};
     std::uint8_t channel{0};
@@ -46,6 +48,7 @@ struct PerformanceEvent {
         return samplePosition >= 0 &&
                std::isfinite(durationSamples) && durationSamples >= 0.0 &&
                std::isfinite(pitchCents) &&
+               std::isfinite(rawPitchCents) &&
                std::isfinite(value) &&
                std::isfinite(confidence) && confidence >= 0.0 && confidence <= 1.0 &&
                channel <= 15 && velocity <= 127;
