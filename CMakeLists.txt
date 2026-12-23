@@ -11,7 +11,7 @@ message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
 include(CTest)
 
-add_library(hms_pitch_tracker src/dsp/PitchTracker.cpp)
+add_library(hms_pitch_tracker src/dsp/PitchTracker.cpp src/dsp/PercussionOnsetDetector.cpp)
 target_include_directories(hms_pitch_tracker PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(hms_pitch_tracker PUBLIC cxx_std_17)
 set_target_properties(hms_pitch_tracker PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
@@ -32,6 +32,12 @@ else()
 endif()
 
 if(BUILD_TESTING)
+    add_executable(hms_percussion_onset_test tests/percussion_onset_test.cpp)
+    target_include_directories(hms_percussion_onset_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(hms_percussion_onset_test PRIVATE hms_pitch_tracker)
+    target_compile_features(hms_percussion_onset_test PRIVATE cxx_std_17)
+    add_test(NAME hms_percussion_onset COMMAND hms_percussion_onset_test)
+
     add_executable(hms_pitch_event_adapter_test tests/pitch_event_adapter_test.cpp)
     target_include_directories(hms_pitch_event_adapter_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(hms_pitch_event_adapter_test PRIVATE hms_pitch_tracker)
