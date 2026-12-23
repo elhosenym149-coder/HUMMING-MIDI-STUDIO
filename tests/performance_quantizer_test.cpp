@@ -65,6 +65,16 @@ int main() {
     assert(output.events.back().kind == EventKind::PhraseBoundary);
     assert(output.events.back().samplePosition == 12000);
 
+    // Eighth-note triplet grid is supported (quarter-note / 3).
+    options.gridDenominator = 12;
+    options.strength = 1.0;
+    PerformanceTake tripletOutput;
+    PerformanceQuantizeSummary tripletSummary;
+    assert(PerformanceQuantizer::apply(take, options, tripletOutput, tripletSummary));
+    assert(tripletSummary.quantizedOnsets >= 1);
+    assert(tripletOutput.events[0].samplePosition == 0);
+
+    options.gridDenominator = 16;
     options.tempoBpm = 0.0;
     PerformanceTake unchanged = output;
     assert(!PerformanceQuantizer::apply(take, options, output, summary));
