@@ -8,7 +8,7 @@ namespace hms::core {
 
 struct PerformanceQuantizeOptions {
     double tempoBpm{120.0};
-    std::uint16_t gridDenominator{16}; // 4=quarter, 8=eighth, 16=sixteenth.
+    std::uint16_t gridDenominator{16}; // 4=quarter, 8=eighth, 12=eighth-triplet, 16=sixteenth, 24=sixteenth-triplet, 32=32nd.
     double strength{0.35};             // 0=raw timing, 1=full grid.
     double toleranceGridFraction{0.35}; // Ignore onsets farther than this from a grid line.
     double swing{0.0};                 // Delays odd grid slots by 0..0.33 of one grid.
