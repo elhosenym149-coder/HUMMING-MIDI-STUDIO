@@ -73,6 +73,7 @@ private:
     int candidateNoteFrames_{0};
     int noteStabilityFrames_{2};
     int unvoicedFrames_{0};
+    std::array<Steinberg::int32, 128> parameterPointCursors_{};
 };
 
 } // namespace hms::vst3
