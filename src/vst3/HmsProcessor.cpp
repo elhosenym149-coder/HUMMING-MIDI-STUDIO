@@ -173,8 +173,9 @@ void HmsProcessor::closeActiveNote(Steinberg::Vst::IEventList* events,
                                      Steinberg::int32 offset) noexcept {
     if (activeNote_ >= 0) {
         emitNoteOff(events, offset);
-        emitPitchBendCenter(events, offset);
+        if (activeNotePitchBend_) emitPitchBendCenter(events, offset);
         activeNote_ = -1;
+        activeNotePitchBend_ = false;
     }
 }
 
@@ -183,6 +184,7 @@ void HmsProcessor::resetTracker() noexcept {
     percussionDetector_.reset();
     percussionNoteSamplesRemaining_ = 0;
     activeNote_ = -1;
+    activeNotePitchBend_ = false;
     activeNoteChannel_ = midiChannel_;
     candidateNote_ = -1;
     candidateNoteFrames_ = 0;
@@ -311,6 +313,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         if (percussionDetector_.pushSample(sample, hit)) {
             if (activeNote_ >= 0) closeActiveNote(events, sampleOffset);
             activeNote_ = hit.midiNote;
+            activeNotePitchBend_ = false;
             activeNoteChannel_ = midiChannel_;
             emitNoteOn(events, sampleOffset, activeNote_, hit.velocity);
             percussionNoteSamplesRemaining_ = std::max(1, static_cast<int>(sampleRateHz_ * 0.06));
@@ -325,8 +328,9 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         candidateNoteFrames_ = 0;
         if (++unvoicedFrames_ >= 2 && activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
-            emitPitchBendCenter(events, sampleOffset);
+            if (activeNotePitchBend_) emitPitchBendCenter(events, sampleOffset);
             activeNote_ = -1;
+            activeNotePitchBend_ = false;
         }
         return;
     }
@@ -345,8 +349,9 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
             candidateNoteFrames_ = 0;
             if (activeNote_ >= 0) {
                 emitNoteOff(events, sampleOffset);
-                emitPitchBendCenter(events, sampleOffset);
+                if (activeNotePitchBend_) emitPitchBendCenter(events, sampleOffset);
                 activeNote_ = -1;
+                activeNotePitchBend_ = false;
             }
             return;
         }
@@ -358,8 +363,9 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         candidateNoteFrames_ = 0;
         if (activeNote_ >= 0) {
             emitNoteOff(events, sampleOffset);
-            emitPitchBendCenter(events, sampleOffset);
+            if (activeNotePitchBend_) emitPitchBendCenter(events, sampleOffset);
             activeNote_ = -1;
+            activeNotePitchBend_ = false;
         }
         return;
     }
@@ -377,6 +383,8 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
 
         activeNote_ = note;
         activeNoteChannel_ = midiChannel_;
+        const auto* profile = activeInstrumentProfile();
+        activeNotePitchBend_ = profile == nullptr || profile->supportsPitchBend;
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
         emitNoteOn(events, sampleOffset, activeNote_);
