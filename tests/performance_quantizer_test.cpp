@@ -1,0 +1,73 @@
+#include "core/PerformanceQuantizer.h"
+
+#include <cassert>
+#include <cmath>
+
+using namespace hms::core;
+
+int main() {
+    PerformanceTake take;
+    take.sampleRate = 48000.0;
+    PerformanceEvent note{};
+    note.kind = EventKind::Note;
+    note.samplePosition = 1100;
+    note.durationSamples = 5000;
+    note.pitchCents = 6000.0;
+    note.confidence = 0.95;
+    assert(take.append(note));
+
+    PerformanceEvent pitch{};
+    pitch.kind = EventKind::Pitch;
+    pitch.samplePosition = 2500;
+    pitch.pitchCents = 6025.0;
+    pitch.confidence = 0.9;
+    assert(take.append(pitch));
+
+    PerformanceEvent outside{};
+    outside.kind = EventKind::Note;
+    outside.samplePosition = 4000;
+    outside.durationSamples = 5000;
+    outside.pitchCents = 6200.0;
+    outside.confidence = 0.95;
+    assert(take.append(outside));
+
+    PerformanceEvent grace{};
+    grace.kind = EventKind::Note;
+    grace.samplePosition = 6500;
+    grace.durationSamples = 500;
+    grace.pitchCents = 6400.0;
+    grace.confidence = 0.95;
+    assert(take.append(grace));
+
+    PerformanceEvent boundary{};
+    boundary.kind = EventKind::PhraseBoundary;
+    boundary.samplePosition = 12000;
+    boundary.confidence = 1.0;
+    assert(take.append(boundary));
+
+    PerformanceQuantizeOptions options;
+    options.tempoBpm = 120.0; // 1/16 grid = 6000 samples at 48 kHz.
+    options.gridDenominator = 16;
+    options.strength = 0.5;
+    options.toleranceGridFraction = 0.35;
+    options.graceNoteMinimumGridFraction = 0.2;
+
+    PerformanceTake output;
+    PerformanceQuantizeSummary summary;
+    assert(PerformanceQuantizer::apply(take, options, output, summary));
+    assert(take.events[0].samplePosition == 1100); // Non-destructive.
+    assert(output.events[0].samplePosition == 550); // Halfway toward grid zero.
+    assert(output.events[1].samplePosition == 1950); // Expression follows its note.
+    assert(summary.quantizedOnsets == 1);
+    assert(summary.shiftedExpressionEvents == 1);
+    assert(summary.preservedOutsideTolerance == 1);
+    assert(summary.preservedGraceNotes == 1);
+    assert(output.events.back().kind == EventKind::PhraseBoundary);
+    assert(output.events.back().samplePosition == 12000);
+
+    options.tempoBpm = 0.0;
+    PerformanceTake unchanged = output;
+    assert(!PerformanceQuantizer::apply(take, options, output, summary));
+    assert(output.events[0].samplePosition == unchanged.events[0].samplePosition);
+    return 0;
+}
