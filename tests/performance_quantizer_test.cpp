@@ -83,7 +83,29 @@ int main() {
     assert(sixteenthTripletSummary.quantizedOnsets >= 1);
     assert(sixteenthTripletOutput.events[0].samplePosition == 0);
 
+    // Swing delays odd sixteenth-grid slots; the quantizer must target the
+    // swung subdivision rather than flattening the performance to straight time.
+    PerformanceTake swingTake;
+    swingTake.sampleRate = 48000.0;
+    PerformanceEvent swungNote{};
+    swungNote.kind = EventKind::Note;
+    swungNote.samplePosition = 7100;
+    swungNote.durationSamples = 5000;
+    swungNote.pitchCents = 6000.0;
+    swungNote.confidence = 0.95;
+    assert(swingTake.append(swungNote));
     options.gridDenominator = 16;
+    options.tempoBpm = 120.0;
+    options.strength = 1.0;
+    options.toleranceGridFraction = 0.5;
+    options.swing = 0.2;
+    PerformanceTake swingOutput;
+    PerformanceQuantizeSummary swingSummary;
+    assert(PerformanceQuantizer::apply(swingTake, options, swingOutput, swingSummary));
+    assert(swingOutput.events[0].samplePosition == 7200);
+    assert(swingSummary.quantizedOnsets == 1);
+
+    options.swing = 0.0;
     options.tempoBpm = 0.0;
     PerformanceTake unchanged = output;
     assert(!PerformanceQuantizer::apply(take, options, output, summary));
