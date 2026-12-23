@@ -65,6 +65,7 @@ private:
     int activeInstrumentProfileIndex_{-1};
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
+    bool activeNotePitchBend_{false};
     int activeNote_{-1};
     int activeNoteChannel_{0};
     int candidateNote_{-1};
