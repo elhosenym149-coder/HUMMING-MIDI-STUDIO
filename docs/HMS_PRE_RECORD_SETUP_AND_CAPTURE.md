@@ -83,3 +83,10 @@ The quantizer regression suite also checks that swing delays odd subdivision slo
 A core pre-record session engine now provides the worker-side lifecycle: validate and snapshot the selected session configuration, prepare a named take with its sample rate and capture-source metadata, start at a sample position, append validated performance events, and finish by preserving a normalized raw take plus a separate soft-quantized take and summary. Cancel returns the session to its ready state. Native tests cover lifecycle transitions, start-position rejection, metadata, non-destructive refinement, and cancellation.
 
 This is a core lifecycle component, not yet the finished pre-record screen or a live capture hookup. It is not real-time safe and must be called by a capture/analysis worker, not from the VST3 audio callback. Host-tempo acquisition, count-in, audio buffering/worker handoff, direct-microphone device selection, DAW transport integration, and actual VST3 parameter/UI wiring remain outstanding.
+
+
+## Audio-thread to capture-worker queue
+
+Added a fixed-capacity, single-producer/single-consumer queue for transferring validated performance events from the VST3 audio thread to a capture worker. It uses a 4096-entry power-of-two ring, acquire/release index publication, no dynamic allocation, and no blocking waits in push/pop. Queue overflow is counted and the producer rejects the new event; it does not silently overwrite unread events. The native test covers invalid input, full-capacity behavior, FIFO ordering, reset while quiescent, and a 200,000-event producer/consumer stress pass.
+
+The queue is currently a tested core primitive. The VST3 processor is not yet wired to publish its detected note/pitch events into it, and no capture worker currently drains it into PreRecordSessionEngine. Those integration steps remain separate so the real-time boundary and overflow policy can be tested before enabling recording controls.
