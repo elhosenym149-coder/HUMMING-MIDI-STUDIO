@@ -76,3 +76,10 @@ The user can choose whether the take follows the DAW transport or HMS's own reco
 The worker-side soft quantizer and pre-record configuration validator accept straight grids (quarter, eighth, sixteenth and 32nd) plus triplet grids (eighth-note triplets and sixteenth-note triplets). The triplet subdivisions are encoded as denominators 12 and 24 respectively, using one quarter-note duration divided into that many equal subdivisions per four quarter-note beats. Native tests cover both session validation and actual quantizer output. This is algorithm/configuration support only; a pre-record UI and capture-lifecycle hookup remain outstanding.
 
 The quantizer regression suite also checks that swing delays odd subdivision slots (rather than applying a straight-grid snap), while preserving the non-destructive source take. The swing regression is included in the current CI run; it is not counted as passing until that run completes.
+
+
+## Implemented worker-side session lifecycle
+
+A core pre-record session engine now provides the worker-side lifecycle: validate and snapshot the selected session configuration, prepare a named take with its sample rate and capture-source metadata, start at a sample position, append validated performance events, and finish by preserving a normalized raw take plus a separate soft-quantized take and summary. Cancel returns the session to its ready state. Native tests cover lifecycle transitions, start-position rejection, metadata, non-destructive refinement, and cancellation.
+
+This is a core lifecycle component, not yet the finished pre-record screen or a live capture hookup. It is not real-time safe and must be called by a capture/analysis worker, not from the VST3 audio callback. Host-tempo acquisition, count-in, audio buffering/worker handoff, direct-microphone device selection, DAW transport integration, and actual VST3 parameter/UI wiring remain outstanding.
