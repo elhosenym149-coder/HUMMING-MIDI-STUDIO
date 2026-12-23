@@ -28,6 +28,7 @@ public:
 private:
     static constexpr double kMinimumConfidence = 0.65;
     static constexpr int kTargetInstrumentOptionCount = 44;
+    static constexpr int kInputModeOptionCount = 6;
 
     static int profileIndexForTarget(int targetInstrument) noexcept;
     const hms::core::InstrumentProfile* activeInstrumentProfile() const noexcept;
@@ -56,6 +57,7 @@ private:
     int midiChannel_{0};
     int midiVelocity_{80};
     int targetInstrument_{0};
+    int inputMode_{0};
     int activeInstrumentProfileIndex_{-1};
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
