@@ -22,7 +22,8 @@ enum HmsParameterId : Steinberg::Vst::ParamID {
     kNoteStabilityParameter = 1008,
     kInputModeParameter = 1009,
     kTargetInstrumentParameter = 1010,
-    kVirtualMidiKeyboardParameter = 1011
+    kVirtualMidiKeyboardParameter = 1011,
+    kVirtualMidiStatusParameter = 1012
 };
 
 } // namespace hms::vst3
