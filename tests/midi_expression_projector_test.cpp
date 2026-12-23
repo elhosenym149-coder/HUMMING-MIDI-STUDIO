@@ -117,11 +117,14 @@ int main() {
     profile.supportsModulation = false;
     profile.articulations.push_back({
         static_cast<std::uint16_t>(ArticulationKind::Vibrato), 74, 96});
+    profile.articulations.push_back({
+        static_cast<std::uint16_t>(ArticulationKind::Slide), 20, 90});
+    take.events.front().articulation = static_cast<std::uint16_t>(ArticulationKind::Slide);
     if (!MidiExpressionProjector::project(take, profile, midi, summary))
         return fail("profile-aware projection rejected valid profile/take");
 
     if (summary.notes != 1 || summary.pitchBends != 1 ||
-        summary.controlChanges != 2) {
+        summary.controlChanges != 4) {
         std::cerr << "profile counts: notes=" << summary.notes
                   << " bends=" << summary.pitchBends
                   << " CC=" << summary.controlChanges
@@ -131,6 +134,7 @@ int main() {
 
     bool profileNote = false;
     bool articulationMapped = false;
+    bool articulationReset = false;
     for (const auto& event : midi) {
         if (event.channel != 5) return fail("profile event used wrong MIDI channel");
         if (event.kind == MidiProjectionKind::NoteOn)
@@ -140,9 +144,16 @@ int main() {
         if (event.kind == MidiProjectionKind::ControlChange &&
             event.data1 == 74 && event.data2 == 96)
             articulationMapped = true;
+        if (event.kind == MidiProjectionKind::ControlChange &&
+            event.data1 == 20 && event.data2 == 90)
+            articulationMapped = true;
+        if (event.kind == MidiProjectionKind::ControlChange &&
+            event.data1 == 20 && event.data2 == 0)
+            articulationReset = true;
     }
     if (!profileNote) return fail("octave-transposed note was not mapped to 73");
-    if (!articulationMapped) return fail("instrument articulation route was not emitted");
+    if (!articulationMapped || !articulationReset)
+        return fail("note articulation route or reset was not emitted");
     std::cout << "MIDI expression projection test passed\n";
     return 0;
 }
