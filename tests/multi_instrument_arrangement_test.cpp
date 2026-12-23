@@ -1,4 +1,4 @@
-#include "core/MultiInstrumentArrangementEngine.h"
+#include "core/MultiTrackMidiProjector.h"
 #include <cassert>
 #include <vector>
 
@@ -32,6 +32,27 @@ int main() {
     assert(tracks[2].events[1].samplePosition == 5000);
     assert(summary.generatedNotes == 10);
     assert(summary.sourceNotes == 2);
+
+    std::vector<TrackMidiProjection> midiTracks;
+    MultiTrackMidiProjectionSummary midiSummary;
+    assert(MultiTrackMidiProjector::project(tracks, 44100.0, midiTracks, midiSummary));
+    assert(midiTracks.size() == 3 && midiSummary.tracks == 3);
+    assert(midiSummary.notes == 10);
+    assert(midiTracks[0].instrumentId == "lead" && midiTracks[0].channel == 0);
+    assert(midiTracks[0].events.size() == 4);
+    assert(midiTracks[1].instrumentId == "bass" && midiTracks[1].channel == 1);
+    assert(midiTracks[1].events[0].data1 == 36);
+    assert(midiTracks[2].role == TrackRole::Arpeggio && midiTracks[2].events.size() == 12);
+
+    std::vector<ArrangementSourceNote> drumSource{{0, 22050, 36, 100, 0, 0.95}};
+    TrackPlan percussion; percussion.role = TrackRole::Percussion;
+    percussion.instrument = profile("darbuka", 35, 81, 9);
+    percussion.chordIntervals.clear(); percussion.arpeggioStepSamples = 0;
+    assert(MultiInstrumentArrangementEngine::render(drumSource, {percussion}, tracks, summary));
+    assert(MultiTrackMidiProjector::project(tracks, 44100.0, midiTracks, midiSummary));
+    assert(midiTracks.size() == 1 && midiTracks[0].summary.notes == 1);
+    assert(midiTracks[0].events.size() == 2);
+    assert(midiTracks[0].events[0].data1 == 36 && midiTracks[0].events[0].channel == 9);
 
     TrackPlan outOfRange; outOfRange.role = TrackRole::Bass;
     outOfRange.instrument = profile("tiny", 40, 50, 3);
