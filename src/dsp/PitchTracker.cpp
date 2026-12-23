@@ -25,7 +25,6 @@ void PitchTracker::setFrequencyRange(double minimumHz, double maximumHz) noexcep
         minimumHz < 20.0 || maximumHz <= minimumHz || maximumHz > 5000.0) return;
     minimumFrequencyHz_ = minimumHz;
     maximumFrequencyHz_ = maximumHz;
-    reset();
 }
 
 void PitchTracker::reset() noexcept {
