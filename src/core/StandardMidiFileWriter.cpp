@@ -75,7 +75,7 @@ bool toTick(std::int64_t sample, const StandardMidiFileOptions& options,
     if (!std::isfinite(static_cast<double>(value)) ||
         value > static_cast<long double>(std::numeric_limits<std::uint64_t>::max()))
         return false;
-    tick = static_cast<std::uint64_t>(std::llround(value));
+    tick = static_cast<std::uint64_t>(std::round(value));
     return true;
 }
 bool validEvent(const MidiProjectionEvent& event, std::uint8_t channel) {
