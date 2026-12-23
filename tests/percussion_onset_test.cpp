@@ -1,5 +1,6 @@
 #include "dsp/PercussionOnsetDetector.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
