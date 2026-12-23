@@ -16,6 +16,7 @@ struct TrackMidiProjection {
     std::string instrumentId;
     std::string instrumentName;
     std::uint8_t channel{0};
+    std::uint8_t pitchBendRangeSemitones{2};
     std::vector<MidiProjectionEvent> events;
     MidiProjectionSummary summary;
 };
@@ -57,6 +58,7 @@ public:
             track.instrumentId = sourceTrack.instrument.id;
             track.instrumentName = sourceTrack.instrument.displayName;
             track.channel = sourceTrack.instrument.midiChannel;
+            track.pitchBendRangeSemitones = sourceTrack.instrument.pitchBendRangeSemitones;
             // Arrangement events already contain the profile-mapped MIDI pitch.
             // Preserve bend/controller capabilities but prevent applying octave
             // transposition a second time during final event projection.
