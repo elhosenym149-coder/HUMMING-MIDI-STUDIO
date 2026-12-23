@@ -30,6 +30,8 @@ private:
     double midEnergy_{0.0};
     double highEnergy_{0.0};
     std::size_t cooldownSamples_{0};
+    std::size_t pendingSamples_{0};
+    bool onsetPending_{false};
     bool armed_{true};
 };
 
