@@ -15,6 +15,7 @@ struct PitchEstimate {
 class PitchTracker {
 public:
     void setSampleRate(double sampleRateHz) noexcept;
+    void setFrequencyRange(double minimumHz, double maximumHz) noexcept;
     void reset() noexcept;
     bool pushSample(double sample, double minimumRms, PitchEstimate& estimate) noexcept;
     std::size_t latencySamples() const noexcept;
@@ -24,8 +25,6 @@ private:
     static constexpr std::size_t kMaximumDecimation = 4;
     static constexpr std::size_t kRingSize = kAnalysisFrameSize * kMaximumDecimation;
     static constexpr std::size_t kHopSize = 512;
-    static constexpr double kMinimumFrequencyHz = 80.0;
-    static constexpr double kMaximumFrequencyHz = 800.0;
     static constexpr double kYinThreshold = 0.15;
     static constexpr double kMaximumAcceptedCmnd = 0.35;
 
@@ -40,6 +39,8 @@ private:
     std::size_t samplesSinceAnalysis_{0};
     std::size_t samplesCollected_{0};
     double sampleRateHz_{44100.0};
+    double minimumFrequencyHz_{80.0};
+    double maximumFrequencyHz_{800.0};
 };
 
 } // namespace hms::dsp
