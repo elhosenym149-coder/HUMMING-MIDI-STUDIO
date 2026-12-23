@@ -175,3 +175,10 @@ The Windows artifact ZIP was downloaded and inspected. It contains:
 - `Release/hms_voice_to_midi.vst3/PlugIn.ico` — plug-in icon.
 
 The packaged editor descriptor uses built-in Arial font declarations and has no external bitmap/font file references, so the inspected bundle has no missing separately referenced UI assets. This verifies bundle contents and descriptor packaging only. It does **not** prove that Cubase AI 16, FL Studio or Ableton Live Lite instantiate the plug-in editor successfully, nor that live MIDI recording works in those hosts. Those remain mandatory hands-on release gates.
+
+
+## Virtual MIDI overload safety — 2026-12-23
+
+The bounded Virtual MIDI SPSC queue now raises an atomic panic-recovery request when it overflows. The worker responds by sending All Notes Off on all 16 MIDI channels (when the endpoint is open), discarding stale queued events, and then resuming transport. This specifically protects against a dropped Note Off leaving a sustained note hanging in a destination instrument. The dropped-event counter remains available internally for future UI reporting.
+
+This is a fail-safe recovery path, not a guarantee of lossless MIDI under overload. It still needs a stress test with a deliberately stalled/slow endpoint and a real DAW instrument. The change is under CI validation; it is not yet a passed release gate.
