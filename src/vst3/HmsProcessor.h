@@ -7,6 +7,7 @@
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/base/ibstream.h"
 
+#include <array>
 #include <vector>
 
 namespace hms::vst3 {
@@ -36,10 +37,10 @@ private:
 
     void resetTracker() noexcept;
     void closeActiveNote(Steinberg::Vst::IEventList* events, Steinberg::int32 offset) noexcept;
-    void processFloat(const float* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
-    void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events);
+    void processFloat(const float* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events, Steinberg::Vst::IParameterChanges* changes);
+    void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events, Steinberg::Vst::IParameterChanges* changes);
     void processSample(double sample, Steinberg::int32 sampleOffset, Steinberg::Vst::IEventList* events);
-    void updateParameters(Steinberg::Vst::IParameterChanges* changes) noexcept;
+    void updateParametersAtOffset(Steinberg::Vst::IParameterChanges* changes, Steinberg::int32 offset, Steinberg::Vst::IEventList* events) noexcept;
     void emitNoteOn(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, int velocityOverride = -1);
     void emitNoteOff(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBend(Steinberg::Vst::IEventList* events, Steinberg::int32 offset, int note, double frequencyHz);
