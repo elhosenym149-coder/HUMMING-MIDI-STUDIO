@@ -50,7 +50,7 @@ bool MidiExpressionProjector::project(
 
     for (const auto& event : take.events) {
         if (event.confidence < cfg.minimumConfidence) continue;
-        if (event.kind == EventKind::Note) {
+        if (event.kind == EventKind::Note || event.kind == EventKind::PercussionHit) {
             const int note = nearestNote(event.pitchCents);
             if (note < 0 || note > 127) continue;
             const auto duration = static_cast<std::int64_t>(
