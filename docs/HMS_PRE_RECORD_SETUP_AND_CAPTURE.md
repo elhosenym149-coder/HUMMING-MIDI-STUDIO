@@ -90,3 +90,8 @@ This is a core lifecycle component, not yet the finished pre-record screen or a 
 Added a fixed-capacity, single-producer/single-consumer queue for transferring validated performance events from the VST3 audio thread to a capture worker. It uses a 4096-entry power-of-two ring, acquire/release index publication, no dynamic allocation, and no blocking waits in push/pop. Queue overflow is counted and the producer rejects the new event; it does not silently overwrite unread events. The native test covers invalid input, full-capacity behavior, FIFO ordering, reset while quiescent, and a 200,000-event producer/consumer stress pass.
 
 The queue is currently a tested core primitive. The VST3 processor is not yet wired to publish its detected note/pitch events into it, and no capture worker currently drains it into PreRecordSessionEngine. Those integration steps remain separate so the real-time boundary and overflow policy can be tested before enabling recording controls.
+
+
+## Native test assertion policy
+
+The CMake test targets explicitly undefine NDEBUG in Release builds (`/UNDEBUG` on MSVC and `-UNDEBUG` on GCC/Clang). This keeps the repository's assert-based native checks active in CI instead of allowing Release optimization flags to compile the assertions away. The queue test uses a negative sample position as its invalid-event fixture, because a default-constructed PerformanceEvent is a valid zero-valued event.

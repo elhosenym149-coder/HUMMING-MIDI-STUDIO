@@ -20,9 +20,11 @@ static PerformanceEvent makeEvent(std::uint64_t position) {
 int main() {
     PerformanceEventQueue queue;
     PerformanceEvent event{};
+    PerformanceEvent invalid{};
+    invalid.samplePosition = -1;
 
     assert(!queue.tryPop(event));
-    assert(!queue.tryPush(PerformanceEvent{}));
+    assert(!queue.tryPush(invalid));
     assert(queue.droppedEvents() == 0);
 
     for (std::uint32_t i = 0; i < PerformanceEventQueue::kCapacity; ++i)

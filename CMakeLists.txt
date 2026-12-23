@@ -283,3 +283,19 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME hms_cpp17_contract COMMAND hms_toolchain_test)
 endif()
+
+if(BUILD_TESTING)
+    # Most native tests use assert() for their checks. Release configurations
+    # define NDEBUG by default, so explicitly undefine it for every test target
+    # to ensure CI executes the assertions on both MSVC and GCC/Clang.
+    get_property(HMS_DIRECTORY_TARGETS DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(HMS_TARGET IN LISTS HMS_DIRECTORY_TARGETS)
+        if(HMS_TARGET MATCHES "_test$")
+            if(MSVC)
+                target_compile_options(${HMS_TARGET} PRIVATE /UNDEBUG)
+            else()
+                target_compile_options(${HMS_TARGET} PRIVATE -UNDEBUG)
+            endif()
+        endif()
+    endforeach()
+endif()
