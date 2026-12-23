@@ -2,8 +2,11 @@
 
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "dsp/PitchTracker.h"
+#include "core/InstrumentProfileCatalog.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/base/ibstream.h"
+
+#include <vector>
 
 namespace hms::vst3 {
 
@@ -24,6 +27,10 @@ public:
 
 private:
     static constexpr double kMinimumConfidence = 0.65;
+    static constexpr int kTargetInstrumentOptionCount = 44;
+
+    static int profileIndexForTarget(int targetInstrument) noexcept;
+    const hms::core::InstrumentProfile* activeInstrumentProfile() const noexcept;
 
     void resetTracker() noexcept;
     void closeActiveNote(Steinberg::Vst::IEventList* events, Steinberg::int32 offset) noexcept;
@@ -38,6 +45,9 @@ private:
     void emitPitchBendRange(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
 
     hms::dsp::PitchTracker pitchTracker_{};
+    // Profiles are built once on construction; the audio callback only reads
+    // immutable entries and never allocates or copies profile strings/vectors.
+    std::vector<hms::core::InstrumentProfile> instrumentProfiles_{};
     double minimumRms_{0.008};
     int maqamIndex_{0};
     int tonic_{0};
@@ -45,6 +55,8 @@ private:
     int pitchBendRangeSemitones_{2};
     int midiChannel_{0};
     int midiVelocity_{80};
+    int targetInstrument_{0};
+    int activeInstrumentProfileIndex_{-1};
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
     int activeNote_{-1};
