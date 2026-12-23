@@ -72,9 +72,9 @@ int main() {
             if (event.data2 == 8192) return fail("pitch bend unexpectedly centered");
         }
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
-            foundExpression = event.data2 == 89;
+            foundExpression = foundExpression || event.data2 == 89;
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 1)
-            foundVibrato = event.data2 > 0;
+            foundVibrato = foundVibrato || event.data2 > 0;
     }
     if (!foundBend || !foundExpression || !foundVibrato)
         return fail("missing pitch bend, expression, or vibrato CC");
