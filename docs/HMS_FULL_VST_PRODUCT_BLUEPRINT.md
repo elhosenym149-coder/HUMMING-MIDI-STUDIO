@@ -115,7 +115,7 @@ Input-mode behavior currently implemented:
 - Instrument imitation and recorded pitched source: 50–1500 Hz. This widens monophonic pitch tracking; it is not polyphonic or timbre recognition.
 - Beatboxing/percussion: an allocation-free onset detector estimates broad low/mid/high energy and emits experimental GM kick (36), snare (38), and closed hi-hat (42) notes. It is not yet a trained drum/timbre classifier and must be validated against real beatboxing and percussion recordings.
 
-Processor state is version 3 and reads prior processor-state versions 1 and 2. Pitch-bend frequency calculation accounts for profile octave transposition. The percussion detector and expanded pitch-range tests are included in the native test suite.
+Processor state is version 4 and reads prior processor-state versions 1, 2 and 3. Pitch-bend frequency calculation accounts for profile octave transposition. The percussion detector and expanded pitch-range tests are included in the native test suite.
 
 CI evidence on the current implementation: Linux VST3 build, native tests (15/15), VSTGUI descriptor validation, and offline pitch-pipeline checks passed. C++17 CMake tests also passed on Linux and Windows. The Windows VST3 configure/build and all real-host DAW checks remain release blockers. CI does not prove that the editor opens or MIDI routing works in Cubase AI 16, FL Studio, or Ableton Live Lite.
 
@@ -162,3 +162,16 @@ The default endpoint name is **HMS Virtual MIDI**. A Windows virtual MIDI endpoi
 Processor state is version 4 and retains compatibility with versions 1–3. The transport supports Note On/Off, Pitch Bend, and Control Change; the bridge is optional and independent of the existing host event output.
 
 **Not yet verified:** real-world recording/routing in FL Studio, Cubase AI 16, and Ableton Live Lite; endpoint connection status in the UI; automatic port creation; standalone microphone capture; timestamp-aware offline take playback. The virtual-port worker is a live event transport, not a sample-accurate replacement for the host's internal event queue. A successful CI build is necessary but does not replace the DAW host test matrix.
+
+
+## CI artifact inspection — 2026-12-23
+
+Workflow run [51401429451](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/runs/51401429451) completed successfully on both Windows and Ubuntu. Both jobs passed native tests, VSTGUI descriptor validation and offline pitch-pipeline tests. The Windows job also passed validation of the packaged VSTGUI descriptor. Installer build and installer upload were intentionally skipped.
+
+The Windows artifact ZIP was downloaded and inspected. It contains:
+- `Release/hms_voice_to_midi.vst3/Contents/x86_64-win/hms_voice_to_midi.vst3` — Windows x64 plug-in binary.
+- `Release/hms_voice_to_midi.vst3/Contents/Resources/hms.uidesc` — packaged VSTGUI editor description.
+- `Release/hms_voice_to_midi.vst3/Contents/Resources/moduleinfo.json` — VST3 module metadata.
+- `Release/hms_voice_to_midi.vst3/PlugIn.ico` — plug-in icon.
+
+The packaged editor descriptor uses built-in Arial font declarations and has no external bitmap/font file references, so the inspected bundle has no missing separately referenced UI assets. This verifies bundle contents and descriptor packaging only. It does **not** prove that Cubase AI 16, FL Studio or Ableton Live Lite instantiate the plug-in editor successfully, nor that live MIDI recording works in those hosts. Those remain mandatory hands-on release gates.
