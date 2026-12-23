@@ -60,6 +60,7 @@ A user can add several instrument lanes, each with icon, color, role, target pat
 - **FL Studio:** first host adapter. Validate actual input capture, event output/recording and Piano Roll append workflow. Current bridge/importer scaffolding is not equivalent to live routing.
 - **Cubase AI 16:** validate VST3 scan, editor, audio input and the available MIDI routing/export path. Do not label an audio effect as a MIDI insert.
 - **Ableton Live Lite:** validate VST3 scan, editor and supported MIDI route/export. Do not assume Max for Live or Suite-only features.
+- **Windows Virtual MIDI keyboard route:** optional plug-in output to a separately created Windows virtual MIDI endpoint. The DAW selects that endpoint as an ordinary MIDI input; the route is independent of host VST3 event output. Do not enable both routes to the same track or duplicate notes may result.
 - **Kontakt 8:** HMS outputs MIDI to a DAW MIDI/instrument track hosting Kontakt. HMS does not install inside Kontakt and must not claim to parse protected NKI internals. Use user-visible patch/articulation metadata when available; otherwise allow manual maps.
 - **Library inspector:** user-selected folders only; read supported public metadata, never bypass DRM or inspect unsupported proprietary internals. Manual correction always available.
 
@@ -150,3 +151,14 @@ Core worker-side components now added:
 These additions do not imply completed direct microphone capture, host transport synchronization, real-time quantized MIDI, multi-lane VST output, or verified recording in FL Studio, Cubase AI 16 or Ableton Live Lite.
 
 - `PreRecordSessionConfig`: validated session model for BPM/host-tempo preference, meter/count-in, maqam/tonic, correction mode, capture source, performance source, solo/multi-instrument/library-set destination and synchronized quantizer settings. It is configuration data only; the full pre-record UI, direct microphone device capture and host-tempo connection are still pending.
+
+
+## Implementation status — Virtual MIDI keyboard bridge (2026-12-23)
+
+The VST3 now has an optional **Virtual MIDI Keyboard** control (off by default). When enabled, the processor forwards its detected Note On/Off, Pitch Bend, and pitch-bend-range RPN/CC messages to a fixed-capacity single-producer/single-consumer queue. A dedicated worker thread performs Windows MIDI endpoint enumeration/open/send through WinMM. The audio callback only writes fixed-size events into the queue; it does not open devices, access disk, allocate, lock, or wait for MIDI I/O.
+
+The default endpoint name is **HMS Virtual MIDI**. A Windows virtual MIDI endpoint provider (for example, loopMIDI) must be installed and a port with that exact name created first. HMS opens an existing endpoint; it does not install a driver or create a system port automatically. In the DAW, select the same port as a MIDI input on the instrument track and arm/record it. Use either the host's VST3 MIDI event route or the virtual-port route for a given track, not both.
+
+Processor state is version 4 and retains compatibility with versions 1–3. The transport supports Note On/Off, Pitch Bend, and Control Change; the bridge is optional and independent of the existing host event output.
+
+**Not yet verified:** real-world recording/routing in FL Studio, Cubase AI 16, and Ableton Live Lite; endpoint connection status in the UI; automatic port creation; standalone microphone capture; timestamp-aware offline take playback. The virtual-port worker is a live event transport, not a sample-accurate replacement for the host's internal event queue. A successful CI build is necessary but does not replace the DAW host test matrix.
