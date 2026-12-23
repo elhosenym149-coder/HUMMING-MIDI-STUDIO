@@ -52,6 +52,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [VST3 Library Scanner](docs/VST3_LIBRARY_SCANNER.md)
 - [VST3 scanner implementation](tools/vst3_library_scanner.py)
 - [Windows VST3 Installation](docs/INSTALL_WINDOWS_VST3.md)
+- [Windows Virtual MIDI Keyboard Routing](docs/host-guides/Virtual-MIDI-Keyboard.txt)
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Product Requirements](docs/REQUIREMENTS.md)
 - [Requirements Traceability](docs/TRACEABILITY_MATRIX.md)
