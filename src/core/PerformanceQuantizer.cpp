@@ -18,7 +18,8 @@ bool validOptions(const PerformanceTake& take,
     return take.isValid() && std::isfinite(options.tempoBpm) &&
         options.tempoBpm >= 20.0 && options.tempoBpm <= 300.0 &&
         (options.gridDenominator == 4 || options.gridDenominator == 8 ||
-         options.gridDenominator == 16 || options.gridDenominator == 32) &&
+         options.gridDenominator == 12 || options.gridDenominator == 16 ||
+         options.gridDenominator == 24 || options.gridDenominator == 32) &&
         std::isfinite(options.strength) && options.strength >= 0.0 &&
         options.strength <= 1.0 &&
         std::isfinite(options.toleranceGridFraction) &&
