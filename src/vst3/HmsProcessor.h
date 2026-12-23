@@ -4,6 +4,7 @@
 #include "dsp/PitchTracker.h"
 #include "dsp/PercussionOnsetDetector.h"
 #include "core/InstrumentProfileCatalog.h"
+#include "bridge/VirtualMidiWorker.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/base/ibstream.h"
 
@@ -15,6 +16,7 @@ namespace hms::vst3 {
 class HmsProcessor final : public Steinberg::Vst::AudioEffect {
 public:
     HmsProcessor();
+    ~HmsProcessor() SMTG_OVERRIDE;
 
     static Steinberg::FUnknown* createInstance(void*);
 
@@ -36,6 +38,7 @@ private:
     const hms::core::InstrumentProfile* activeInstrumentProfile() const noexcept;
 
     void resetTracker() noexcept;
+    void queueVirtualMidi(hms::core::MidiProjectionKind kind, int channel, int data1, int data2) noexcept;
     void closeActiveNote(Steinberg::Vst::IEventList* events, Steinberg::int32 offset) noexcept;
     void processFloat(const float* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events, Steinberg::Vst::IParameterChanges* changes);
     void processDouble(const double* samples, Steinberg::int32 count, Steinberg::Vst::IEventList* events, Steinberg::Vst::IParameterChanges* changes);
@@ -47,6 +50,7 @@ private:
     void emitPitchBendCenter(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
     void emitPitchBendRange(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
 
+    hms::bridge::VirtualMidiWorker virtualMidiWorker_{};
     hms::dsp::PitchTracker pitchTracker_{};
     hms::dsp::PercussionOnsetDetector percussionDetector_{};
     double sampleRateHz_{44100.0};
@@ -66,6 +70,7 @@ private:
     int activeInstrumentProfileIndex_{-1};
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
+    bool virtualMidiEnabled_{false};
     bool activeNotePitchBend_{false};
     int activeNote_{-1};
     int activeNoteChannel_{0};

@@ -165,7 +165,12 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     targetInstrument->appendString(STR16("🎛 Custom instrument profile"));
     targetInstrument->setNormalized(0.0);
     parameters.addParameter(targetInstrument);
-
+    auto* virtualMidi = new Steinberg::Vst::StringListParameter(
+        STR16("Virtual MIDI Keyboard"), kVirtualMidiKeyboardParameter);
+    virtualMidi->appendString(STR16("Off"));
+    virtualMidi->appendString(STR16("On"));
+    virtualMidi->setNormalized(0.0);
+    parameters.addParameter(virtualMidi);
     return Steinberg::kResultOk;
 }
 

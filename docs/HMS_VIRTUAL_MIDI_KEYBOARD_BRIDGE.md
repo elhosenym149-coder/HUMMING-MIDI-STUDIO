@@ -19,4 +19,6 @@ The provider owns endpoint creation. HMS must not claim it created a system MIDI
 - The bridge does not arm DAW tracks or control DAW transport. Those remain host/user responsibilities until a host-specific adapter exists.
 
 ## Implementation boundary
-The repository contains endpoint enumeration/open/send transport and a platform contract test. The standalone capture app, automatic loopMIDI port creation, routing/settings panel, worker queue from the pitch tracker, and real DAW compatibility tests remain to be integrated. This code is not yet a user-ready virtual MIDI keyboard application.
+The VST3 now includes an optional **Virtual MIDI Keyboard** control. When enabled, detected Note On/Off, Pitch Bend and pitch-bend-range RPN messages are copied into a fixed-capacity single-producer/single-consumer queue. A dedicated worker thread opens the named Windows endpoint and sends messages; the audio callback performs no device I/O, locking, allocation or waiting. The feature is off by default and processor state version 4 remains compatible with versions 1–3.
+
+The VST3 can send to the DAW virtual MIDI input independently of the host's own VST3 event-output route. The endpoint must still be created by a provider such as loopMIDI, and real FL Studio, Cubase AI 16 and Ableton Live Lite routing/recording tests remain release blockers. Standalone microphone capture and automatic virtual-port creation are not yet implemented.

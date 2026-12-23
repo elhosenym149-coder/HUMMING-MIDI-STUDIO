@@ -30,6 +30,7 @@ HmsProcessor::HmsProcessor()
     : instrumentProfiles_(hms::core::InstrumentProfileCatalog::builtIn()) {
     setControllerClass(kHmsControllerUID);
 }
+HmsProcessor::~HmsProcessor() { virtualMidiWorker_.stop(); }
 
 int HmsProcessor::profileIndexForTarget(int targetInstrument) noexcept {
     // The 42 catalog entries are ordered exactly like menu choices 2..43.
@@ -71,12 +72,17 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setupProcessing(Steinberg::Vst::Proc
 }
 
 Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
-    if (state) {
-        resetTracker();
-    } else {
-        resetTracker();
+    resetTracker();
+    const auto result = AudioEffect::setActive(state);
+    if (result == Steinberg::kResultOk) {
+        if (state) {
+            virtualMidiWorker_.start(L"HMS Virtual MIDI");
+            virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
+        } else {
+            virtualMidiWorker_.stop();
+        }
     }
-    return AudioEffect::setActive(state);
+    return result;
 }
 
 Steinberg::tresult PLUGIN_API HmsProcessor::canProcessSampleSize(Steinberg::int32 symbolicSampleSize) {
@@ -96,11 +102,11 @@ Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
 Steinberg::tresult PLUGIN_API HmsProcessor::getState(Steinberg::IBStream* state) {
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0x484D5031; // HMP1
-    Steinberg::int32 version = 3;
+    Steinberg::int32 version = 4;
     Steinberg::int32 values[] = {
         maqamIndex_, tonic_, interpretationMode_, pitchBendRangeSemitones_,
         midiChannel_, midiVelocity_, noteStabilityFrames_, bypass_ ? 1 : 0,
-        targetInstrument_, inputMode_
+        targetInstrument_, inputMode_, virtualMidiEnabled_ ? 1 : 0
     };
     Steinberg::int32 written = 0;
     if (state->write(&magic, sizeof(magic), &written) != Steinberg::kResultOk ||
@@ -121,13 +127,13 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0;
     Steinberg::int32 version = 0;
-    Steinberg::int32 values[10]{};
+    Steinberg::int32 values[11]{};
     Steinberg::int32 read = 0;
     if (state->read(&magic, sizeof(magic), &read) != Steinberg::kResultOk ||
         read != sizeof(magic) || magic != 0x484D5031) return Steinberg::kResultFalse;
     if (state->read(&version, sizeof(version), &read) != Steinberg::kResultOk ||
-        read != sizeof(version) || (version < 1 || version > 3)) return Steinberg::kResultFalse;
-    const Steinberg::int32 valueCount = version == 1 ? 8 : (version == 2 ? 9 : 10);
+        read != sizeof(version) || (version < 1 || version > 4)) return Steinberg::kResultFalse;
+    const Steinberg::int32 valueCount = version == 1 ? 8 : (version == 2 ? 9 : (version == 3 ? 10 : 11));
     for (Steinberg::int32 i = 0; i < valueCount; ++i) {
         auto& value = values[i];
         if (state->read(&value, sizeof(value), &read) != Steinberg::kResultOk ||
@@ -143,7 +149,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
         values[4] < 0 || values[4] > 15 || values[5] < 1 || values[5] > 127 ||
         values[6] < 1 || values[6] > 5 || values[7] < 0 || values[7] > 1 ||
         (version >= 2 && (values[8] < 0 || values[8] >= kTargetInstrumentOptionCount)) ||
-        (version >= 3 && (values[9] < 0 || values[9] >= kInputModeOptionCount))) {
+        (version >= 3 && (values[9] < 0 || values[9] >= kInputModeOptionCount)) ||
+        (version >= 4 && (values[10] < 0 || values[10] > 1))) {
         return Steinberg::kResultFalse;
     }
     maqamIndex_ = values[0];
@@ -156,6 +163,8 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     bypass_ = values[7] != 0;
     targetInstrument_ = version >= 2 ? values[8] : 0;
     inputMode_ = version >= 3 ? values[9] : 0;
+    virtualMidiEnabled_ = version >= 4 && values[10] != 0;
+    virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
     activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
     switch (inputMode_) {
     case 1: pitchTracker_.setFrequencyRange(70.0, 650.0); break; // humming
@@ -204,7 +213,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     }
     const auto* selectedProfile = activeInstrumentProfile();
     const bool supportsPitchBend = selectedProfile == nullptr || selectedProfile->supportsPitchBend;
-    if (!bypass_ && inputMode_ != 4 && supportsPitchBend && events != nullptr &&
+    if (!bypass_ && inputMode_ != 4 && supportsPitchBend &&
         lastSentPitchBendRange_ != pitchBendRangeSemitones_) {
         emitPitchBendRange(events, 0);
         lastSentPitchBendRange_ = pitchBendRangeSemitones_;
@@ -428,6 +437,7 @@ void HmsProcessor::updateParametersAtOffset(
             const int oldTarget = targetInstrument_;
             const int oldBendRange = pitchBendRangeSemitones_;
             const bool oldBypass = bypass_;
+            const bool oldVirtualMidi = virtualMidiEnabled_;
             switch (queue->getParameterId()) {
             case kMaqamParameter:
                 maqamIndex_ = static_cast<int>(std::lround(value * 7.0));
@@ -467,11 +477,19 @@ void HmsProcessor::updateParametersAtOffset(
                     value * static_cast<double>(kTargetInstrumentOptionCount - 1)));
                 activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
                 break;
+            case kVirtualMidiKeyboardParameter:
+                virtualMidiEnabled_ = value >= 0.5;
+                virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
+                break;
             default:
                 continue;
             }
 
             const auto eventOffset = std::max<Steinberg::int32>(0, sampleOffset);
+            if (virtualMidiEnabled_ != oldVirtualMidi && activeNote_ >= 0) {
+                closeActiveNote(events, eventOffset);
+                resetTracker();
+            }
             if (inputMode_ != oldMode) {
                 closeActiveNote(events, eventOffset);
                 pitchTracker_.reset();
@@ -502,7 +520,7 @@ void HmsProcessor::updateParametersAtOffset(
             }
             const auto* profile = activeInstrumentProfile();
             const bool supportsBend = profile == nullptr || profile->supportsPitchBend;
-            if (!bypass_ && inputMode_ != 4 && supportsBend && events != nullptr &&
+            if (!bypass_ && inputMode_ != 4 && supportsBend &&
                 lastSentPitchBendRange_ != pitchBendRangeSemitones_) {
                 emitPitchBendRange(events, eventOffset);
                 lastSentPitchBendRange_ = pitchBendRangeSemitones_;
@@ -513,7 +531,8 @@ void HmsProcessor::updateParametersAtOffset(
 
 void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
                               Steinberg::int32 offset, int note, int velocityOverride) {
-    if (events == nullptr) return;
+    const int velocity = velocityOverride > 0 ? velocityOverride : midiVelocity_;
+    if (events != nullptr) {
     Steinberg::Vst::Event event{};
     event.busIndex = 0;
     event.sampleOffset = offset;
@@ -521,16 +540,18 @@ void HmsProcessor::emitNoteOn(Steinberg::Vst::IEventList* events,
     event.noteOn.channel = static_cast<Steinberg::int16>(activeNoteChannel_);
     event.noteOn.pitch = static_cast<Steinberg::int16>(note);
     event.noteOn.tuning = 0.0f;
-    const int velocity = velocityOverride > 0 ? velocityOverride : midiVelocity_;
     event.noteOn.velocity = static_cast<Steinberg::Vst::ParamValue>(velocity) / 127.0;
     event.noteOn.length = 0;
     event.noteOn.noteId = -1;
     events->addEvent(event);
+    }
+    queueVirtualMidi(hms::core::MidiProjectionKind::NoteOn, activeNoteChannel_, note, velocity);
 }
 
 void HmsProcessor::emitNoteOff(Steinberg::Vst::IEventList* events,
                                Steinberg::int32 offset) {
-    if (events == nullptr || activeNote_ < 0) return;
+    if (activeNote_ < 0) return;
+    if (events != nullptr) {
     Steinberg::Vst::Event event{};
     event.busIndex = 0;
     event.sampleOffset = offset;
@@ -541,46 +562,51 @@ void HmsProcessor::emitNoteOff(Steinberg::Vst::IEventList* events,
     event.noteOff.noteId = -1;
     event.noteOff.tuning = 0.0f;
     events->addEvent(event);
+    }
+    queueVirtualMidi(hms::core::MidiProjectionKind::NoteOff, activeNoteChannel_, activeNote_, 0);
 }
 
 void HmsProcessor::emitPitchBend(Steinberg::Vst::IEventList* events,
                                  Steinberg::int32 offset, int note, double frequencyHz) {
     const auto* profile = activeInstrumentProfile();
-    if (events == nullptr || !(frequencyHz > 0.0) ||
-        (profile != nullptr && !profile->supportsPitchBend)) return;
+    if (!(frequencyHz > 0.0) || (profile != nullptr && !profile->supportsPitchBend)) return;
     const double cents = 1200.0 * std::log2(frequencyHz / midiFrequency(note));
     const double normalized = std::clamp(
         cents / (100.0 * static_cast<double>(pitchBendRangeSemitones_)), -1.0, 1.0);
     const int bend14 = static_cast<int>(std::lround(8192.0 + normalized * 8191.0));
 
-    Steinberg::Vst::Event event{};
-    event.busIndex = 0;
-    event.sampleOffset = offset;
-    event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
-    event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
-    event.midiCCOut.channel = static_cast<Steinberg::uint8>(activeNoteChannel_);
-    event.midiCCOut.value = static_cast<Steinberg::int8>(bend14 & 0x7f);
-    event.midiCCOut.value2 = static_cast<Steinberg::int8>((bend14 >> 7) & 0x7f);
-    events->addEvent(event);
+    if (events != nullptr) {
+        Steinberg::Vst::Event event{};
+        event.busIndex = 0;
+        event.sampleOffset = offset;
+        event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
+        event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
+        event.midiCCOut.channel = static_cast<Steinberg::uint8>(activeNoteChannel_);
+        event.midiCCOut.value = static_cast<Steinberg::int8>(bend14 & 0x7f);
+        event.midiCCOut.value2 = static_cast<Steinberg::int8>((bend14 >> 7) & 0x7f);
+        events->addEvent(event);
+    }
+    queueVirtualMidi(hms::core::MidiProjectionKind::PitchBend, activeNoteChannel_, 0, bend14);
 }
 
 void HmsProcessor::emitPitchBendCenter(Steinberg::Vst::IEventList* events,
                                            Steinberg::int32 offset) {
-    if (events == nullptr) return;
-    Steinberg::Vst::Event event{};
-    event.busIndex = 0;
-    event.sampleOffset = offset;
-    event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
-    event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
-    event.midiCCOut.channel = static_cast<Steinberg::uint8>(activeNoteChannel_);
-    event.midiCCOut.value = 0;
-    event.midiCCOut.value2 = 64;
-    events->addEvent(event);
+    if (events != nullptr) {
+        Steinberg::Vst::Event event{};
+        event.busIndex = 0;
+        event.sampleOffset = offset;
+        event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
+        event.midiCCOut.controlNumber = static_cast<Steinberg::uint8>(Steinberg::Vst::kPitchBend);
+        event.midiCCOut.channel = static_cast<Steinberg::uint8>(activeNoteChannel_);
+        event.midiCCOut.value = 0;
+        event.midiCCOut.value2 = 64;
+        events->addEvent(event);
+    }
+    queueVirtualMidi(hms::core::MidiProjectionKind::PitchBend, activeNoteChannel_, 0, 8192);
 }
 
 void HmsProcessor::emitPitchBendRange(Steinberg::Vst::IEventList* events,
                                       Steinberg::int32 offset) {
-    if (events == nullptr) return;
     const Steinberg::uint8 controls[6] = {
         Steinberg::Vst::kCtrlRPNSelectMSB,
         Steinberg::Vst::kCtrlRPNSelectLSB,
@@ -593,16 +619,26 @@ void HmsProcessor::emitPitchBendRange(Steinberg::Vst::IEventList* events,
         0, 0, static_cast<Steinberg::int8>(pitchBendRangeSemitones_), 0, 127, 127
     };
     for (std::size_t i = 0; i < 6; ++i) {
-        Steinberg::Vst::Event event{};
-        event.busIndex = 0;
-        event.sampleOffset = offset;
-        event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
-        event.midiCCOut.controlNumber = controls[i];
-        event.midiCCOut.channel = static_cast<Steinberg::uint8>(midiChannel_);
-        event.midiCCOut.value = values[i];
-        event.midiCCOut.value2 = 0;
-        events->addEvent(event);
+        if (events != nullptr) {
+            Steinberg::Vst::Event event{};
+            event.busIndex = 0;
+            event.sampleOffset = offset;
+            event.type = Steinberg::Vst::Event::kLegacyMIDICCOutEvent;
+            event.midiCCOut.controlNumber = controls[i];
+            event.midiCCOut.channel = static_cast<Steinberg::uint8>(midiChannel_);
+            event.midiCCOut.value = values[i];
+            event.midiCCOut.value2 = 0;
+            events->addEvent(event);
+        }
+        queueVirtualMidi(hms::core::MidiProjectionKind::ControlChange, midiChannel_,
+                         controls[i], static_cast<std::uint8_t>(values[i]));
     }
 }
-
+void HmsProcessor::queueVirtualMidi(hms::core::MidiProjectionKind kind, int channel,
+                                    int data1, int data2) noexcept {
+    if (!virtualMidiEnabled_ || channel < 0 || channel > 15 ||
+        data1 < 0 || data1 > 127 || data2 < 0 || data2 > 16383) return;
+    virtualMidiWorker_.enqueue({kind, 0, static_cast<std::uint8_t>(channel),
+        static_cast<std::uint8_t>(data1), static_cast<std::uint16_t>(data2), 1.0});
+}
 } // namespace hms::vst3

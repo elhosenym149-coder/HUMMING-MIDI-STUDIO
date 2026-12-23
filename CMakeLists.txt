@@ -10,6 +10,7 @@ message(STATUS "HMS C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_
 message(STATUS "HMS C++ compiler path: ${CMAKE_CXX_COMPILER}")
 
 include(CTest)
+find_package(Threads REQUIRED)
 
 add_library(hms_pitch_tracker src/dsp/PitchTracker.cpp src/dsp/PercussionOnsetDetector.cpp)
 target_include_directories(hms_pitch_tracker PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -28,9 +29,10 @@ set_target_properties(hms_maqam_interpreter PROPERTIES CXX_STANDARD 17 CXX_STAND
 
 # OS MIDI output bridge. The Windows implementation uses WinMM so that
 # virtual endpoints created by a MIDI port provider are visible to HMS.
-add_library(hms_virtual_midi_output src/bridge/VirtualMidiOutput.cpp)
+add_library(hms_virtual_midi_output src/bridge/VirtualMidiOutput.cpp src/bridge/VirtualMidiWorker.cpp)
 target_include_directories(hms_virtual_midi_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(hms_virtual_midi_output PUBLIC cxx_std_17)
+target_link_libraries(hms_virtual_midi_output PUBLIC Threads::Threads)
 set_target_properties(hms_virtual_midi_output PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(WIN32)
@@ -186,7 +188,7 @@ if(HMS_BUILD_VST3)
         target_include_directories(hms_vst3_processor_event_test PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3 ${vst3sdk_SOURCE_DIR}
             ${vst3sdk_SOURCE_DIR}/public.sdk ${vst3sdk_SOURCE_DIR}/pluginterfaces)
-        target_link_libraries(hms_vst3_processor_event_test PRIVATE sdk hms_pitch_tracker hms_maqam_interpreter)
+        target_link_libraries(hms_vst3_processor_event_test PRIVATE sdk hms_pitch_tracker hms_maqam_interpreter hms_virtual_midi_output)
         target_compile_features(hms_vst3_processor_event_test PRIVATE cxx_std_17)
         set_target_properties(hms_vst3_processor_event_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
         add_test(NAME hms_vst3_processor_midi_event_integration COMMAND hms_vst3_processor_event_test)
