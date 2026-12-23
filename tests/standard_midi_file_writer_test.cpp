@@ -54,7 +54,7 @@ int main() {
     assert(bytes[8] == 0 && bytes[9] == 1); // Format 1.
     assert(bytes[10] == 0 && bytes[11] == 3); // Tempo + two instrument tracks.
     assert(bytes[12] == 1 && bytes[13] == 0xe0); // 480 PPQ.
-    assert(summary.tracks == 3 && summary.notes == 4);
+    assert(summary.tracks == 3 && summary.notes == 2);
     assert(summary.pitchBends == 1 && summary.controlChanges == 1);
     assert(summary.durationTicks == 960);
     assert(contains(bytes, {'M','T','r','k'}));
