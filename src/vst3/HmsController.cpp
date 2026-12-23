@@ -112,7 +112,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     inputMode->appendString(STR16("🎵 Humming"));
     inputMode->appendString(STR16("🎤 Singing"));
     inputMode->appendString(STR16("🎸 Instrument imitation"));
-    inputMode->appendString(STR16("🥁 Beatboxing / percussion"));
+    inputMode->appendString(STR16("🥁 Beatboxing / percussion (not implemented yet)"));
     inputMode->appendString(STR16("🎙 Recorded instrument (experimental)"));
     inputMode->setNormalized(0.0);
     parameters.addParameter(inputMode);
