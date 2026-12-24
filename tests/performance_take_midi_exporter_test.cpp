@@ -1,6 +1,8 @@
 #include "core/PerformanceTakeMidiExporter.h"
 #include <cassert>
 #include <cstdint>
+#include <fstream>
+#include <iterator>
 #include <vector>
 using namespace hms::core;
 static bool contains(const std::vector<std::uint8_t>& b,
@@ -46,9 +48,25 @@ int main() {
     assert(contains(midi,{0x92,61,104}));
     assert(contains(midi,{0xe2}));
     assert(contains(midi,{0xff,0x51,0x03}));
+
+    const auto destination = std::filesystem::temp_directory_path() / "hms-export-test.mid";
+    assert(PerformanceTakeMidiExporter::writeFileAtomically(destination,midi));
+    std::ifstream input(destination,std::ios::binary);
+    std::vector<std::uint8_t> written((std::istreambuf_iterator<char>(input)),{});
+    assert(written==midi);
+    auto replacement=midi;
+    replacement.push_back(0x7f);
+    assert(PerformanceTakeMidiExporter::writeFileAtomically(destination,replacement));
+    std::ifstream replaced(destination,std::ios::binary);
+    std::vector<std::uint8_t> writtenAgain((std::istreambuf_iterator<char>(replaced)),{});
+    assert(writtenAgain==replacement);
+    std::error_code ignored;
+    std::filesystem::remove(destination,ignored);
+
     auto unchanged=midi;
     result.refinedTake.events.clear();
     assert(!PerformanceTakeMidiExporter::encode(result,midi,summary));
     assert(midi==unchanged);
+    assert(!PerformanceTakeMidiExporter::writeFileAtomically({},midi));
     return 0;
 }

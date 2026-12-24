@@ -1,8 +1,18 @@
 #include "core/PerformanceTakeMidiExporter.h"
 #include "core/MidiExpressionProjector.h"
 #include "core/MultiTrackMidiProjector.h"
+#include <atomic>
 #include <cmath>
+#include <fstream>
 #include <utility>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <cstdio>
+#endif
 namespace hms::core {
 bool PerformanceTakeMidiExporter::encode(
     const PreRecordSessionResult& take, std::vector<std::uint8_t>& output,
@@ -35,5 +45,38 @@ bool PerformanceTakeMidiExporter::encode(
     output.swap(encoded);
     summary = encodedSummary;
     return true;
+}
+
+bool PerformanceTakeMidiExporter::writeFileAtomically(
+    const std::filesystem::path& destination,
+    const std::vector<std::uint8_t>& bytes) {
+    if (destination.empty() || bytes.empty()) return false;
+    static std::atomic<std::uint64_t> sequence{0};
+    auto temporary = destination;
+    temporary += ".hms-tmp-" + std::to_string(sequence.fetch_add(1, std::memory_order_relaxed));
+    {
+        std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
+        if (!stream) return false;
+        stream.write(reinterpret_cast<const char*>(bytes.data()),
+                     static_cast<std::streamsize>(bytes.size()));
+        stream.flush();
+        if (!stream.good()) {
+            stream.close();
+            std::error_code ignored;
+            std::filesystem::remove(temporary, ignored);
+            return false;
+        }
+    }
+#ifdef _WIN32
+    const bool replaced = MoveFileExW(temporary.c_str(), destination.c_str(),
+        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+#else
+    const bool replaced = std::rename(temporary.c_str(), destination.c_str()) == 0;
+#endif
+    if (!replaced) {
+        std::error_code ignored;
+        std::filesystem::remove(temporary, ignored);
+    }
+    return replaced;
 }
 } // namespace hms::core

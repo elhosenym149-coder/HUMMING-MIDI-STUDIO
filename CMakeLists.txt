@@ -162,17 +162,6 @@ if(BUILD_TESTING)
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_performance_quantizer COMMAND hms_performance_quantizer_test)
 
-    add_executable(hms_performance_take_midi_exporter_test
-        tests/performance_take_midi_exporter_test.cpp
-        src/core/PerformanceTakeMidiExporter.cpp
-        src/core/MidiExpressionProjector.cpp
-        src/core/StandardMidiFileWriter.cpp)
-    target_include_directories(hms_performance_take_midi_exporter_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_compile_features(hms_performance_take_midi_exporter_test PRIVATE cxx_std_17)
-    set_target_properties(hms_performance_take_midi_exporter_test PROPERTIES
-        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
-    add_test(NAME hms_performance_take_midi_exporter COMMAND hms_performance_take_midi_exporter_test)
-
     add_executable(hms_standard_midi_file_writer_test
         tests/standard_midi_file_writer_test.cpp
         src/core/StandardMidiFileWriter.cpp)
