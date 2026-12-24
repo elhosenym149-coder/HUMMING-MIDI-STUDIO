@@ -369,11 +369,11 @@ Steinberg::tresult PLUGIN_API HmsController::notify(Steinberg::Vst::IMessage* me
         }
         if (refreshedNames != takeNames_) {
             parameter->clear();
-            Steinberg::String128 placeholder{};
+            Steinberg::UString128 placeholder{};
             Steinberg::UString(placeholder, 128).fromAscii("Refresh to load takes");
             parameter->appendString(placeholder);
             for (const auto& name : refreshedNames) {
-                Steinberg::String128 label{};
+                Steinberg::UString128 label{};
                 Steinberg::UString(label, 128).fromAscii(name.c_str());
                 parameter->appendString(label);
             }
