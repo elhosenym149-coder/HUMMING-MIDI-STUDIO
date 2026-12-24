@@ -140,6 +140,15 @@ bool MidiExpressionProjector::project(
     if (!instrument.isValid() || !std::isfinite(minimumConfidence) ||
         minimumConfidence < 0.0 || minimumConfidence > 1.0) return false;
 
+    if (!instrument.supportsPitchBend) {
+        for (const auto& event : take.events) {
+            if (event.kind != EventKind::Note && event.kind != EventKind::PercussionHit)
+                continue;
+            const double nearestCents = std::round(event.pitchCents / 100.0) * 100.0;
+            if (std::abs(event.pitchCents - nearestCents) > 0.5) return false;
+        }
+    }
+
     MidiProjectionConfig config;
     config.channel = instrument.midiChannel;
     config.pitchBendRangeSemitones = instrument.pitchBendRangeSemitones;
