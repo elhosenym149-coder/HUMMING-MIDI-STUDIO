@@ -36,6 +36,11 @@ public:
     PerformanceTakeMidiExportWorker& operator=(const PerformanceTakeMidiExportWorker&) = delete;
 
     bool start(PreRecordSessionResult take, std::filesystem::path destination);
+    // Exports a completed multi-lane arrangement on the same background worker.
+    // This is separate from captured-Take export and requires explicit generated lanes.
+    bool startArrangement(std::vector<ArrangementTrack> arrangement,
+                          double sampleRate, double tempoBpm,
+                          std::filesystem::path destination);
     [[nodiscard]] MidiExportSnapshot poll() const noexcept;
     bool wait() noexcept;
 
@@ -43,6 +48,10 @@ private:
     void run() noexcept;
 
     PreRecordSessionResult take_{};
+    std::vector<ArrangementTrack> arrangement_{};
+    double arrangementSampleRate_{48000.0};
+    double arrangementTempoBpm_{120.0};
+    bool arrangementJob_{false};
     std::filesystem::path destination_{};
     StandardMidiFileSummary summary_{};
     std::atomic<MidiExportState> state_{MidiExportState::Idle};
