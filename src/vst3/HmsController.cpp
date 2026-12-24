@@ -207,6 +207,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     auto* takeSelection = new Steinberg::Vst::StringListParameter(
         STR16("Recorded Take"), kTakeSelectionParameter);
     takeSelection->appendString(STR16("Refresh to load takes"));
+    takeSelection->getInfo().flags &= ~Steinberg::Vst::ParameterInfo::kCanAutomate;
     takeSelection->setNormalized(0.0);
     parameters.addParameter(takeSelection);
 
@@ -214,6 +215,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         STR16("Refresh Takes"), kRefreshTakesParameter);
     refreshTakes->appendString(STR16("Idle"));
     refreshTakes->appendString(STR16("Refresh"));
+    refreshTakes->getInfo().flags &= ~Steinberg::Vst::ParameterInfo::kCanAutomate;
     refreshTakes->setNormalized(0.0);
     parameters.addParameter(refreshTakes);
 
@@ -221,6 +223,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         STR16("Export Selected MIDI"), kExportMidiParameter);
     exportMidi->appendString(STR16("Idle"));
     exportMidi->appendString(STR16("Choose MIDI File..."));
+    exportMidi->getInfo().flags &= ~Steinberg::Vst::ParameterInfo::kCanAutomate;
     exportMidi->setNormalized(0.0);
     parameters.addParameter(exportMidi);
 
@@ -239,6 +242,7 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
         STR16("Check Export Status"), kCheckExportStatusParameter);
     checkExport->appendString(STR16("Idle"));
     checkExport->appendString(STR16("Check"));
+    checkExport->getInfo().flags &= ~Steinberg::Vst::ParameterInfo::kCanAutomate;
     checkExport->setNormalized(0.0);
     parameters.addParameter(checkExport);
     return Steinberg::kResultOk;
