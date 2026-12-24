@@ -20,24 +20,33 @@ PerformanceCaptureWorker::~PerformanceCaptureWorker() {
     if (thread_.joinable()) {
         PreRecordSessionResult ignored;
         (void)stop(ignored);
-        if (thread_.joinable()) thread_.join();
     }
 }
 
 bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
-                                     double sampleRate, std::string takeName) {
+                                     double sampleRate, std::string takeName,
+                                     bool initiallyCapturing) {
     const auto currentState = state_.load(std::memory_order_acquire);
     if (thread_.joinable() ||
         (currentState != PerformanceCaptureWorkerState::Idle &&
          currentState != PerformanceCaptureWorkerState::Finished) ||
         !config.isValid() || !std::isfinite(sampleRate) ||
         sampleRate < 8000.0 || sampleRate > 384000.0) return false;
+
     queue_.reset();
     producersInFlight_.store(0, std::memory_order_relaxed);
     failed_.store(false, std::memory_order_relaxed);
+    shutdownRequested_.store(false, std::memory_order_relaxed);
+    desiredCapture_.store(initiallyCapturing, std::memory_order_relaxed);
     requestedTempoBpm_.store(config.tempoBpm, std::memory_order_relaxed);
+    commandRead_.store(0, std::memory_order_relaxed);
+    commandWrite_.store(initiallyCapturing ? 1u : 0u, std::memory_order_relaxed);
+    if (initiallyCapturing) commands_[0] = 1u;
     result_ = {};
-    state_.store(PerformanceCaptureWorkerState::Starting, std::memory_order_release);
+    completedTakes_.clear();
+    state_.store(initiallyCapturing ? PerformanceCaptureWorkerState::Starting
+                                    : PerformanceCaptureWorkerState::Idle,
+                 std::memory_order_release);
     try {
         thread_ = std::thread(&PerformanceCaptureWorker::run, this, config,
                               sampleRate, std::move(takeName));
@@ -62,6 +71,25 @@ bool PerformanceCaptureWorker::enqueue(const PerformanceEvent& event) noexcept {
     return accepted;
 }
 
+bool PerformanceCaptureWorker::requestCapture(bool enabled) noexcept {
+    if (!thread_.joinable() || shutdownRequested_.load(std::memory_order_acquire))
+        return false;
+    if (desiredCapture_.load(std::memory_order_acquire) == enabled) return true;
+    const auto write = commandWrite_.load(std::memory_order_relaxed);
+    const auto read = commandRead_.load(std::memory_order_acquire);
+    if (write - read >= kCommandCapacity) {
+        failed_.store(true, std::memory_order_release);
+        return false;
+    }
+    commands_[write % kCommandCapacity] = enabled ? 1u : 0u;
+    commandWrite_.store(write + 1u, std::memory_order_release);
+    desiredCapture_.store(enabled, std::memory_order_release);
+    state_.store(enabled ? PerformanceCaptureWorkerState::Starting
+                         : PerformanceCaptureWorkerState::Stopping,
+                 std::memory_order_release);
+    return true;
+}
+
 bool PerformanceCaptureWorker::setTempoBpm(double tempoBpm) noexcept {
     const auto current = state_.load(std::memory_order_acquire);
     if (!std::isfinite(tempoBpm) || tempoBpm < 20.0 || tempoBpm > 300.0 ||
@@ -71,20 +99,25 @@ bool PerformanceCaptureWorker::setTempoBpm(double tempoBpm) noexcept {
     return true;
 }
 
+bool PerformanceCaptureWorker::popCommand(bool& capture) noexcept {
+    const auto read = commandRead_.load(std::memory_order_relaxed);
+    const auto write = commandWrite_.load(std::memory_order_acquire);
+    if (read == write) return false;
+    capture = commands_[read % kCommandCapacity] != 0;
+    commandRead_.store(read + 1u, std::memory_order_release);
+    return true;
+}
+
 bool PerformanceCaptureWorker::stop(PreRecordSessionResult& result) {
-    auto current = state_.load(std::memory_order_acquire);
-    while (current == PerformanceCaptureWorkerState::Starting ||
-           current == PerformanceCaptureWorkerState::Recording) {
-        if (state_.compare_exchange_weak(current, PerformanceCaptureWorkerState::Stopping,
-                std::memory_order_acq_rel, std::memory_order_acquire)) break;
-    }
     if (!thread_.joinable()) return false;
+    shutdownRequested_.store(true, std::memory_order_release);
+    state_.store(PerformanceCaptureWorkerState::Stopping, std::memory_order_release);
     while (producersInFlight_.load(std::memory_order_acquire) != 0)
         std::this_thread::yield();
     thread_.join();
     if (state_.load(std::memory_order_acquire) != PerformanceCaptureWorkerState::Finished ||
-        failed_.load(std::memory_order_acquire)) return false;
-    result = std::move(result_);
+        failed_.load(std::memory_order_acquire) || completedTakes_.empty()) return false;
+    result = result_;
     return true;
 }
 
@@ -92,17 +125,33 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
                                    std::string takeName) noexcept {
     try {
         PreRecordSessionEngine session;
-        if (!session.prepare(config, sampleRate, std::move(takeName)) || !session.start()) {
-            failed_.store(true, std::memory_order_release);
-            state_.store(PerformanceCaptureWorkerState::Finished, std::memory_order_release);
-            return;
-        }
         NoteSegmenter::Config segmentConfig{};
         segmentConfig.releaseSamples = static_cast<std::int64_t>(sampleRate * 0.08);
         segmentConfig.minimumNoteSamples = static_cast<std::int64_t>(sampleRate * 0.04);
         NoteSegmenter segmenter(segmentConfig);
         PerformanceTake completedNotes;
         completedNotes.sampleRate = sampleRate;
+        bool sessionActive = false;
+        std::uint32_t takeNumber = 0;
+        double appliedTempoBpm = config.tempoBpm;
+
+        auto beginTake = [&]() {
+            queue_.reset(); // No producer is admitted while state is Starting.
+            const double tempo = requestedTempoBpm_.load(std::memory_order_acquire);
+            config.tempoBpm = tempo;
+            config.quantize.tempoBpm = tempo;
+            const std::string name = takeNumber == 0 ? takeName
+                : takeName + " " + std::to_string(takeNumber + 1);
+            if (!session.prepare(config, sampleRate, name) || !session.start())
+                throw std::runtime_error("Could not start capture take");
+            ++takeNumber;
+            segmenter.reset();
+            completedNotes = {};
+            completedNotes.sampleRate = sampleRate;
+            appliedTempoBpm = tempo;
+            sessionActive = true;
+            state_.store(PerformanceCaptureWorkerState::Recording, std::memory_order_release);
+        };
 
         auto consume = [&](const PerformanceEvent& event) {
             if (!session.append(event)) {
@@ -119,41 +168,66 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
                 appendCompletedNotes(session, completedNotes);
         };
 
-        auto expected = PerformanceCaptureWorkerState::Starting;
-        (void)state_.compare_exchange_strong(expected, PerformanceCaptureWorkerState::Recording,
-                std::memory_order_acq_rel, std::memory_order_acquire);
-        double appliedTempoBpm = config.tempoBpm;
-        for (;;) {
-            const double requestedTempo = requestedTempoBpm_.load(std::memory_order_acquire);
-            if (requestedTempo != appliedTempoBpm && session.setTempoBpm(requestedTempo))
-                appliedTempoBpm = requestedTempo;
-            bool consumedAny = false;
+        auto finishTake = [&]() {
+            while (producersInFlight_.load(std::memory_order_acquire) != 0)
+                std::this_thread::yield();
             PerformanceEvent event{};
-            while (queue_.tryPop(event)) {
-                consumedAny = true;
-                consume(event);
+            while (queue_.tryPop(event)) consume(event);
+            const double finalTempo = requestedTempoBpm_.load(std::memory_order_acquire);
+            if (finalTempo != appliedTempoBpm) (void)session.setTempoBpm(finalTempo);
+            (void)segmenter.flush(completedNotes);
+            appendCompletedNotes(session, completedNotes);
+            PreRecordSessionResult completed;
+            if (!session.finish(completed)) {
+                failed_.store(true, std::memory_order_release);
+            } else {
+                completed.droppedEventCount = queue_.droppedEvents();
+                result_ = completed;
+                completedTakes_.push_back(std::move(completed));
             }
-            if (state_.load(std::memory_order_acquire) == PerformanceCaptureWorkerState::Stopping &&
-                producersInFlight_.load(std::memory_order_acquire) == 0) {
-                if (!queue_.tryPop(event)) break;
-                consume(event);
-                continue;
+            sessionActive = false;
+            if (!shutdownRequested_.load(std::memory_order_acquire)) {
+                state_.store(desiredCapture_.load(std::memory_order_acquire)
+                    ? PerformanceCaptureWorkerState::Starting
+                    : PerformanceCaptureWorkerState::Idle, std::memory_order_release);
             }
-            if (!consumedAny) std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        }
-        const double finalTempo = requestedTempoBpm_.load(std::memory_order_acquire);
-        if (finalTempo != appliedTempoBpm) (void)session.setTempoBpm(finalTempo);
-        (void)segmenter.flush(completedNotes);
-        appendCompletedNotes(session, completedNotes);
-        PreRecordSessionResult completed;
-        if (!session.finish(completed)) failed_.store(true, std::memory_order_release);
-        else {
-            completed.droppedEventCount = queue_.droppedEvents();
-            result_ = std::move(completed);
+        };
+
+        for (;;) {
+            bool command = false;
+            bool hasCommand = false;
+            while ((hasCommand = popCommand(command))) {
+                if (command && !sessionActive) beginTake();
+                else if (!command && sessionActive) {
+                    state_.store(PerformanceCaptureWorkerState::Stopping, std::memory_order_release);
+                    finishTake();
+                }
+            }
+
+            if (sessionActive) {
+                const double requestedTempo = requestedTempoBpm_.load(std::memory_order_acquire);
+                if (requestedTempo != appliedTempoBpm && session.setTempoBpm(requestedTempo))
+                    appliedTempoBpm = requestedTempo;
+                bool consumedAny = false;
+                PerformanceEvent event{};
+                while (queue_.tryPop(event)) {
+                    consumedAny = true;
+                    consume(event);
+                }
+                if (!consumedAny) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            } else if (!shutdownRequested_.load(std::memory_order_acquire)) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+
+            if (shutdownRequested_.load(std::memory_order_acquire)) {
+                if (sessionActive) finishTake();
+                break;
+            }
         }
     } catch (...) {
         failed_.store(true, std::memory_order_release);
     }
     state_.store(PerformanceCaptureWorkerState::Finished, std::memory_order_release);
 }
+
 } // namespace hms::core
