@@ -352,20 +352,32 @@ Steinberg::tresult PLUGIN_API HmsController::notify(Steinberg::Vst::IMessage* me
         auto* parameter = dynamic_cast<Steinberg::Vst::StringListParameter*>(
             parameters.getParameter(kTakeSelectionParameter));
         if (parameter == nullptr) return Steinberg::kResultFalse;
-        for (std::size_t i = takeNames_.size(); i < static_cast<std::size_t>(count); ++i) {
+
+        std::vector<std::string> refreshedNames;
+        refreshedNames.reserve(static_cast<std::size_t>(count));
+        for (std::size_t i = 0; i < static_cast<std::size_t>(count); ++i) {
             const auto key = "take" + std::to_string(i);
             const void* bytes = nullptr;
             Steinberg::uint32 size = 0;
             if (attributes->getBinary(key.c_str(), bytes, size) != Steinberg::kResultTrue ||
                 bytes == nullptr || size == 0 || size > 4096) continue;
-            std::string name(static_cast<const char*>(bytes), size);
-            Steinberg::String128 label{};
-            Steinberg::UString(label, 128).fromAscii(name.c_str());
-            parameter->appendString(label);
-            takeNames_.push_back(std::move(name));
+            refreshedNames.emplace_back(static_cast<const char*>(bytes), size);
         }
-        if (componentHandler != nullptr)
-            (void)componentHandler->restartComponent(Steinberg::Vst::kParamValuesChanged);
+        if (refreshedNames != takeNames_) {
+            parameter->clear();
+            Steinberg::String128 placeholder{};
+            Steinberg::UString(placeholder, 128).fromAscii("Refresh to load takes");
+            parameter->appendString(placeholder);
+            for (const auto& name : refreshedNames) {
+                Steinberg::String128 label{};
+                Steinberg::UString(label, 128).fromAscii(name.c_str());
+                parameter->appendString(label);
+            }
+            takeNames_ = std::move(refreshedNames);
+            (void)EditController::setParamNormalized(kTakeSelectionParameter, 0.0);
+            if (componentHandler != nullptr)
+                (void)componentHandler->restartComponent(Steinberg::Vst::kParamValuesChanged);
+        }
         return Steinberg::kResultOk;
     }
 
