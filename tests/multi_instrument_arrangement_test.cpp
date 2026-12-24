@@ -110,6 +110,39 @@ int main() {
     assert(tracks[2].events[2].samplePosition == 22050);
     assert(tracks[2].events[2].pitchCents == 4200.0);
 
+    // Groove presets create explicit tempo-derived patterns independent of melody.
+    PercussionNoteMap arabicMap;
+    arabicMap.dum = 60; arabicMap.tek = 62;
+    std::vector<RhythmPatternStep> maqsum;
+    assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::Maqsum4_4, 44100.0, 120.0, 2, arabicMap, maqsum));
+    assert(maqsum.size() == 12);
+    assert(maqsum[0].offsetSamples == 0 && maqsum[0].midiNote == 60);
+    assert(maqsum[1].offsetSamples == 22050 && maqsum[1].midiNote == 62);
+    assert(maqsum[6].offsetSamples == 88200); // second bar starts at 2 seconds
+    std::vector<RhythmPatternStep> malfuf;
+    assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::Malfuf2_4, 44100.0, 120.0, 1, arabicMap, malfuf));
+    assert(malfuf.size() == 4 && malfuf.back().offsetSamples == 33075);
+    std::vector<RhythmPatternStep> pop;
+    assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::StraightPop4_4, 44100.0, 120.0, 1, {}, pop));
+    assert(pop.size() == 12);
+    assert(pop[0].midiNote == 42 && pop[1].midiNote == 36);
+    std::vector<RhythmPatternStep> invalidGroove{{1,1,1,1}};
+    assert(!MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::Maqsum4_4, 44100.0, 0.0, 1, {}, invalidGroove));
+    assert(invalidGroove.empty());
+
+    TrackPlan generatedDarbuka; generatedDarbuka.role = TrackRole::Percussion;
+    generatedDarbuka.instrument = profile("arabic-percussion", 35, 81, 9);
+    generatedDarbuka.rhythmPattern = maqsum;
+    assert(MultiInstrumentArrangementEngine::render(melody, {generatedDarbuka}, tracks, summary));
+    assert(tracks.size() == 1 && tracks[0].events.size() == 12);
+    assert(tracks[0].events[0].pitchCents == 6000.0);
+    assert(tracks[0].events[0].samplePosition == 0);
+    assert(tracks[0].events[1].samplePosition == 22050);
+
     source[0].durationSamples = 0;
     assert(!MultiInstrumentArrangementEngine::render(source, {lead}, tracks, summary));
     return 0;
