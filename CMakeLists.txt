@@ -49,6 +49,25 @@ endif()
 
 # OS MIDI output bridge. The Windows implementation uses WinMM so that
 # virtual endpoints created by a MIDI port provider are visible to HMS.
+# Background MIDI encoding and atomic file export. This target is shared by the VST3
+# plug-in and native tests; callers must start/poll it from non-audio threads.
+add_library(hms_midi_export
+    src/core/PerformanceTakeMidiExportWorker.cpp
+    src/core/PerformanceTakeMidiExporter.cpp
+    src/core/StandardMidiFileWriter.cpp
+    src/core/MidiExpressionProjector.cpp)
+target_include_directories(hms_midi_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(hms_midi_export PUBLIC cxx_std_17)
+target_link_libraries(hms_midi_export PUBLIC Threads::Threads)
+set_target_properties(hms_midi_export PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+    POSITION_INDEPENDENT_CODE ON)
+if(MSVC)
+    target_compile_options(hms_midi_export PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_midi_export PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 add_library(hms_virtual_midi_output src/bridge/VirtualMidiOutput.cpp src/bridge/VirtualMidiWorker.cpp)
 target_include_directories(hms_virtual_midi_output PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(hms_virtual_midi_output PUBLIC cxx_std_17)
@@ -161,6 +180,14 @@ if(BUILD_TESTING)
     set_target_properties(hms_performance_quantizer_test PROPERTIES
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_performance_quantizer COMMAND hms_performance_quantizer_test)
+
+    add_executable(hms_performance_take_midi_export_worker_test
+        tests/performance_take_midi_export_worker_test.cpp)
+    target_link_libraries(hms_performance_take_midi_export_worker_test PRIVATE hms_midi_export)
+    target_compile_features(hms_performance_take_midi_export_worker_test PRIVATE cxx_std_17)
+    set_target_properties(hms_performance_take_midi_export_worker_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_performance_take_midi_export_worker COMMAND hms_performance_take_midi_export_worker_test)
 
     add_executable(hms_standard_midi_file_writer_test
         tests/standard_midi_file_writer_test.cpp
