@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DESCRIPTOR = ROOT / "src" / "vst3" / "resources" / "hms.uidesc"
-EXPECTED = {"Maqam":"1000","Tonic":"1001","Interpretation":"1002","Gate Threshold":"1003","Pitch Bend Range":"1004","Bypass":"1005","MIDI Channel":"1006","MIDI Velocity":"1007","Note Stability":"1008","Performance Input":"1009","Target Instrument":"1010","Virtual MIDI Keyboard":"1011","Virtual MIDI Status":"1012","Capture Take":"1013","Manual Tempo":"1014","Host Tempo Sync":"1015"}
+EXPECTED = {"Maqam":"1000","Tonic":"1001","Interpretation":"1002","Gate Threshold":"1003","Pitch Bend Range":"1004","Bypass":"1005","MIDI Channel":"1006","MIDI Velocity":"1007","Note Stability":"1008","Performance Input":"1009","Target Instrument":"1010","Virtual MIDI Keyboard":"1011","Virtual MIDI Status":"1012","Capture Take":"1013","Manual Tempo":"1014","Host Tempo Sync":"1015","Take Selection":"1016","Refresh Takes":"1017","Export Selected MIDI":"1018","MIDI Export Status":"1019","Check Export Status":"1020"}
 def validate(path: Path) -> None:
     try: root = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc: raise SystemExit(f"Invalid or unreadable VSTGUI descriptor {path}: {exc}") from exc
