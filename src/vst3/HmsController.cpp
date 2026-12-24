@@ -1,13 +1,17 @@
 #include "HmsController.h"
 #include "HmsIds.h"
 #include "pluginterfaces/base/ibstream.h"
+#include "pluginterfaces/base/ustring.h"
 
 #if defined(HMS_ENABLE_VSTGUI)
 #include "vstgui/plugin-bindings/vst3editor.h"
+#include "vstgui/lib/cfileselector.h"
 #include <cstring>
 #endif
 
 #include <algorithm>
+#include <cmath>
+#include <cstring>
 
 namespace hms::vst3 {
 
@@ -199,6 +203,44 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     virtualMidiStatus->getInfo().flags |= Steinberg::Vst::ParameterInfo::kIsReadOnly;
     virtualMidiStatus->setNormalized(0.0);
     parameters.addParameter(virtualMidiStatus);
+
+    auto* takeSelection = new Steinberg::Vst::StringListParameter(
+        STR16("Recorded Take"), kTakeSelectionParameter);
+    takeSelection->appendString(STR16("Refresh to load takes"));
+    takeSelection->setNormalized(0.0);
+    parameters.addParameter(takeSelection);
+
+    auto* refreshTakes = new Steinberg::Vst::StringListParameter(
+        STR16("Refresh Takes"), kRefreshTakesParameter);
+    refreshTakes->appendString(STR16("Idle"));
+    refreshTakes->appendString(STR16("Refresh"));
+    refreshTakes->setNormalized(0.0);
+    parameters.addParameter(refreshTakes);
+
+    auto* exportMidi = new Steinberg::Vst::StringListParameter(
+        STR16("Export Selected MIDI"), kExportMidiParameter);
+    exportMidi->appendString(STR16("Idle"));
+    exportMidi->appendString(STR16("Choose MIDI File..."));
+    exportMidi->setNormalized(0.0);
+    parameters.addParameter(exportMidi);
+
+    auto* exportStatus = new Steinberg::Vst::StringListParameter(
+        STR16("MIDI Export Status"), kExportStatusParameter);
+    exportStatus->appendString(STR16("Idle"));
+    exportStatus->appendString(STR16("Exporting"));
+    exportStatus->appendString(STR16("Exported"));
+    exportStatus->appendString(STR16("Failed"));
+    exportStatus->getInfo().flags &= ~Steinberg::Vst::ParameterInfo::kCanAutomate;
+    exportStatus->getInfo().flags |= Steinberg::Vst::ParameterInfo::kIsReadOnly;
+    exportStatus->setNormalized(0.0);
+    parameters.addParameter(exportStatus);
+
+    auto* checkExport = new Steinberg::Vst::StringListParameter(
+        STR16("Check Export Status"), kCheckExportStatusParameter);
+    checkExport->appendString(STR16("Idle"));
+    checkExport->appendString(STR16("Check"));
+    checkExport->setNormalized(0.0);
+    parameters.addParameter(checkExport);
     return Steinberg::kResultOk;
 }
 
@@ -207,12 +249,134 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
 Steinberg::IPlugView* PLUGIN_API HmsController::createView(const char* name) {
 #if defined(HMS_ENABLE_VSTGUI)
     if (name != nullptr && std::strcmp(name, Steinberg::Vst::ViewType::kEditor) == 0) {
-        return new VSTGUI::VST3Editor(this, "view", "hms.uidesc");
+        auto* editor = new VSTGUI::VST3Editor(this, "view", "hms.uidesc");
+        requestTakeList();
+        return editor;
     }
 #else
     (void)name;
 #endif
     return nullptr;
+}
+
+
+void HmsController::requestTakeList() {
+    auto* message = allocateMessage();
+    if (message == nullptr) return;
+    message->setMessageID("HMS_TAKE_LIST_REQUEST");
+    (void)sendMessage(message);
+    message->release();
+}
+
+void HmsController::requestExportStatus() {
+    auto* message = allocateMessage();
+    if (message == nullptr) return;
+    message->setMessageID("HMS_EXPORT_STATUS_REQUEST");
+    (void)sendMessage(message);
+    message->release();
+}
+
+void HmsController::beginMidiExport() {
+#if defined(HMS_ENABLE_VSTGUI)
+    if (takeNames_.empty()) {
+        requestTakeList();
+        return;
+    }
+    const auto* selection = parameters.getParameter(kTakeSelectionParameter);
+    if (selection == nullptr) return;
+    const int selected = static_cast<int>(std::lround(
+        selection->getNormalized() * static_cast<double>(takeNames_.size()))) - 1;
+    if (selected < 0 || static_cast<std::size_t>(selected) >= takeNames_.size())
+        return;
+
+    auto* selector = VSTGUI::CNewFileSelector::create(
+        nullptr, VSTGUI::CNewFileSelector::kSelectSaveFile);
+    if (selector == nullptr) return;
+    const VSTGUI::CFileExtension midiExtension(
+        VSTGUI::UTF8String("Standard MIDI"), VSTGUI::UTF8String("mid"),
+        VSTGUI::UTF8String("audio/midi"));
+    selector->setTitle("Export HMS Performance as MIDI");
+    selector->setDefaultSaveName(takeNames_[static_cast<std::size_t>(selected)] + ".mid");
+    selector->addFileExtension(midiExtension);
+    selector->setDefaultExtension(midiExtension);
+    const bool launched = selector->run([this, selected](VSTGUI::CNewFileSelector* completed) {
+        if (completed->getNumSelectedFiles() == 0) return;
+        const VSTGUI::UTF8String selectedPath(completed->getSelectedFile(0));
+        const auto& path = selectedPath.getString();
+        auto* message = allocateMessage();
+        if (message == nullptr) return;
+        message->setMessageID("HMS_EXPORT_REQUEST");
+        if (auto* attributes = message->getAttributes()) {
+            (void)attributes->setInt("take", selected);
+            (void)attributes->setBinary("path", path.data(),
+                static_cast<Steinberg::uint32>(path.size()));
+        }
+        (void)sendMessage(message);
+        message->release();
+    });
+    selector->forget();
+    if (!launched) return;
+#endif
+}
+
+Steinberg::tresult PLUGIN_API HmsController::setParamNormalized(
+    Steinberg::Vst::ParamID tag, Steinberg::Vst::ParamValue value) {
+    const auto result = EditController::setParamNormalized(tag, value);
+    if (result != Steinberg::kResultOk) return result;
+    if (value >= 0.5) {
+        if (tag == kRefreshTakesParameter) {
+            requestTakeList();
+            (void)EditController::setParamNormalized(tag, 0.0);
+        } else if (tag == kExportMidiParameter) {
+            beginMidiExport();
+            (void)EditController::setParamNormalized(tag, 0.0);
+        } else if (tag == kCheckExportStatusParameter) {
+            requestExportStatus();
+            (void)EditController::setParamNormalized(tag, 0.0);
+        }
+    }
+    return result;
+}
+
+Steinberg::tresult PLUGIN_API HmsController::notify(Steinberg::Vst::IMessage* message) {
+    if (message == nullptr || message->getMessageID() == nullptr)
+        return Steinberg::kInvalidArgument;
+    const char* id = message->getMessageID();
+    auto* attributes = message->getAttributes();
+    if (attributes == nullptr) return Steinberg::kResultFalse;
+
+    if (std::strcmp(id, "HMS_TAKE_LIST") == 0) {
+        Steinberg::int64 count = 0;
+        if (attributes->getInt("count", count) != Steinberg::kResultTrue ||
+            count < 0 || count > 4096) return Steinberg::kResultFalse;
+        auto* parameter = dynamic_cast<Steinberg::Vst::StringListParameter*>(
+            parameters.getParameter(kTakeSelectionParameter));
+        if (parameter == nullptr) return Steinberg::kResultFalse;
+        for (std::size_t i = takeNames_.size(); i < static_cast<std::size_t>(count); ++i) {
+            const auto key = "take" + std::to_string(i);
+            const void* bytes = nullptr;
+            Steinberg::uint32 size = 0;
+            if (attributes->getBinary(key.c_str(), bytes, size) != Steinberg::kResultTrue ||
+                bytes == nullptr || size == 0 || size > 4096) continue;
+            std::string name(static_cast<const char*>(bytes), size);
+            Steinberg::String128 label{};
+            Steinberg::UString(label, 128).fromAscii(name.c_str());
+            parameter->appendString(label);
+            takeNames_.push_back(std::move(name));
+        }
+        return Steinberg::kResultOk;
+    }
+
+    if (std::strcmp(id, "HMS_EXPORT_STATUS") == 0) {
+        Steinberg::int64 state = 0;
+        if (attributes->getInt("state", state) == Steinberg::kResultTrue) {
+            const double normalized = static_cast<double>(
+                std::clamp<Steinberg::int64>(state, 0, 3)) / 3.0;
+            (void)EditController::setParamNormalized(kExportStatusParameter, normalized);
+        }
+        return Steinberg::kResultOk;
+    }
+    return Steinberg::kResultFalse;
 }
 
 Steinberg::tresult PLUGIN_API HmsController::getState(Steinberg::IBStream* state) {
