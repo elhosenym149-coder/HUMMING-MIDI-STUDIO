@@ -117,7 +117,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
         }
         profile.midiChannel = static_cast<std::uint8_t>(midiChannel_);
         config.instruments.push_back(std::move(profile));
-        (void)captureWorker_.start(config, sampleRateHz_, "HMS Live Take");
+        (void)captureWorker_.start(config, sampleRateHz_, "HMS Live Take", false);
     } else {
         captureEnabled_ = false;
         virtualMidiWorker_.stop();
@@ -557,6 +557,7 @@ void HmsProcessor::updateParametersAtOffset(
             const bool oldBypass = bypass_;
             const double oldManualTempo = manualTempoBpm_;
             const bool oldHostTempoSync = hostTempoSync_;
+            const bool oldCaptureEnabled = captureEnabled_;
             const bool oldVirtualMidi = virtualMidiEnabled_;
             switch (queue->getParameterId()) {
             case kMaqamParameter:
@@ -643,6 +644,8 @@ void HmsProcessor::updateParametersAtOffset(
                 unvoicedFrames_ = 0;
             }
             if (pitchBendRangeSemitones_ != oldBendRange) lastSentPitchBendRange_ = 0;
+            if (captureEnabled_ != oldCaptureEnabled)
+                (void)captureWorker_.requestCapture(captureEnabled_);
             if (manualTempoBpm_ != oldManualTempo || hostTempoSync_ != oldHostTempoSync) {
                 activeTempoBpm_ = manualTempoBpm_;
                 (void)captureWorker_.setTempoBpm(activeTempoBpm_);
