@@ -19,7 +19,7 @@
     <font name="Small" font-name="Arial" size="10" bold="false"/>
     <font name="Value" font-name="Arial" size="12" bold="true"/>
   </fonts>
-  <template background-color="Canvas" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="620, 730" transparent="false">
+  <template background-color="Canvas" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="620, 840" transparent="false">
     <!-- Brand header -->
     <view back-color="Canvas" class="CTextLabel" font="Brand" font-color="Accent" origin="24, 17" size="280, 30" style-no-frame="true" title="HMS  /  HUMMING MIDI STUDIO" transparent="true"/>
     <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Teal" origin="420, 23" size="176, 18" style-no-frame="true" text-alignment="right" title="●  LIVE VOICE ENGINE" transparent="true"/>
@@ -68,11 +68,21 @@
       <view class="CSlider" control-tag="Gate Threshold" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 140" size="250, 20" transparent="false"/>
     </view>
 
+    <!-- Completed takes and MIDI export -->
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 680" size="580, 128" transparent="false">
+      <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 10" size="300, 18" style-no-frame="true" title="04   TAKES &amp; MIDI EXPORT" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Recorded Take" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 36" size="250, 28" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Refresh Takes" font="Small" font-color="Teal" frame-color="Line" frame-width="1" origin="302, 36" size="250, 28" title="REFRESH TAKE LIST" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Export Selected MIDI" font="Small" font-color="Accent" frame-color="Line" frame-width="1" origin="18, 78" size="250, 28" title="EXPORT SELECTED TAKE..." transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="MIDI Export Status" font="Small" font-color="Text" frame-color="Line" frame-width="1" origin="302, 78" size="150, 28" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Check Export Status" font="Small" font-color="Teal" frame-color="Line" frame-width="1" origin="462, 78" size="90, 28" title="CHECK" transparent="false"/>
+    </view>
+
     <!-- Footer / bypass -->
-    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 682" size="280, 18" style-no-frame="true" title="MONOPHONIC  •  QUARTER-TONE PITCH BEND" transparent="true"/>
-    <view back-color="Canvas" class="CCheckBox" control-tag="Virtual MIDI Keyboard" font="Body" font-color="Teal" frame-color="Line" frame-width="1" origin="274, 679" size="154, 25" title="VIRTUAL MIDI OUT" transparent="false"/>
-    <view back-color="Canvas" class="CCheckBox" control-tag="Bypass" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="438, 679" size="158, 25" title="MIDI BYPASS" transparent="false"/>
-    <view back-color="Canvas" class="CTextLabel" control-tag="Virtual MIDI Status" font="Small" font-color="Teal" origin="24, 707" size="572, 15" style-no-frame="true" text-alignment="center" transparent="true"/>
+    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 817" size="250, 18" style-no-frame="true" title="MONOPHONIC  •  QUARTER-TONE PITCH BEND" transparent="true"/>
+    <view back-color="Canvas" class="CCheckBox" control-tag="Virtual MIDI Keyboard" font="Body" font-color="Teal" frame-color="Line" frame-width="1" origin="274, 814" size="154, 25" title="VIRTUAL MIDI OUT" transparent="false"/>
+    <view back-color="Canvas" class="CCheckBox" control-tag="Bypass" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="438, 814" size="158, 25" title="MIDI BYPASS" transparent="false"/>
+    <view back-color="Canvas" class="CTextLabel" control-tag="Virtual MIDI Status" font="Small" font-color="Teal" origin="24, 838" size="572, 15" style-no-frame="true" text-alignment="center" transparent="true"/>
   </template>
   <control-tags>
     <control-tag name="Maqam" tag="1000"/>
@@ -91,5 +101,10 @@
     <control-tag name="Capture Take" tag="1013"/>
     <control-tag name="Manual Tempo" tag="1014"/>
     <control-tag name="Host Tempo Sync" tag="1015"/>
+    <control-tag name="Take Selection" tag="1016"/>
+    <control-tag name="Refresh Takes" tag="1017"/>
+    <control-tag name="Export Selected MIDI" tag="1018"/>
+    <control-tag name="MIDI Export Status" tag="1019"/>
+    <control-tag name="Check Export Status" tag="1020"/>
   </control-tags>
 </vstgui-ui-description>
