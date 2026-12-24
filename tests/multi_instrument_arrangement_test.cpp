@@ -75,6 +75,16 @@ int main() {
     TrackPlan invalidArpeggio = arp; invalidArpeggio.arpeggioStepSamples = 0;
     assert(!MultiInstrumentArrangementEngine::render(source, {invalidArpeggio}, tracks, summary));
 
+    // Rendering is transactional: an invalid later lane must not expose
+    // the valid earlier lane as if it were a complete arrangement.
+    TrackPlan invalidLaterLane = bass;
+    invalidLaterLane.instrument = InstrumentProfile{};
+    assert(!MultiInstrumentArrangementEngine::render(
+        source, {lead, invalidLaterLane}, tracks, summary));
+    assert(tracks.empty());
+    assert(summary.sourceNotes == 0 && summary.generatedNotes == 0 &&
+           summary.rejectedOutOfRange == 0);
+
     // Extreme arpeggio steps must not overflow signed sample positions when
     // the source/segment begins close to INT64_MAX.
     const auto nearEnd = std::numeric_limits<std::int64_t>::max() - 100;
