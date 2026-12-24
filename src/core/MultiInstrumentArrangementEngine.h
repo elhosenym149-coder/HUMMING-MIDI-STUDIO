@@ -326,6 +326,7 @@ public:
                     }
                     for (std::size_t i = 0; i < tones.size(); ++i) {
                         auto start = note.samplePosition;
+                        std::int64_t offset = 0;
                         if (plan.role == TrackRole::Arpeggio && i > 0) {
                             const auto stepIndex = static_cast<std::int64_t>(i);
                             // Avoid signed overflow when an imported plan carries an
@@ -333,11 +334,15 @@ public:
                             if (plan.arpeggioStepSamples >
                                 (std::numeric_limits<std::int64_t>::max() - note.samplePosition) / stepIndex)
                                 continue;
-                            start += stepIndex * plan.arpeggioStepSamples;
+                            offset = stepIndex * plan.arpeggioStepSamples;
+                            // A legacy arpeggio must stay inside its source note.
+                            if (offset >= note.durationSamples) continue;
+                            start += offset;
                         }
                         const auto duration = plan.role == TrackRole::Arpeggio
-                            ? std::max<std::int64_t>(1, note.durationSamples /
-                                static_cast<std::int64_t>(std::max<std::size_t>(1, tones.size())))
+                            ? std::min(note.durationSamples - offset,
+                                std::max<std::int64_t>(1, note.durationSamples /
+                                    static_cast<std::int64_t>(std::max<std::size_t>(1, tones.size()))))
                             : note.durationSamples;
                         appendNote(track, plan, start, duration, tones[i], note.velocity,
                             note.articulation, note.confidence, summary);
