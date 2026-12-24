@@ -182,3 +182,22 @@ The packaged editor descriptor uses built-in Arial font declarations and has no 
 The bounded Virtual MIDI SPSC queue now raises an atomic panic-recovery request when it overflows. The worker responds by sending All Notes Off on all 16 MIDI channels (when the endpoint is open), discarding stale queued events, and then resuming transport. This specifically protects against a dropped Note Off leaving a sustained note hanging in a destination instrument. The dropped-event counter remains available internally for future UI reporting.
 
 This is a fail-safe recovery path, not a guarantee of lossless MIDI under overload. It still needs a stress test with a deliberately stalled/slow endpoint and a real DAW instrument. The change is under CI validation; it is not yet a passed release gate.
+
+
+## Worldwide instrument coverage contract (2026-12-25)
+
+HMS is intended to become a universal performance-to-MIDI and arrangement environment for **all musical instruments worldwide**, not a fixed Western instrument list. Coverage includes every instrument family, regional/traditional variants, historical and contemporary instruments, acoustic/electric/electronic/sampled/synthesized/hybrid instruments, ensembles and user-defined instruments. The registry is open-ended; the initial 44 selector entries are only a starter set.
+
+The system must not treat "instrument support" as one binary property. For each instrument/profile, record independent evidence states for:
+- identifying the instrument or family from an isolated performance;
+- transcribing monophonic or polyphonic notes;
+- pitch range, tuning, transposition and playable constraints;
+- attack, sustain, release, dynamics and continuous pitch;
+- instrument-specific articulation, ornaments and techniques;
+- MIDI expression/keyswitch/controller mapping;
+- arrangement generation and role-specific musical behavior;
+- playback compatibility with a named plugin, patch or sound library.
+
+A profile may be supported for one capability and unsupported for another. A detected family must not be treated as proof of exact instrument identity. Isolated-instrument transcription must not be treated as mixed-audio source separation. Every inferred technique must carry confidence/provenance, and the engine must not invent details absent from the recording.
+
+**First user-test release remains limited:** the current live engine is monophonic pitch tracking with maqam/tonic controls and MIDI note/pitch-bend output. The instrument selectors are not instrument recognizers. The current take exporter is lead-only, and the arrangement engine is an offline early foundation rather than a complete universal arranger. Universal coverage is a roadmap target and must be built family by family with annotated data, explicit capability states, tests and playback verification.
