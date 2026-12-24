@@ -114,7 +114,7 @@ The older stage checklist above is retained as historical research planning, but
 - [x] Maqam/tonic and interpretation controls exist in the VST3 parameter/UI layer.
 - [x] Capture worker and take management foundation exist.
 - [x] Lead-only SMF export worker and save/export bridge exist in code.
-- [x] Early offline multi-instrument arrangement foundation includes explicit harmony segments, bass roots, chordal/arp roles and rhythm-pattern percussion.
+- [x] Early offline multi-instrument arrangement foundation includes explicit harmony segments, bass roots, chordal/arp roles and rhythm-pattern percussion.\n- [x] Add tempo-derived Maqsum 4/4, Saidi 4/4, Malfuf 2/4, Wahda 4/4 and Straight Pop 4/4 groove presets with configurable percussion MIDI note maps; automated tests added. These are starter programmed grooves, not a complete humanized rhythm library.
 - [x] FL Studio bridge scripts and host setup documentation exist as scaffolding.
 - [ ] Finish Windows CI for the current head and inspect the exact artifact.
 - [ ] Verify the packaged Windows VSTGUI editor descriptor and actual editor opening in a real host.
@@ -132,7 +132,7 @@ The older stage checklist above is retained as historical research planning, but
 - Measure latency, CPU, memory, overload recovery and long-duration stability.
 
 ### Release 2 — multi-track arrangement and MIDI
-- Infer or accept explicit harmony/chord progression and meter/rhythm patterns.
+- Infer or accept explicit harmony/chord progression and meter/rhythm patterns.\n- [x] Generate initial tempo-derived percussion groove presets (Maqsum, Saidi, Malfuf, Wahda and Straight Pop) independently of the lead melody.\n- [ ] Add swing/humanization, regional groove variations, percussion articulations and reviewed reference-performance comparisons.
 - Build independent style-aware bass, chord, piano/keys, guitar, pad, arpeggio, counter-melody and percussion generators.
 - Add instrument-specific range, voicing, articulation and playable-technique constraints.
 - [x] Add a core `encodeArrangement()` API that converts generated lanes to named SMF Type 1 tracks; regression test added.\n- [x] Add `PerformanceTakeMidiExportWorker::startArrangement()` so completed lanes are encoded and written on a background thread; worker regression test added.
