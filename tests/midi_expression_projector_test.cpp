@@ -77,7 +77,7 @@ int main() {
         return fail("base projection rejected valid take/config");
 
     if (summary.notes != 1 || summary.pitchBends != 3 ||
-        summary.controlChanges != 3 || midi.size() != 8) {
+        summary.controlChanges != 9 || midi.size() != 14) {
         std::cerr << "base counts: notes=" << summary.notes
                   << " bends=" << summary.pitchBends
                   << " CC=" << summary.controlChanges
@@ -106,6 +106,20 @@ int main() {
     if (!foundBend || !foundExpression || !foundVibrato)
         return fail("missing pitch bend, expression, or vibrato CC");
 
+    const std::uint8_t expectedRpnControllers[] = {101, 100, 6, 38, 101, 100};
+    const std::uint16_t expectedRpnValues[] = {0, 0, 2, 0, 127, 127};
+    std::size_t rpnIndex = 0;
+    for (const auto& event : midi) {
+        if (event.kind != MidiProjectionKind::ControlChange ||
+            (event.data1 != 101 && event.data1 != 100 &&
+             event.data1 != 6 && event.data1 != 38)) continue;
+        if (rpnIndex >= 6 || event.samplePosition != 0 ||
+            event.data1 != expectedRpnControllers[rpnIndex] ||
+            event.data2 != expectedRpnValues[rpnIndex])
+            return fail("incorrect MIDI RPN pitch-bend sensitivity setup");
+        ++rpnIndex;
+    }
+    if (rpnIndex != 6) return fail("missing MIDI RPN pitch-bend sensitivity setup");
     bool staticBendAtOnset = false, bendResetAtEnd = false;
     for (const auto& event : midi) {
         if (event.kind != MidiProjectionKind::PitchBend) continue;
@@ -216,7 +230,7 @@ int main() {
         return fail("profile-aware projection rejected valid profile/take");
 
     if (summary.notes != 1 || summary.pitchBends != 3 ||
-        summary.controlChanges != 4) {
+        summary.controlChanges != 10) {
         std::cerr << "profile counts: notes=" << summary.notes
                   << " bends=" << summary.pitchBends
                   << " CC=" << summary.controlChanges
