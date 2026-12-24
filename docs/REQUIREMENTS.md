@@ -74,3 +74,31 @@ Live mode, polyphony, drawing, a complete maqam engine, and a finished plugin ar
 
 ## 5. Traceability rule
 Every implementation task references requirement IDs. Every acceptance test references the requirement it verifies. Requirements without tests are not complete; tests without a requirement or documented engineering rationale should be reviewed.
+
+
+## Universal instrument and performance requirements (2026-12-25)
+
+The product target is **all musical instruments and instrument traditions worldwide**, including future/custom instruments. This is a long-term requirement; it does not mean every instrument is implemented in the first experimental release.
+
+| ID | Priority | Requirement | Acceptance evidence |
+|---|---|---|---|
+| HMS-REQ-060 | P1 | Maintain an extensible global instrument taxonomy covering acoustic, electric, electronic, sampled, synthesized, regional, folk, orchestral, contemporary and hybrid instruments. | Versioned registry, aliases/localized names, family coverage review, extension tests; no closed 44-item limit. |
+| HMS-REQ-061 | P1 | Support user-defined instrument profiles where no reviewed built-in profile exists. | Import/export schema, validation, conflict handling and round-trip tests. |
+| HMS-REQ-062 | P1 | Track support independently for detection, pitch/event transcription, polyphony, register, articulation, expression, MIDI mapping, arrangement and playback. | Per-capability status and evidence in each profile; unsupported capabilities surfaced to users. |
+| HMS-REQ-063 | P1 | Reconstruct instrument performance from recorded audio or imitation, preserving timing, pitch movement, dynamics and observable techniques without inventing unobserved details. | Family-specific annotated corpus, technique precision/recall and uncertainty report. |
+| HMS-REQ-064 | P1 | Model instrument-specific articulation and technique vocabularies, including transitions and simultaneous techniques where applicable. | Profile-specific fixtures and MIDI round-trip/playback tests. |
+| HMS-REQ-065 | P1 | Support monophonic and polyphonic instruments according to explicit, benchmarked profile capabilities. | Declared polyphony limits and family-specific multi-pitch benchmarks. |
+| HMS-REQ-066 | P1 | Preserve instrument tuning systems, transposition, register, playable range and microtonal behavior. | Reviewed tuning/range fixtures and output compatibility tests. |
+| HMS-REQ-067 | P1 | Provide distinct performance models for every generated arrangement role/instrument; do not merely copy the lead line to all tracks. | Independent melody/bass/harmony/rhythm/percussion tests and musical review. |
+| HMS-REQ-068 | P1 | Export editable multi-track MIDI with named instrument/role tracks and supported expression data. | SMF Type 1 parser tests, track identity/timing/expression checks and DAW playback. |
+| HMS-REQ-069 | P1 | Allow tempo and maqam/tonic to be selected before live performance; interpretation/correction must honor those choices while preserving raw input. | Preselected-context tests across maqams, quarter tones, ambiguous notes and raw-versus-corrected comparisons. |
+| HMS-REQ-070 | P1 | Provide expressive, performance-aware quantization that can stabilize timing without flattening intentional groove, swing, rubato, ornament or articulation. | Comparative fixtures, deviation-preservation metrics and user A/B review. |
+| HMS-REQ-071 | P1 | Deliver live MIDI to a DAW as keyboard-like MIDI input where the host/route supports it, including safe note-off, sustain and recovery behavior. | End-to-end tests in each named DAW with exact route, instrument, logs and recorded playback. |
+| HMS-REQ-072 | P1 | Support instrument and role expansion without redesigning the core event model or coupling the engine to one DAW. | Contract tests, adapter tests and profile plug-in/registry extension tests. |
+| HMS-REQ-073 | P1 | Distinguish instrument imitation, isolated instrument transcription, mixed/polyphonic audio recognition and source separation; never infer one capability from another. | Separate acceptance suites and explicit user-facing capability declarations. |
+
+### First experimental release boundary
+
+The first user-test build is a deliberately limited vertical slice, not the universal-instrument release. Its scope is the currently implemented live monophonic audio-to-MIDI path, maqam/tonic and interpretation controls, pitch bend, capture/take workflow and whichever export/routing functions pass current platform CI and subsequent host tests. The 44 selector/profile entries are a starter taxonomy/UI foundation only. They do not establish 44 working instrument engines. The current take MIDI exporter is lead-only; the arrangement engine is an offline early foundation and is not yet a verified multi-track live arranger.
+
+Release acceptance must identify each item as **Implemented**, **CI-verified**, **Host-verified**, **Experimental**, **Planned** or **Not supported**. A CI pass alone does not establish DAW routing, instrument recognition, real-world transcription accuracy or universal instrument support.
