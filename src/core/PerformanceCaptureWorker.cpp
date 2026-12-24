@@ -93,7 +93,6 @@ bool PerformanceCaptureWorker::requestCapture(bool enabled) noexcept {
 bool PerformanceCaptureWorker::setTempoBpm(double tempoBpm) noexcept {
     const auto current = state_.load(std::memory_order_acquire);
     if (!std::isfinite(tempoBpm) || tempoBpm < 20.0 || tempoBpm > 300.0 ||
-        current == PerformanceCaptureWorkerState::Idle ||
         current == PerformanceCaptureWorkerState::Finished) return false;
     requestedTempoBpm_.store(tempoBpm, std::memory_order_release);
     return true;
