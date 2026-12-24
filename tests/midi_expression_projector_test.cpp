@@ -167,6 +167,16 @@ int main() {
     if (MidiExpressionProjector::project(dynamicConflict, midi, summary, config))
         return fail("dynamic bend affecting multiple active notes was accepted");
 
+    PerformanceTake extremePitchTake;
+    extremePitchTake.sampleRate = 48000.0;
+    PerformanceEvent extremePitch = note;
+    extremePitch.pitchCents = 1.0e300;
+    if (!extremePitchTake.append(extremePitch))
+        return fail("could not build extreme finite pitch test");
+    if (!MidiExpressionProjector::project(extremePitchTake, midi, summary, config) ||
+        summary.notes != 0 || !midi.empty())
+        return fail("extreme finite pitch was not safely ignored");
+
     PerformanceTake overflowTake;
     overflowTake.sampleRate = 48000.0;
     PerformanceEvent overflowNote = note;
