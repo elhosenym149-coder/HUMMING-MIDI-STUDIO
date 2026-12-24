@@ -32,6 +32,10 @@ struct ArrangementHarmonySegment {
     std::int64_t durationSamples{0};
     int rootMidi{48};
     std::vector<int> chordIntervals{0, 4, 7};
+    // Optional cents offsets parallel to chordIntervals; supports maqam tones.
+    // Values are relative cents and are normalized to the nearest MIDI key.
+    int rootCentsOffset{0};
+    std::vector<int> chordIntervalCents;
 };
 
 // Rhythm steps are relative to the beginning of the arrangement. For a
@@ -93,9 +97,23 @@ class MultiInstrumentArrangementEngine {
                            std::int64_t start, std::int64_t duration, int pitch,
                            std::uint8_t velocity, std::uint16_t articulation,
                            double confidence, ArrangementSummary& summary,
-                           bool percussion = false) {
+                           bool percussion = false, double pitchOffsetCents = 0.0) {
+        if (!std::isfinite(pitchOffsetCents) || pitchOffsetCents < -99.0 ||
+            pitchOffsetCents > 99.0) {
+            ++summary.rejectedOutOfRange;
+            return;
+        }
+        int keyPitch = pitch;
+        double residualCents = pitchOffsetCents;
+        if (residualCents >= 50.0) {
+            ++keyPitch;
+            residualCents -= 100.0;
+        } else if (residualCents <= -50.0) {
+            --keyPitch;
+            residualCents += 100.0;
+        }
         int mapped = 0;
-        if (!plan.instrument.mapNote(pitch, mapped)) {
+        if (!plan.instrument.mapNote(keyPitch, mapped)) {
             ++summary.rejectedOutOfRange;
             return;
         }
@@ -104,7 +122,7 @@ class MultiInstrumentArrangementEngine {
         event.origin = EventOrigin::Inferred;
         event.samplePosition = start;
         event.durationSamples = static_cast<double>(duration);
-        event.pitchCents = mapped * 100.0;
+        event.pitchCents = mapped * 100.0 + residualCents;
         event.velocity = static_cast<std::uint8_t>(std::min(127,
             static_cast<int>(velocity) * static_cast<int>(plan.velocityScale) / 100));
         event.channel = plan.instrument.midiChannel;
@@ -118,10 +136,21 @@ class MultiInstrumentArrangementEngine {
         for (const auto& segment : harmony) {
             if (!validEnd(segment.startSample, segment.durationSamples) ||
                 segment.rootMidi < 0 || segment.rootMidi > 127 ||
-                segment.chordIntervals.empty() || segment.chordIntervals.size() > 16)
+                segment.chordIntervals.empty() || segment.chordIntervals.size() > 16 ||
+                segment.rootCentsOffset < -99 || segment.rootCentsOffset > 99 ||
+                (!segment.chordIntervalCents.empty() &&
+                 segment.chordIntervalCents.size() != segment.chordIntervals.size()))
                 return false;
-            for (int interval : segment.chordIntervals)
-                if (interval < -36 || interval > 48) return false;
+            for (std::size_t i = 0; i < segment.chordIntervals.size(); ++i) {
+                if (segment.chordIntervals[i] < -36 || segment.chordIntervals[i] > 48)
+                    return false;
+                const int cents = segment.chordIntervalCents.empty()
+                    ? 0 : segment.chordIntervalCents[i];
+                if (cents < -99 || cents > 99 ||
+                    segment.rootCentsOffset + cents < -99 ||
+                    segment.rootCentsOffset + cents > 99)
+                    return false;
+            }
         }
         return true;
     }
@@ -296,7 +325,8 @@ public:
                 for (const auto& segment : plan.harmony) {
                     if (plan.role == TrackRole::Bass) {
                         appendNote(track, plan, segment.startSample, segment.durationSamples,
-                            segment.rootMidi + plan.bassOctaveOffset, 100, 0, 1.0, summary);
+                            segment.rootMidi + plan.bassOctaveOffset, 100, 0, 1.0,
+                            summary, false, segment.rootCentsOffset);
                         continue;
                     }
                     const auto count = segment.chordIntervals.size();
@@ -323,7 +353,10 @@ public:
                                 segment.startSample + segment.durationSamples - arpStart))
                             : remaining;
                         appendNote(track, plan, arp ? arpStart : start, duration,
-                            segment.rootMidi + segment.chordIntervals[i], 88, 0, 1.0, summary);
+                            segment.rootMidi + segment.chordIntervals[i], 88, 0, 1.0,
+                            summary, false, segment.rootCentsOffset +
+                                (segment.chordIntervalCents.empty()
+                                    ? 0 : segment.chordIntervalCents[i]));
                     }
                 }
             } else {
