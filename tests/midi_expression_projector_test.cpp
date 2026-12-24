@@ -92,19 +92,20 @@ int main() {
         firstNoteOn->channel != 2 || firstNoteOn->data2 != 101)
         return fail("incorrect note-on projection");
 
-    bool foundBend = false, foundExpression = false, foundVibrato = false;
+    bool foundBend = false, foundNonCenteredBend = false;
+    bool foundExpression = false, foundVibrato = false;
     for (const auto& event : midi) {
         if (event.kind == MidiProjectionKind::PitchBend) {
             foundBend = true;
-            if (event.data2 == 8192) return fail("pitch bend unexpectedly centered");
+            foundNonCenteredBend = foundNonCenteredBend || event.data2 != 8192;
         }
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 11)
             foundExpression = foundExpression || event.data2 == 89;
         if (event.kind == MidiProjectionKind::ControlChange && event.data1 == 1)
             foundVibrato = foundVibrato || event.data2 > 0;
     }
-    if (!foundBend || !foundExpression || !foundVibrato)
-        return fail("missing pitch bend, expression, or vibrato CC");
+    if (!foundBend || !foundNonCenteredBend || !foundExpression || !foundVibrato)
+        return fail("missing non-centered pitch bend, expression, or vibrato CC");
 
     const std::uint8_t expectedRpnControllers[] = {101, 100, 6, 38, 101, 100};
     const std::uint16_t expectedRpnValues[] = {0, 0, 2, 0, 127, 127};
