@@ -91,8 +91,10 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
         virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
 
         hms::core::PreRecordSessionConfig config{};
-        config.tempoBpm = 120.0;
+        config.tempoBpm = manualTempoBpm_;
         config.quantize.tempoBpm = config.tempoBpm;
+        config.syncToHostTempo = hostTempoSync_;
+        activeTempoBpm_ = config.tempoBpm;
         config.maqamIndex = maqamIndex_;
         config.tonic = tonic_;
         config.correctionMode = static_cast<hms::core::PitchCorrectionMode>(interpretationMode_);
@@ -142,7 +144,7 @@ Steinberg::uint32 PLUGIN_API HmsProcessor::getLatencySamples() {
 Steinberg::tresult PLUGIN_API HmsProcessor::getState(Steinberg::IBStream* state) {
     if (state == nullptr) return Steinberg::kInvalidArgument;
     Steinberg::int32 magic = 0x484D5031; // HMP1
-    Steinberg::int32 version = 4;
+    Steinberg::int32 version = 5;
     Steinberg::int32 values[] = {
         maqamIndex_, tonic_, interpretationMode_, pitchBendRangeSemitones_,
         midiChannel_, midiVelocity_, noteStabilityFrames_, bypass_ ? 1 : 0,
@@ -160,6 +162,11 @@ Steinberg::tresult PLUGIN_API HmsProcessor::getState(Steinberg::IBStream* state)
     double gate = minimumRms_;
     if (state->write(&gate, sizeof(gate), &written) != Steinberg::kResultOk ||
         written != sizeof(gate)) return Steinberg::kResultFalse;
+    Steinberg::int32 sync = hostTempoSync_ ? 1 : 0;
+    if (state->write(&manualTempoBpm_, sizeof(manualTempoBpm_), &written) != Steinberg::kResultOk ||
+        written != sizeof(manualTempoBpm_) ||
+        state->write(&sync, sizeof(sync), &written) != Steinberg::kResultOk ||
+        written != sizeof(sync)) return Steinberg::kResultFalse;
     return Steinberg::kResultOk;
 }
 
@@ -172,7 +179,7 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     if (state->read(&magic, sizeof(magic), &read) != Steinberg::kResultOk ||
         read != sizeof(magic) || magic != 0x484D5031) return Steinberg::kResultFalse;
     if (state->read(&version, sizeof(version), &read) != Steinberg::kResultOk ||
-        read != sizeof(version) || (version < 1 || version > 4)) return Steinberg::kResultFalse;
+        read != sizeof(version) || (version < 1 || version > 5)) return Steinberg::kResultFalse;
     const Steinberg::int32 valueCount = version == 1 ? 8 : (version == 2 ? 9 : (version == 3 ? 10 : 11));
     for (Steinberg::int32 i = 0; i < valueCount; ++i) {
         auto& value = values[i];
@@ -184,6 +191,15 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
         read != sizeof(gate) || !std::isfinite(gate) || gate < 0.0 || gate > 1.0) {
         return Steinberg::kResultFalse;
     }
+    double manualTempo = 120.0;
+    Steinberg::int32 hostSync = 0;
+    if (version >= 5 &&
+        (state->read(&manualTempo, sizeof(manualTempo), &read) != Steinberg::kResultOk ||
+         read != sizeof(manualTempo) || !std::isfinite(manualTempo) ||
+         manualTempo < 20.0 || manualTempo > 300.0 ||
+         state->read(&hostSync, sizeof(hostSync), &read) != Steinberg::kResultOk ||
+         read != sizeof(hostSync) || hostSync < 0 || hostSync > 1))
+        return Steinberg::kResultFalse;
     if (values[0] < 0 || values[0] > 7 || values[1] < 0 || values[1] > 11 ||
         values[2] < 0 || values[2] > 2 || values[3] < 1 || values[3] > 12 ||
         values[4] < 0 || values[4] > 15 || values[5] < 1 || values[5] > 127 ||
@@ -204,6 +220,9 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setState(Steinberg::IBStream* state)
     targetInstrument_ = version >= 2 ? values[8] : 0;
     inputMode_ = version >= 3 ? values[9] : 0;
     virtualMidiEnabled_ = version >= 4 && values[10] != 0;
+    manualTempoBpm_ = manualTempo;
+    activeTempoBpm_ = manualTempo;
+    hostTempoSync_ = hostSync != 0;
     virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
     activeInstrumentProfileIndex_ = profileIndexForTarget(targetInstrument_);
     switch (inputMode_) {
@@ -245,6 +264,16 @@ Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData&
     auto* events = data.outputEvents;
     currentBlockStartSamplePosition_ = absoluteSamplePosition_;
     if (data.numSamples > 0) absoluteSamplePosition_ += data.numSamples;
+    double tempoForBlock = manualTempoBpm_;
+    if (hostTempoSync_ && data.processContext != nullptr &&
+        (data.processContext->state & Steinberg::Vst::ProcessContext::kTempoValid) != 0 &&
+        std::isfinite(data.processContext->tempo) &&
+        data.processContext->tempo >= 20.0 && data.processContext->tempo <= 300.0)
+        tempoForBlock = data.processContext->tempo;
+    if (tempoForBlock != activeTempoBpm_) {
+        activeTempoBpm_ = tempoForBlock;
+        (void)captureWorker_.setTempoBpm(activeTempoBpm_);
+    }
     publishVirtualMidiStatus(data.outputParameterChanges);
     // A channel change must terminate the previous note on its original channel.
     // Otherwise a held note can remain stuck in the destination instrument while
@@ -526,6 +555,8 @@ void HmsProcessor::updateParametersAtOffset(
             const int oldTarget = targetInstrument_;
             const int oldBendRange = pitchBendRangeSemitones_;
             const bool oldBypass = bypass_;
+            const double oldManualTempo = manualTempoBpm_;
+            const bool oldHostTempoSync = hostTempoSync_;
             const bool oldVirtualMidi = virtualMidiEnabled_;
             switch (queue->getParameterId()) {
             case kMaqamParameter:
@@ -573,6 +604,12 @@ void HmsProcessor::updateParametersAtOffset(
             case kCaptureEnabledParameter:
                 captureEnabled_ = value >= 0.5;
                 break;
+            case kManualTempoParameter:
+                manualTempoBpm_ = std::clamp(20.0 + value * 280.0, 20.0, 300.0);
+                break;
+            case kHostTempoSyncParameter:
+                hostTempoSync_ = value >= 0.5;
+                break;
             default:
                 continue;
             }
@@ -606,6 +643,10 @@ void HmsProcessor::updateParametersAtOffset(
                 unvoicedFrames_ = 0;
             }
             if (pitchBendRangeSemitones_ != oldBendRange) lastSentPitchBendRange_ = 0;
+            if (manualTempoBpm_ != oldManualTempo || hostTempoSync_ != oldHostTempoSync) {
+                activeTempoBpm_ = manualTempoBpm_;
+                (void)captureWorker_.setTempoBpm(activeTempoBpm_);
+            }
             if (!oldBypass && bypass_) {
                 closeActiveNote(events, eventOffset);
                 resetTracker();
