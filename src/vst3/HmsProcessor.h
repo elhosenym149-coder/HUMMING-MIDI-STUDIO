@@ -5,6 +5,7 @@
 #include "dsp/PercussionOnsetDetector.h"
 #include "core/InstrumentProfileCatalog.h"
 #include "bridge/VirtualMidiWorker.h"
+#include "core/PerformanceCaptureWorker.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/base/ibstream.h"
 
@@ -21,6 +22,7 @@ public:
     static Steinberg::FUnknown* createInstance(void*);
 
     Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) SMTG_OVERRIDE;
+    [[nodiscard]] const hms::core::PreRecordSessionResult& lastCaptureResult() const noexcept { return lastCaptureResult_; }
     Steinberg::tresult PLUGIN_API setupProcessing(Steinberg::Vst::ProcessSetup& setup) SMTG_OVERRIDE;
     Steinberg::tresult PLUGIN_API setActive(Steinberg::TBool state) SMTG_OVERRIDE;
     Steinberg::tresult PLUGIN_API process(Steinberg::Vst::ProcessData& data) SMTG_OVERRIDE;
@@ -52,6 +54,10 @@ private:
     void emitPitchBendRange(Steinberg::Vst::IEventList* events, Steinberg::int32 offset);
 
     hms::bridge::VirtualMidiWorker virtualMidiWorker_{};
+    hms::core::PerformanceCaptureWorker captureWorker_{};
+    hms::core::PreRecordSessionResult lastCaptureResult_{};
+    std::int64_t absoluteSamplePosition_{0};
+    std::int64_t currentBlockStartSamplePosition_{0};
     hms::dsp::PitchTracker pitchTracker_{};
     hms::dsp::PercussionOnsetDetector percussionDetector_{};
     double sampleRateHz_{44100.0};
@@ -72,6 +78,7 @@ private:
     int lastSentPitchBendRange_{0};
     bool bypass_{false};
     bool virtualMidiEnabled_{false};
+    bool captureEnabled_{false};
     int lastReportedVirtualMidiStatus_{-1};
     bool activeNotePitchBend_{false};
     int activeNote_{-1};

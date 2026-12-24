@@ -2,6 +2,8 @@
 #include "HmsIds.h"
 #include "dsp/MaqamInterpreter.h"
 #include "core/InstrumentProfileCatalog.h"
+#include "core/PreRecordSessionConfig.h"
+#include "core/PerformanceEventModel.h"
 
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
@@ -10,6 +12,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <utility>
 
 namespace hms::vst3 {
 namespace {
@@ -30,7 +33,11 @@ HmsProcessor::HmsProcessor()
     : instrumentProfiles_(hms::core::InstrumentProfileCatalog::builtIn()) {
     setControllerClass(kHmsControllerUID);
 }
-HmsProcessor::~HmsProcessor() { virtualMidiWorker_.stop(); }
+HmsProcessor::~HmsProcessor() {
+    virtualMidiWorker_.stop();
+    hms::core::PreRecordSessionResult ignored;
+    (void)captureWorker_.stop(ignored);
+}
 
 int HmsProcessor::profileIndexForTarget(int targetInstrument) noexcept {
     // The 42 catalog entries are ordered exactly like menu choices 2..43.
@@ -75,13 +82,45 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
     resetTracker();
     lastReportedVirtualMidiStatus_ = -1;
     const auto result = AudioEffect::setActive(state);
-    if (result == Steinberg::kResultOk) {
-        if (state) {
-            virtualMidiWorker_.start(L"HMS Virtual MIDI");
-            virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
-        } else {
-            virtualMidiWorker_.stop();
+    if (result != Steinberg::kResultOk) return result;
+    if (state) {
+        absoluteSamplePosition_ = 0;
+        currentBlockStartSamplePosition_ = 0;
+        captureEnabled_ = false;
+        virtualMidiWorker_.start(L"HMS Virtual MIDI");
+        virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
+
+        hms::core::PreRecordSessionConfig config{};
+        config.tempoBpm = 120.0;
+        config.quantize.tempoBpm = config.tempoBpm;
+        config.maqamIndex = maqamIndex_;
+        config.tonic = tonic_;
+        config.correctionMode = static_cast<hms::core::PitchCorrectionMode>(interpretationMode_);
+        switch (inputMode_) {
+        case 1: config.performanceSource = hms::core::PerformanceSource::Humming; break;
+        case 2: config.performanceSource = hms::core::PerformanceSource::Singing; break;
+        case 3: config.performanceSource = hms::core::PerformanceSource::InstrumentSolo; break;
+        case 4: config.performanceSource = hms::core::PerformanceSource::Percussion; break;
+        case 5: config.performanceSource = hms::core::PerformanceSource::RecordedAudio; break;
+        default: config.performanceSource = hms::core::PerformanceSource::Singing; break;
         }
+        hms::core::InstrumentProfile profile{};
+        if (const auto* selected = activeInstrumentProfile()) {
+            profile = *selected;
+        } else {
+            profile.id = "hms-capture";
+            profile.displayName = "HMS Capture";
+            profile.lowestMidiNote = 0;
+            profile.highestMidiNote = 127;
+        }
+        profile.midiChannel = static_cast<std::uint8_t>(midiChannel_);
+        config.instruments.push_back(std::move(profile));
+        (void)captureWorker_.start(config, sampleRateHz_, "HMS Live Take");
+    } else {
+        captureEnabled_ = false;
+        virtualMidiWorker_.stop();
+        hms::core::PreRecordSessionResult completed;
+        if (captureWorker_.stop(completed)) lastCaptureResult_ = std::move(completed);
     }
     return result;
 }
@@ -204,6 +243,8 @@ void HmsProcessor::resetTracker() noexcept {
 
 Steinberg::tresult PLUGIN_API HmsProcessor::process(Steinberg::Vst::ProcessData& data) {
     auto* events = data.outputEvents;
+    currentBlockStartSamplePosition_ = absoluteSamplePosition_;
+    if (data.numSamples > 0) absoluteSamplePosition_ += data.numSamples;
     publishVirtualMidiStatus(data.outputParameterChanges);
     // A channel change must terminate the previous note on its original channel.
     // Otherwise a held note can remain stuck in the destination instrument while
@@ -317,6 +358,18 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
             activeNotePitchBend_ = false;
             activeNoteChannel_ = midiChannel_;
             emitNoteOn(events, sampleOffset, activeNote_, hit.velocity);
+            if (captureEnabled_) {
+                hms::core::PerformanceEvent event{};
+                event.kind = hms::core::EventKind::PercussionHit;
+                event.samplePosition = currentBlockStartSamplePosition_ + sampleOffset;
+                event.pitchCents = static_cast<double>(hit.midiNote) * 100.0;
+                event.rawPitchCents = event.pitchCents;
+                event.value = static_cast<double>(hit.velocity) / 127.0;
+                event.confidence = 1.0;
+                event.velocity = static_cast<std::uint8_t>(hit.velocity);
+                event.channel = static_cast<std::uint8_t>(midiChannel_);
+                (void)captureWorker_.enqueue(event);
+            }
             percussionNoteSamplesRemaining_ = std::max(1, static_cast<int>(sampleRateHz_ * 0.06));
         }
         return;
@@ -325,6 +378,15 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     if (!pitchTracker_.pushSample(sample, minimumRms_, pitch)) return;
 
     if (!pitch.voiced || pitch.confidence < kMinimumConfidence) {
+        if (captureEnabled_) {
+            hms::core::PerformanceEvent event{};
+            event.kind = hms::core::EventKind::Pitch;
+            event.samplePosition = currentBlockStartSamplePosition_ + sampleOffset;
+            event.confidence = 0.0;
+            event.rms = pitch.rms;
+            event.channel = static_cast<std::uint8_t>(midiChannel_);
+            (void)captureWorker_.enqueue(event);
+        }
         candidateNote_ = -1;
         candidateNoteFrames_ = 0;
         if (++unvoicedFrames_ >= 2 && activeNote_ >= 0) {
@@ -340,6 +402,17 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
     const double interpretedFrequency = hms::dsp::MaqamInterpreter::apply(
         pitch.frequencyHz, maqamIndex_, tonic_,
         static_cast<hms::dsp::InterpretationMode>(interpretationMode_));
+    if (captureEnabled_) {
+        hms::core::PerformanceEvent event{};
+        event.kind = hms::core::EventKind::Pitch;
+        event.samplePosition = currentBlockStartSamplePosition_ + sampleOffset;
+        event.rawPitchCents = 6900.0 + 1200.0 * std::log2(pitch.frequencyHz / 440.0);
+        event.pitchCents = 6900.0 + 1200.0 * std::log2(interpretedFrequency / 440.0);
+        event.confidence = pitch.confidence;
+        event.rms = pitch.rms;
+        event.channel = static_cast<std::uint8_t>(midiChannel_);
+        (void)captureWorker_.enqueue(event);
+    }
     int note = static_cast<int>(std::lround(
         69.0 + 12.0 * std::log2(interpretedFrequency / 440.0)));
     double targetFrequency = interpretedFrequency;
@@ -496,6 +569,9 @@ void HmsProcessor::updateParametersAtOffset(
             case kVirtualMidiKeyboardParameter:
                 virtualMidiEnabled_ = value >= 0.5;
                 virtualMidiWorker_.setEnabled(virtualMidiEnabled_);
+                break;
+            case kCaptureEnabledParameter:
+                captureEnabled_ = value >= 0.5;
                 break;
             default:
                 continue;

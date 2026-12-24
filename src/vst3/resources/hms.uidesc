@@ -68,6 +68,7 @@
     <!-- Footer / bypass -->
     <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 682" size="280, 18" style-no-frame="true" title="MONOPHONIC  •  QUARTER-TONE PITCH BEND" transparent="true"/>
     <view back-color="Canvas" class="CCheckBox" control-tag="Virtual MIDI Keyboard" font="Body" font-color="Teal" frame-color="Line" frame-width="1" origin="274, 679" size="154, 25" title="VIRTUAL MIDI OUT" transparent="false"/>
+    <view back-color="Canvas" class="CCheckBox" control-tag="Capture Take" font="Body" font-color="Accent" frame-color="Line" frame-width="1" origin="24, 679" size="116, 25" title="RECORD TAKE" transparent="false"/>
     <view back-color="Canvas" class="CCheckBox" control-tag="Bypass" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="438, 679" size="158, 25" title="MIDI BYPASS" transparent="false"/>
     <view back-color="Canvas" class="CTextLabel" control-tag="Virtual MIDI Status" font="Small" font-color="Teal" origin="24, 707" size="572, 15" style-no-frame="true" text-alignment="center" transparent="true"/>
   </template>
@@ -85,5 +86,6 @@
     <control-tag name="Target Instrument" tag="1010"/>
     <control-tag name="Virtual MIDI Keyboard" tag="1011"/>
     <control-tag name="Virtual MIDI Status" tag="1012"/>
+    <control-tag name="Capture Take" tag="1013"/>
   </control-tags>
 </vstgui-ui-description>

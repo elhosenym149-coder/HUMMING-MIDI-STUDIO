@@ -172,6 +172,13 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     virtualMidi->setNormalized(0.0);
     parameters.addParameter(virtualMidi);
 
+    auto* captureEnabled = new Steinberg::Vst::StringListParameter(
+        STR16("Capture Take"), kCaptureEnabledParameter);
+    captureEnabled->appendString(STR16("Off"));
+    captureEnabled->appendString(STR16("Record"));
+    captureEnabled->setNormalized(0.0);
+    parameters.addParameter(captureEnabled);
+
     auto* virtualMidiStatus = new Steinberg::Vst::StringListParameter(
         STR16("Virtual MIDI Status"), kVirtualMidiStatusParameter);
     virtualMidiStatus->appendString(STR16("Off"));
