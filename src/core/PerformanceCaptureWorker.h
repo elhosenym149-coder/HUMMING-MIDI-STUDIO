@@ -74,12 +74,7 @@ private:
     std::atomic<bool> desiredCapture_{false};
     std::atomic<double> requestedTempoBpm_{120.0};
     std::atomic<bool> hasPendingTakeOptions_{false};
-    std::atomic<int> pendingMaqamIndex_{0};
-    std::atomic<int> pendingTonic_{0};
-    std::atomic<int> pendingCorrectionMode_{1};
-    std::atomic<int> pendingPerformanceSource_{1};
-    std::atomic<int> pendingTargetInstrument_{0};
-    std::atomic<int> pendingMidiChannel_{0};
+    std::atomic<std::uint32_t> pendingTakeOptions_{0};
     std::array<std::uint8_t, kCommandCapacity> commands_{};
     std::atomic<std::uint32_t> commandRead_{0};
     std::atomic<std::uint32_t> commandWrite_{0};
