@@ -22,6 +22,7 @@ private:
     void requestExportStatus();
     void beginMidiExport();
     std::vector<std::string> takeNames_{};
+    std::vector<std::string> takeFileNames_{};
 };
 
 } // namespace hms::vst3
