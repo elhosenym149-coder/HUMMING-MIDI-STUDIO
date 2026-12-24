@@ -104,3 +104,8 @@ The product target is **all musical instruments and instrument traditions worldw
 The first user-test build is a deliberately limited vertical slice, not the universal-instrument release. Its scope is the currently implemented live monophonic audio-to-MIDI path, maqam/tonic and interpretation controls, pitch bend, capture/take workflow and whichever export/routing functions pass current platform CI and subsequent host tests. The 44 selector/profile entries are a starter taxonomy/UI foundation only. They do not establish 44 working instrument engines. The current take MIDI exporter is lead-only; the arrangement engine is an offline early foundation and is not yet a verified multi-track live arranger.
 
 Release acceptance must identify each item as **Implemented**, **CI-verified**, **Host-verified**, **Experimental**, **Planned** or **Not supported**. A CI pass alone does not establish DAW routing, instrument recognition, real-world transcription accuracy or universal instrument support.
+
+
+### Microtonal MIDI compatibility constraints (current core foundation)
+
+Explicit harmony tones may carry cents offsets. For MIDI 1.0 output, the projector uses channel-wide pitch bend and must send Registered Parameter Number 0,0 (pitch-bend sensitivity) before any bend-dependent note so the receiver uses the same semitone range as the projector. Bend reset must wait until the final overlapping note using that bend ends. A dynamic pitch frame is rejected when more than one note is active on the same channel. Simultaneous notes requiring incompatible static bends are rejected. Profiles without pitch-bend support reject microtonal notes and do not receive bend-range RPN setup. Independent simultaneous bends require a future MPE or multi-channel allocator.
