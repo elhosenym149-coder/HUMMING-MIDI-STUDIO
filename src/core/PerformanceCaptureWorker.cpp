@@ -35,6 +35,7 @@ bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
     queue_.reset();
     producersInFlight_.store(0, std::memory_order_relaxed);
     failed_.store(false, std::memory_order_relaxed);
+    requestedTempoBpm_.store(config.tempoBpm, std::memory_order_relaxed);
     result_ = {};
     state_.store(PerformanceCaptureWorkerState::Starting, std::memory_order_release);
     try {
@@ -59,6 +60,15 @@ bool PerformanceCaptureWorker::enqueue(const PerformanceEvent& event) noexcept {
     const bool accepted = queue_.tryPush(event);
     producersInFlight_.fetch_sub(1, std::memory_order_release);
     return accepted;
+}
+
+bool PerformanceCaptureWorker::setTempoBpm(double tempoBpm) noexcept {
+    const auto current = state_.load(std::memory_order_acquire);
+    if (!std::isfinite(tempoBpm) || tempoBpm < 20.0 || tempoBpm > 300.0 ||
+        current == PerformanceCaptureWorkerState::Idle ||
+        current == PerformanceCaptureWorkerState::Finished) return false;
+    requestedTempoBpm_.store(tempoBpm, std::memory_order_release);
+    return true;
 }
 
 bool PerformanceCaptureWorker::stop(PreRecordSessionResult& result) {
@@ -112,7 +122,11 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
         auto expected = PerformanceCaptureWorkerState::Starting;
         (void)state_.compare_exchange_strong(expected, PerformanceCaptureWorkerState::Recording,
                 std::memory_order_acq_rel, std::memory_order_acquire);
+        double appliedTempoBpm = config.tempoBpm;
         for (;;) {
+            const double requestedTempo = requestedTempoBpm_.load(std::memory_order_acquire);
+            if (requestedTempo != appliedTempoBpm && session.setTempoBpm(requestedTempo))
+                appliedTempoBpm = requestedTempo;
             bool consumedAny = false;
             PerformanceEvent event{};
             while (queue_.tryPop(event)) {
@@ -127,6 +141,8 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
             }
             if (!consumedAny) std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
+        const double finalTempo = requestedTempoBpm_.load(std::memory_order_acquire);
+        if (finalTempo != appliedTempoBpm) (void)session.setTempoBpm(finalTempo);
         (void)segmenter.flush(completedNotes);
         appendCompletedNotes(session, completedNotes);
         PreRecordSessionResult completed;
