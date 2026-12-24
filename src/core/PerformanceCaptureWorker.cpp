@@ -83,12 +83,15 @@ bool PerformanceCaptureWorker::requestCapture(bool enabled) noexcept {
         failed_.store(true, std::memory_order_release);
         return false;
     }
-    commands_[write % kCommandCapacity] = enabled ? 1u : 0u;
-    commandWrite_.store(write + 1u, std::memory_order_release);
-    desiredCapture_.store(enabled, std::memory_order_release);
+    // Publish the requested state before making the command visible to the
+    // worker. This prevents a fast consumer from observing stale desiredCapture_
+    // and overwriting a newer Starting/Stopping state after it handles the command.
+    desiredCapture_.store(enabled, std::memory_order_relaxed);
     state_.store(enabled ? PerformanceCaptureWorkerState::Starting
                          : PerformanceCaptureWorkerState::Stopping,
                  std::memory_order_release);
+    commands_[write % kCommandCapacity] = enabled ? 1u : 0u;
+    commandWrite_.store(write + 1u, std::memory_order_release);
     return true;
 }
 
