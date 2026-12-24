@@ -27,6 +27,7 @@ public:
     bool start(const PreRecordSessionConfig& config, double sampleRate,
                std::string takeName = "HMS Take");
     [[nodiscard]] bool enqueue(const PerformanceEvent& event) noexcept;
+    bool setTempoBpm(double tempoBpm) noexcept;
     bool stop(PreRecordSessionResult& result);
 
     [[nodiscard]] PerformanceCaptureWorkerState state() const noexcept {
@@ -48,6 +49,7 @@ private:
     std::atomic<PerformanceCaptureWorkerState> state_{PerformanceCaptureWorkerState::Idle};
     std::atomic<std::uint32_t> producersInFlight_{0};
     std::atomic<bool> failed_{false};
+    std::atomic<double> requestedTempoBpm_{120.0};
     PreRecordSessionResult result_{};
 };
 
