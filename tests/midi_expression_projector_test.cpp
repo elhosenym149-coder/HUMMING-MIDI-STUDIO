@@ -176,6 +176,11 @@ int main() {
     if (!profileNote) return fail("octave-transposed note was not mapped to 73");
     if (!articulationMapped || !articulationReset)
         return fail("note articulation route or reset was not emitted");
+
+    InstrumentProfile noBendProfile = profile;
+    noBendProfile.supportsPitchBend = false;
+    if (MidiExpressionProjector::project(take, noBendProfile, midi, summary))
+        return fail("microtonal note was silently rounded for a no-bend instrument");
     std::cout << "MIDI expression projection test passed\n";
     return 0;
 }
