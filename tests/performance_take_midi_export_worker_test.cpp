@@ -101,6 +101,23 @@ int main() {
     assert(arrangementBytes[8] == 0 && arrangementBytes[9] == 1);
     assert(arrangementBytes[10] == 0 && arrangementBytes[11] == 3);
 
+    // Invalid generated lanes must fail on the worker and preserve an existing file.
+    {
+        std::ofstream sentinel(arrangementDestination, std::ios::binary | std::ios::trunc);
+        sentinel << "KEEP";
+    }
+    ArrangementTrack invalidLane;
+    assert(worker.startArrangement({invalidLane}, 48000.0, 110.0,
+        arrangementDestination));
+    assert(!worker.wait());
+    const auto invalidArrangement = worker.poll();
+    assert(invalidArrangement.state == MidiExportState::Failed);
+    assert(invalidArrangement.error == MidiExportError::EncodeFailed);
+    std::ifstream preservedInput(arrangementDestination, std::ios::binary);
+    const std::string preserved((std::istreambuf_iterator<char>(preservedInput)),
+        std::istreambuf_iterator<char>());
+    assert(preserved == "KEEP");
+
     auto invalid = makeTake();
     invalid.refinedTake.events.clear();
     assert(worker.start(std::move(invalid), destination));
