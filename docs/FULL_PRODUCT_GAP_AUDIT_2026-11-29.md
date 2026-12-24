@@ -60,3 +60,35 @@
 ## Execution order
 
 Build the shared production core first, then complete offline humming-to-editable-MIDI, then drawing-to-MIDI and arrangement generation, then unify those paths with live VST3/standalone, then host QA and packaging. Keep the current VST3 slice as an adapter/prototype until it consumes the shared production core.
+
+
+---
+
+## Addendum — current implementation and universal scope (2026-12-25)
+
+This audit's baseline is historical and must not be read as the current branch state. The VST3 work since the original audit has added a live monophonic audio-to-MIDI path, maqam/tonic controls, MIDI note/pitch-bend output, capture/take workflow, lead-only SMF export, a VSTGUI editor bridge, a Windows virtual MIDI bridge and an early offline role-based arrangement engine.
+
+### Corrected current boundaries
+
+| Area | Current state on the development branch | What is still not proven/implemented |
+|---|---|---|
+| Live audio-to-MIDI | Monophonic pitch tracking and MIDI note/pitch-bend output exist in the VST3 path. | Accuracy on real human humming/singing corpus, polyphonic recognition, broad instrument recognition and DAW end-to-end reception. |
+| Maqam/tonic | Selector and interpretation foundations exist. | Full maqam-aware correction quality across all quarter tones/modulations and measured user recordings. |
+| Capture and Takes | Worker-based capture, take list/refresh and export bridge exist in source. | Real host capture/export smoke test on the user's DAW and Windows package. |
+| MIDI export | Lead-only SMF Type 1 export exists. | Multi-track take export with generated arrangement parts. |
+| Arrangement | Early offline engine can render explicit harmony segments, bass roots, chordal/arpeggio roles and independent rhythm-pattern percussion. | Harmony inference, maqam-aware voicing, style-aware bass/guitar/drums and production-quality arrangement. |
+| Instrument profiles | Initial 44 selector/profile templates and an extensible catalog foundation exist. | Instrument-specific recognition, technique detectors, polyphonic engines and global catalog coverage. |
+| VSTGUI | Editor descriptor/resources and controls exist in the bundle path. | Actual opening/interaction in Cubase AI 16, FL Studio and Ableton Live Lite. |
+| CI | Ubuntu build/native tests/VSTGUI descriptor/offline pitch tests passed on run 51676130291. | Windows result for the current head remains pending/in progress in the last inspected snapshot; do not infer it from an earlier run. |
+
+### Universal instrument requirement
+
+The long-term target is all musical instruments and traditions worldwide, including regional/traditional, orchestral, plucked, bowed, keyboard, wind, brass, percussion, electronic, sampled, synthesized, hybrid, historical, contemporary and user-defined instruments. The registry is open-ended and the starter 44 entries are not exhaustive.
+
+Support is capability-specific: identification, monophonic/polyphonic transcription, range/tuning, articulation, ornaments, expression, MIDI mapping, arrangement behavior and named-library playback each require independent evidence. No selector entry is evidence of a working detector.
+
+### First experimental release gate
+
+The first build for user testing is intentionally limited to the capabilities actually implemented and passing platform CI. It must be labelled experimental. Before calling it ready, confirm Windows CI and inspect the exact artifact; then test editor opening, live MIDI reception, capture and lead-only export in at least one real DAW. A build artifact is not a host-verified product.
+
+The earlier audit table and its original "no integrated production engine" statements describe the 2026-11-29 baseline only; use this addendum for the later branch state.
