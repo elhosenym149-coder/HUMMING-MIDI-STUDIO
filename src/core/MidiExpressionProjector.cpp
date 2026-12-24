@@ -44,7 +44,7 @@ bool MidiExpressionProjector::project(
 
     std::vector<MidiProjectionEvent> projected;
     projected.reserve(take.events.size() * 2);
-    struct NoteSpan { std::int64_t start; std::int64_t end; int note; std::uint16_t staticBend; };
+    struct NoteSpan { std::int64_t start; std::int64_t end; int note; std::uint16_t staticBend; double confidence; };
     std::vector<NoteSpan> notes;
     notes.reserve(take.events.size());
 
@@ -58,27 +58,7 @@ bool MidiExpressionProjector::project(
             const auto end = event.samplePosition + std::max<std::int64_t>(1, duration);
             const auto staticBend = bendValue(event.pitchCents, note,
                 cfg.pitchBendRangeSemitones);
-            notes.push_back({event.samplePosition, end, note, staticBend});
-            // A note's own pitch may already be microtonal (e.g. a quarter-tone
-            // harmony tone). Emit its static bend before NoteOn and reset after
-            // NoteOff; pitch-frame events can then add expressive movement.
-            if (staticBend != 8192) {
-                projected.push_back({MidiProjectionKind::PitchBend,
-                    event.samplePosition, cfg.channel, 0, staticBend, event.confidence});
-                const bool sameBendContinues = std::any_of(
-                    notes.begin(), notes.end(), [&](const NoteSpan& active) {
-                        return active.staticBend == staticBend &&
-                            active.start < end && active.end > end;
-                    });
-                // Do not reset a shared channel bend while another overlapping
-                // note still depends on that same bend value.
-                if (!sameBendContinues) {
-                    projected.push_back({MidiProjectionKind::PitchBend, end,
-                        cfg.channel, 0, 8192, event.confidence});
-                    ++summary.pitchBends;
-                }
-                ++summary.pitchBends;
-            }
+            notes.push_back({event.samplePosition, end, note, staticBend, event.confidence});
             projected.push_back({MidiProjectionKind::NoteOn, event.samplePosition,
                 cfg.channel, static_cast<std::uint8_t>(note),
                 static_cast<std::uint16_t>(event.velocity == 0 ? cfg.velocity : event.velocity),
@@ -97,6 +77,25 @@ bool MidiExpressionProjector::project(
                                  notes[j].start < notes[i].end;
             if (overlap && notes[i].staticBend != notes[j].staticBend) return false;
         }
+    }
+
+    // Emit static note bends only after collecting every note span, so reset
+    // decisions account for notes that begin later but overlap the current one.
+    for (const auto& note : notes) {
+        if (note.staticBend == 8192) continue;
+        projected.push_back({MidiProjectionKind::PitchBend, note.start,
+            cfg.channel, 0, note.staticBend, note.confidence});
+        const bool sameBendContinues = std::any_of(
+            notes.begin(), notes.end(), [&](const NoteSpan& active) {
+                return active.staticBend == note.staticBend &&
+                    active.start < note.end && active.end > note.end;
+            });
+        if (!sameBendContinues) {
+            projected.push_back({MidiProjectionKind::PitchBend, note.end,
+                cfg.channel, 0, 8192, note.confidence});
+            ++summary.pitchBends;
+        }
+        ++summary.pitchBends;
     }
 
     for (const auto& event : take.events) {
