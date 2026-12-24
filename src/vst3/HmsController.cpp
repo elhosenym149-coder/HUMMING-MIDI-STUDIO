@@ -369,6 +369,7 @@ Steinberg::tresult PLUGIN_API HmsController::notify(Steinberg::Vst::IMessage* me
         }
         if (refreshedNames != takeNames_) {
             parameter->clear();
+            // UString128 is Steinberg's fixed UTF-16 buffer; StringListParameter consumes VST TChar strings.
             Steinberg::UString128 placeholder{};
             Steinberg::UString(placeholder, 128).fromAscii("Refresh to load takes");
             parameter->appendString(placeholder);
