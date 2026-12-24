@@ -364,6 +364,8 @@ Steinberg::tresult PLUGIN_API HmsController::notify(Steinberg::Vst::IMessage* me
             parameter->appendString(label);
             takeNames_.push_back(std::move(name));
         }
+        if (componentHandler != nullptr)
+            (void)componentHandler->restartComponent(Steinberg::Vst::kParamValuesChanged);
         return Steinberg::kResultOk;
     }
 
