@@ -43,7 +43,9 @@
       <view back-color="Field" class="COptionMenu" control-tag="Performance Input" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="TARGET INSTRUMENT" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Target Instrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
-      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="302, 101" size="250, 30" style-no-frame="true" title="Target profiles map MIDI range and expression support; sounds load in your DAW." transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 101" size="250, 18" style-no-frame="true" title="TEMPO  /  20–300 BPM" transparent="true"/>
+      <view class="CSlider" control-tag="Manual Tempo" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 123" size="250, 20" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Host Tempo Sync" font="Small" font-color="Teal" frame-color="Line" frame-width="1" origin="302, 149" size="250, 22" title="FOLLOW DAW TEMPO" transparent="false"/>
       <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 140" size="250, 30" transparent="false"/>
       <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 175" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
       <view back-color="Field" class="COptionMenu" control-tag="Note Stability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
@@ -87,5 +89,7 @@
     <control-tag name="Virtual MIDI Keyboard" tag="1011"/>
     <control-tag name="Virtual MIDI Status" tag="1012"/>
     <control-tag name="Capture Take" tag="1013"/>
+    <control-tag name="Manual Tempo" tag="1014"/>
+    <control-tag name="Host Tempo Sync" tag="1015"/>
   </control-tags>
 </vstgui-ui-description>
