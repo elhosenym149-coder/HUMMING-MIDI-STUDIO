@@ -61,6 +61,7 @@ private:
     std::atomic<std::uint32_t> producersInFlight_{0};
     std::atomic<bool> failed_{false};
     std::atomic<bool> shutdownRequested_{false};
+    std::atomic<bool> serviceRunning_{false};
     std::atomic<bool> desiredCapture_{false};
     std::atomic<double> requestedTempoBpm_{120.0};
     std::array<std::uint8_t, kCommandCapacity> commands_{};
