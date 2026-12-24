@@ -401,7 +401,6 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
                 event.confidence = 1.0;
                 event.velocity = static_cast<std::uint8_t>(hit.velocity);
                 event.channel = static_cast<std::uint8_t>(midiChannel_);
-                event.velocity = static_cast<std::uint8_t>(midiVelocity_);
                 (void)captureWorker_.enqueue(event);
             }
             percussionNoteSamplesRemaining_ = std::max(1, static_cast<int>(sampleRateHz_ * 0.06));
@@ -419,6 +418,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
             event.confidence = 0.0;
             event.rms = pitch.rms;
             event.channel = static_cast<std::uint8_t>(midiChannel_);
+            event.velocity = static_cast<std::uint8_t>(midiVelocity_);
             (void)captureWorker_.enqueue(event);
         }
         candidateNote_ = -1;
