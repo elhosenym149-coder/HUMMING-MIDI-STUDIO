@@ -146,6 +146,8 @@ int main() {
     assert(firstSnapshot.front().rawTake.name == "Multi take");
     assert(firstSnapshot.front().config.tempoBpm == 110.0);
 
+    // Settings changed while the service is idle must affect only the next Take.
+    multiTakeWorker.setNextTakeOptions(5, 7, 2, 2, 26, 4);
     assert(multiTakeWorker.setTempoBpm(98.0));
     assert(multiTakeWorker.requestCapture(true));
     for (int i = 0; i < 1000 &&
@@ -165,6 +167,16 @@ int main() {
     assert(secondSnapshot[0].rawTake.name == "Multi take");
     assert(secondSnapshot[1].rawTake.name == "Multi take 2");
     assert(secondSnapshot[1].config.tempoBpm == 98.0);
+    assert(secondSnapshot[1].config.maqamIndex == 5);
+    assert(secondSnapshot[1].config.tonic == 7);
+    assert(secondSnapshot[1].config.correctionMode == PitchCorrectionMode::Strict);
+    assert(secondSnapshot[1].config.performanceSource == PerformanceSource::InstrumentSolo);
+    assert(secondSnapshot[1].config.instruments.size() == 1);
+    assert(secondSnapshot[1].config.instruments.front().id == "oud");
+    assert(secondSnapshot[1].config.instruments.front().midiChannel == 4);
+    assert(secondSnapshot[0].config.maqamIndex == 1);
+    assert(secondSnapshot[0].config.tonic == 2);
+    assert(secondSnapshot[0].config.instruments.front().midiChannel == 0);
 
     PreRecordSessionResult finalTake;
     assert(multiTakeWorker.stop(finalTake));
