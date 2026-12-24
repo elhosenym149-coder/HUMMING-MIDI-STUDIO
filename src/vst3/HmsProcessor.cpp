@@ -78,6 +78,86 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setupProcessing(Steinberg::Vst::Proc
     return result;
 }
 
+
+Steinberg::tresult PLUGIN_API HmsProcessor::notify(Steinberg::Vst::IMessage* message) {
+    if (message == nullptr || message->getMessageID() == nullptr)
+        return Steinberg::kInvalidArgument;
+    const char* id = message->getMessageID();
+    auto* attributes = message->getAttributes();
+    if (attributes == nullptr) return Steinberg::kResultFalse;
+
+    auto sendStatus = [this](hms::core::MidiExportSnapshot snapshot) {
+        auto* reply = allocateMessage();
+        if (reply == nullptr) return;
+        reply->setMessageID("HMS_EXPORT_STATUS");
+        if (auto* data = reply->getAttributes()) {
+            (void)data->setInt("state", static_cast<Steinberg::int64>(snapshot.state));
+            (void)data->setInt("error", static_cast<Steinberg::int64>(snapshot.error));
+            (void)data->setInt("notes", static_cast<Steinberg::int64>(snapshot.summary.notes));
+            (void)data->setInt("tracks", static_cast<Steinberg::int64>(snapshot.summary.tracks));
+        }
+        (void)sendMessage(reply);
+        reply->release();
+    };
+
+    if (std::strcmp(id, "HMS_TAKE_LIST_REQUEST") == 0) {
+        // This is a VST connection-point/UI-thread callback, not the audio thread.
+        const auto takes = capturedTakesSnapshot();
+        auto* reply = allocateMessage();
+        if (reply == nullptr) return Steinberg::kResultFalse;
+        reply->setMessageID("HMS_TAKE_LIST");
+        if (auto* data = reply->getAttributes()) {
+            (void)data->setInt("count", static_cast<Steinberg::int64>(takes.size()));
+            for (std::size_t i = 0; i < takes.size(); ++i) {
+                const auto& name = takes[i].refinedTake.name;
+                const std::string fallback = "HMS Take " + std::to_string(i + 1);
+                const auto& safeName = name.empty() ? fallback : name;
+                const auto key = "take" + std::to_string(i);
+                (void)data->setBinary(key.c_str(), safeName.data(),
+                    static_cast<Steinberg::uint32>(safeName.size()));
+            }
+        }
+        (void)sendMessage(reply);
+        reply->release();
+        return Steinberg::kResultOk;
+    }
+
+    if (std::strcmp(id, "HMS_EXPORT_REQUEST") == 0) {
+        Steinberg::int64 selected = -1;
+        const void* pathBytes = nullptr;
+        Steinberg::uint32 pathSize = 0;
+        if (attributes->getInt("take", selected) != Steinberg::kResultTrue ||
+            selected < 0 ||
+            attributes->getBinary("path", pathBytes, pathSize) != Steinberg::kResultTrue ||
+            pathBytes == nullptr || pathSize == 0) {
+            sendStatus({hms::core::MidiExportState::Failed,
+                        hms::core::MidiExportError::InvalidRequest, {}});
+            return Steinberg::kInvalidArgument;
+        }
+        auto takes = capturedTakesSnapshot();
+        if (static_cast<std::size_t>(selected) >= takes.size()) {
+            sendStatus({hms::core::MidiExportState::Failed,
+                        hms::core::MidiExportError::InvalidRequest, {}});
+            return Steinberg::kInvalidArgument;
+        }
+        const auto* begin = static_cast<const char*>(pathBytes);
+        const auto destination = std::filesystem::u8path(begin, begin + pathSize);
+        const bool started = midiExportWorker_.start(
+            std::move(takes[static_cast<std::size_t>(selected)]), destination);
+        sendStatus(started ? midiExportWorker_.poll()
+                           : hms::core::MidiExportSnapshot{
+                               hms::core::MidiExportState::Failed,
+                               hms::core::MidiExportError::WorkerException, {}});
+        return started ? Steinberg::kResultOk : Steinberg::kResultFalse;
+    }
+
+    if (std::strcmp(id, "HMS_EXPORT_STATUS_REQUEST") == 0) {
+        sendStatus(midiExportWorker_.poll());
+        return Steinberg::kResultOk;
+    }
+    return Steinberg::kResultFalse;
+}
+
 Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
     resetTracker();
     lastReportedVirtualMidiStatus_ = -1;
