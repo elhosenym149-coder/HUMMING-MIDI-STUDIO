@@ -1,0 +1,71 @@
+#include "core/PerformanceTakeMidiExportWorker.h"
+
+#include <cassert>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <thread>
+#include <vector>
+
+using namespace hms::core;
+
+static PreRecordSessionResult makeTake() {
+    PreRecordSessionResult take;
+    take.config.tempoBpm = 110.0;
+    InstrumentProfile oud;
+    oud.id = "oud-lead";
+    oud.displayName = "Oud Lead";
+    oud.lowestMidiNote = 24;
+    oud.highestMidiNote = 100;
+    oud.midiChannel = 2;
+    oud.pitchBendRangeSemitones = 2;
+    take.config.instruments.push_back(oud);
+    take.refinedTake.name = "Worker Export";
+    take.refinedTake.sampleRate = 48000.0;
+    PerformanceEvent note;
+    note.kind = EventKind::Note;
+    note.samplePosition = 0;
+    note.durationSamples = 24000;
+    note.pitchCents = 6050.0;
+    note.velocity = 96;
+    note.confidence = 0.98;
+    assert(take.refinedTake.append(note));
+    return take;
+}
+
+int main() {
+    const auto dir = std::filesystem::temp_directory_path();
+    const auto destination = dir / "hms-async-export-test.mid";
+    std::error_code ignored;
+    std::filesystem::remove(destination, ignored);
+
+    PerformanceTakeMidiExportWorker worker;
+    assert(worker.start(makeTake(), destination));
+    assert(!worker.start(makeTake(), destination));
+    const auto result = worker.wait();
+    assert(result);
+    const auto snapshot = worker.poll();
+    assert(snapshot.state == MidiExportState::Succeeded);
+    assert(snapshot.error == MidiExportError::None);
+    assert(snapshot.summary.notes == 1);
+    assert(snapshot.summary.tracks == 2);
+
+    std::ifstream input(destination, std::ios::binary);
+    const std::vector<unsigned char> bytes(
+        (std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    assert(bytes.size() > 40);
+    assert(bytes[0] == 'M' && bytes[1] == 'T' && bytes[2] == 'h' && bytes[3] == 'd');
+
+    auto invalid = makeTake();
+    invalid.refinedTake.events.clear();
+    assert(worker.start(std::move(invalid), destination));
+    assert(!worker.wait());
+    const auto failed = worker.poll();
+    assert(failed.state == MidiExportState::Failed);
+    assert(failed.error == MidiExportError::EncodeFailed);
+
+    std::filesystem::remove(destination, ignored);
+    assert(!worker.start(makeTake(), {}));
+    return 0;
+}
