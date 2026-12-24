@@ -82,6 +82,7 @@ int main() {
     TrackPlan harmonicBass; harmonicBass.role = TrackRole::Bass;
     harmonicBass.instrument = profile("harmonic-bass", 28, 55, 1);
     harmonicBass.harmony = {cMajor, fMajor};
+    harmonicBass.bassOctaveOffset = -12;
     TrackPlan piano; piano.role = TrackRole::Chordal;
     piano.instrument = profile("piano", 48, 88, 2);
     piano.harmony = {cMajor, fMajor};
