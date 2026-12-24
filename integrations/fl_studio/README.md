@@ -4,6 +4,20 @@
 
 The Windows setup can optionally install the FL Studio bridge and Piano Roll continuation script into the default FL Studio user-data folders. Leave the “FL Studio integration” task checked during setup if you want both scripts installed. If your FL Studio user-data folder was moved in FL Studio settings, install the scripts manually into that custom location using the paths below.
 
+## Live MIDI input from HMS (Windows)
+
+HMS includes a Windows MIDI output path that sends live note events to a MIDI output endpoint named exactly `HMS Virtual MIDI`. HMS does not create this endpoint itself.
+
+1. Install a virtual MIDI port utility such as loopMIDI.
+2. Create one port named exactly `HMS Virtual MIDI`.
+3. In FL Studio open Options > MIDI Settings. Find the `HMS Virtual MIDI` input and enable it; assign a free input port if FL Studio requests one.
+4. Insert HMS Voice to MIDI as an effect on the Mixer track receiving the microphone or instrument audio.
+5. Enable `Virtual MIDI Keyboard` in HMS. Wait for its status to show `Connected`.
+6. Select the destination instrument channel in the Channel Rack and confirm that it receives notes from the HMS input. If the instrument does not receive notes automatically, configure its MIDI input/port routing in FL Studio.
+7. Test note-on/note-off first, then test pitch bend with the receiving instrument configured to the same bend range as HMS.
+
+The virtual-port route is separate from the VST3 event output bus. A connected status confirms that HMS opened the Windows MIDI endpoint; it does not prove that FL Studio routed the events to the intended generator. Actual FL Studio end-to-end routing is not yet host-verified.
+
 ## Arrangement inventory bridge (read-only)
 
 1. Copy `device_HMS_Bridge.py` into:
@@ -31,6 +45,7 @@ The importer subtracts 12 from standard MIDI pitch to match FL Studio's Piano Ro
 
 - The bridge exports observed Channel Rack and Mixer metadata. Destination keys are best-effort identifiers, not host-issued persistent IDs; duplicate channels can change identity if their ordering changes. It does not infer instruments from audio, read existing note contents, inspect proprietary sample-library patches, or identify every Playlist clip's generator.
 - The Piano Roll importer is an offline append path, not live MIDI streaming. It does not yet import pitch-bend curves or MPE; pitch_offset_tenths is a static fine offset only.
+- The virtual MIDI output currently uses Windows MIDI output endpoints and requires the external `HMS Virtual MIDI` port. The status indicator only confirms that the endpoint opened, not that a DAW instrument received the events.
 - Written against Image-Line's documented APIs; not yet run inside the user's FL Studio installation.
 
 ## Machine-readable contracts
