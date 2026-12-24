@@ -179,6 +179,17 @@ Steinberg::tresult PLUGIN_API HmsController::initialize(Steinberg::FUnknown* con
     captureEnabled->setNormalized(0.0);
     parameters.addParameter(captureEnabled);
 
+    parameters.addParameter(new Steinberg::Vst::RangeParameter(
+        STR16("Manual Tempo"), kManualTempoParameter, STR16("BPM"),
+        20.0, 300.0, 120.0, 280));
+
+    auto* hostTempoSync = new Steinberg::Vst::StringListParameter(
+        STR16("Host Tempo Sync"), kHostTempoSyncParameter);
+    hostTempoSync->appendString(STR16("Manual"));
+    hostTempoSync->appendString(STR16("Follow DAW"));
+    hostTempoSync->setNormalized(0.0);
+    parameters.addParameter(hostTempoSync);
+
     auto* virtualMidiStatus = new Steinberg::Vst::StringListParameter(
         STR16("Virtual MIDI Status"), kVirtualMidiStatusParameter);
     virtualMidiStatus->appendString(STR16("Off"));
