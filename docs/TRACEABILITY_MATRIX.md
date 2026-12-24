@@ -20,3 +20,23 @@
 
 ## Change rule
 When a requirement changes, update its acceptance evidence, module mapping, test references, and roadmap stage in the same change. When a module boundary changes, review all mapped requirements and downstream consumers.
+
+
+## Universal instrument and staged-release traceability (2026-12-25)
+
+| Requirement IDs | Current code / documents | Current state | Required verification / next work |
+|---|---|---|---|
+| HMS-REQ-060–062 | `config/instruments/instrument_profiles.json`, `src/core/InstrumentProfile.h`, `src/core/InstrumentProfileCatalog.h`, `docs/INSTRUMENT_ICON_CATALOG.md` | Starter taxonomy/profile templates and selector scaffold exist; global coverage and profile-specific engines are not implemented. | Expand versioned global registry; test aliases, custom profiles and per-capability status. |
+| HMS-REQ-063–066 | `src/dsp/PitchTracker.*`, `src/core/ExpressionExtractor.*`, `src/core/InstrumentProfile.h` | Monophonic live pitch path exists; broad instrument imitation, family-specific techniques and polyphonic support are not verified. | Family-specific annotated recordings, technique benchmarks, range/tuning and uncertainty tests. |
+| HMS-REQ-067 | `src/core/MultiInstrumentArrangementEngine.h`, `tests/multi_instrument_arrangement_test.cpp` | Early offline role engine supports explicit harmony segments, bass roots, chordal/arpeggio roles and rhythm-pattern percussion; no complete style-aware instrument arrangement. | Add independent musical generators, maqam-aware harmony, voicing, groove, guitar articulation and musical review. |
+| HMS-REQ-068 | `src/core/PerformanceTakeMidiExporter.*`, `src/core/StandardMidiFileWriter.*` | Current take exporter is lead-only; no verified multi-track take export. | Implement named SMF Type 1 tracks and tests for notes, timing, tempo, expression and empty tracks. |
+| HMS-REQ-069 | `src/dsp/MaqamInterpreter.*`, `src/vst3/HmsProcessor.*` | Maqam/tonic controls and interpreter foundations exist; full pre-performance context constraints and accuracy need tests. | Preselect tempo/maqam/tonic fixtures and raw-versus-interpreted preservation tests. |
+| HMS-REQ-070 | `src/core/PerformanceQuantizer.*`, `tests/performance_quantizer_test.cpp` | Quantizer foundation and tests exist; preservation of expressive groove across real performances is not yet accepted. | Add swing/rubato/ornament annotated fixtures and comparative preservation metrics. |
+| HMS-REQ-071 | `src/bridge/VirtualMidiOutput.*`, `src/bridge/VirtualMidiWorker.*`, VST3 event output | MIDI output/virtual endpoint foundation exists; real DAW keyboard-like reception is not host-verified. | End-to-end Cubase AI 16, FL Studio and Ableton Live Lite tests, including note-off/recovery. |
+| HMS-REQ-072–073 | Core event model, instrument profiles, host adapter registry | Architecture intent exists; universal extension and separate mixed-audio/source-separation capabilities remain planned. | Contract tests and independent capability benchmarks; never infer polyphonic/mixed-source support from monophonic tracking. |
+
+### First experimental release evidence boundary
+- Ubuntu job in CI run `51676130291` completed build, native tests, VSTGUI descriptor validation, offline pitch tests and VST3 bundle upload successfully for commit `705acd9319c36c3c9ee5ed7e9f1fa69928948b8d`.
+- The Windows job for that run was cancelled after subsequent documentation commits triggered newer workflow activity; it is not a Windows pass.
+- CI evidence does not establish that the plugin editor opens in the user's DAW, that a DAW receives MIDI, or that instrument-specific recognition works.
+- The first test build is limited to the implemented live monophonic voice-to-MIDI path and only those capture/export/route functions that pass current CI and later host tests.
