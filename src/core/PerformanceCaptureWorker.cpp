@@ -1,5 +1,6 @@
 #include "core/PerformanceCaptureWorker.h"
 #include "core/NoteSegmenter.h"
+#include "core/InstrumentProfileCatalog.h"
 
 #include <chrono>
 #include <cmath>
@@ -109,6 +110,21 @@ bool PerformanceCaptureWorker::setTempoBpm(double tempoBpm) noexcept {
     return true;
 }
 
+void PerformanceCaptureWorker::setNextTakeOptions(
+    int maqamIndex, int tonic, int correctionMode, int performanceSource,
+    int targetInstrument, int midiChannel) noexcept {
+    const auto maqam = static_cast<std::uint32_t>(std::clamp(maqamIndex, 0, 7));
+    const auto key = static_cast<std::uint32_t>(std::clamp(tonic, 0, 11));
+    const auto correction = static_cast<std::uint32_t>(std::clamp(correctionMode, 0, 2));
+    const auto source = static_cast<std::uint32_t>(std::clamp(performanceSource, 0, 4));
+    const auto target = static_cast<std::uint32_t>(std::clamp(targetInstrument, 0, 43));
+    const auto channel = static_cast<std::uint32_t>(std::clamp(midiChannel, 0, 15));
+    const std::uint32_t packed = maqam | (key << 3) | (correction << 7) |
+        (source << 9) | (target << 12) | (channel << 18);
+    pendingTakeOptions_.store(packed, std::memory_order_relaxed);
+    hasPendingTakeOptions_.store(true, std::memory_order_release);
+}
+
 bool PerformanceCaptureWorker::popCommand(bool& capture) noexcept {
     const auto read = commandRead_.load(std::memory_order_relaxed);
     const auto write = commandWrite_.load(std::memory_order_acquire);
@@ -145,12 +161,27 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
         bool sessionActive = false;
         std::uint32_t takeNumber = 0;
         double appliedTempoBpm = config.tempoBpm;
+        const auto instrumentCatalog = InstrumentProfileCatalog::builtIn();
 
         auto beginTake = [&]() {
             queue_.reset();
             const double tempo = requestedTempoBpm_.load(std::memory_order_acquire);
             config.tempoBpm = tempo;
             config.quantize.tempoBpm = tempo;
+            if (hasPendingTakeOptions_.load(std::memory_order_acquire)) {
+                const auto packed = pendingTakeOptions_.load(std::memory_order_relaxed);
+                config.maqamIndex = static_cast<int>(packed & 0x7u);
+                config.tonic = static_cast<int>((packed >> 3) & 0xFu);
+                config.correctionMode = static_cast<PitchCorrectionMode>((packed >> 7) & 0x3u);
+                config.performanceSource = static_cast<PerformanceSource>((packed >> 9) & 0x7u);
+                const int target = static_cast<int>((packed >> 12) & 0x3Fu);
+                const auto channel = static_cast<std::uint8_t>((packed >> 18) & 0xFu);
+                if (!config.instruments.empty()) {
+                    if (target >= 2 && static_cast<std::size_t>(target - 2) < instrumentCatalog.size())
+                        config.instruments.front() = instrumentCatalog[static_cast<std::size_t>(target - 2)];
+                    config.instruments.front().midiChannel = channel;
+                }
+            }
             const std::string name = takeNumber == 0 ? takeName
                 : takeName + " " + std::to_string(takeNumber + 1);
             if (!session.prepare(config, sampleRate, name) || !session.start())
