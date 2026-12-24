@@ -55,6 +55,7 @@ bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
         failed_.store(true, std::memory_order_release);
         return false;
     }
+    serviceRunning_.store(true, std::memory_order_release);
     return true;
 }
 
@@ -72,7 +73,8 @@ bool PerformanceCaptureWorker::enqueue(const PerformanceEvent& event) noexcept {
 }
 
 bool PerformanceCaptureWorker::requestCapture(bool enabled) noexcept {
-    if (!thread_.joinable() || shutdownRequested_.load(std::memory_order_acquire))
+    if (!serviceRunning_.load(std::memory_order_acquire) ||
+        shutdownRequested_.load(std::memory_order_acquire))
         return false;
     if (desiredCapture_.load(std::memory_order_acquire) == enabled) return true;
     const auto write = commandWrite_.load(std::memory_order_relaxed);
@@ -114,6 +116,7 @@ bool PerformanceCaptureWorker::stop(PreRecordSessionResult& result) {
     while (producersInFlight_.load(std::memory_order_acquire) != 0)
         std::this_thread::yield();
     thread_.join();
+    serviceRunning_.store(false, std::memory_order_release);
     if (state_.load(std::memory_order_acquire) != PerformanceCaptureWorkerState::Finished ||
         failed_.load(std::memory_order_acquire) || completedTakes_.empty()) return false;
     result = result_;
