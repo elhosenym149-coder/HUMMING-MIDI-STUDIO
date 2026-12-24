@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "ticks_per_quarter": 960,
+  "notes": [
+    {
+      "pitch": 60,
+      "start_ticks": 0,
+      "duration_ticks": 480,
+      "velocity": 92,
+      "pan": 0.5,
+      "color": 0,
+      "pitch_offset_tenths": 0,
+      "slide": false,
+      "portamento": false
+    },
+    {
+      "pitch": 64,
+      "start_ticks": 480,
+      "duration_ticks": 480,
+      "velocity": 86,
+      "pan": 0.5,
+      "color": 0,
+      "pitch_offset_tenths": 0,
+      "slide": false,
+      "portamento": false
+    }
+  ]
+}

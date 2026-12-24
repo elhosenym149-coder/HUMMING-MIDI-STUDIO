@@ -4,7 +4,20 @@
 
 HMS is an independent research and engineering project for converting human humming, vocal performance, and visual musical gestures into expressive, editable MIDI.
 
- > **Current status: Experimental offline WAV-to-pitch-to-note-hypothesis-to-MIDI research pipeline.** The mainline Python UMEM draft validator, C++ UMEM extension-graph hardening, and microtonal synthetic validation have passed Windows/Ubuntu CI. A separate open draft PR (#12) is testing legato-aware note segmentation; its first run exposed over-segmentation (3 hypotheses instead of 2), and a guard against unstable short pitch segments is under re-test. No production audio engine, real-humming accuracy, latency measurement, production MIDI export, or DAW verification is claimed.
+ > **Current status: Draft PR #14 contains the limited live VST3 slice. CI status is commit-specific; consult the latest workflow run before treating either platform as verified.** Both platforms pass the Steinberg VST3 Validator (47/47) and all six native tests. The plugin accepts mono voice audio, passes the audio through unchanged, and emits live MIDI notes plus continuous pitch bend for glides and quarter tones. It includes eight maqam choices, tonic selection, Raw / Expressive / Strict interpretation, gate, pitch-bend range, MIDI channel, velocity, note stability, bypass, a Windows VSTGUI editor, and saved controller/processor state. FL Studio discovery/routing, real-humming accuracy, and measured end-to-end latency remain unverified. A read-only VST3 metadata scanner discovers public bundle descriptors without loading plug-in binaries; it does not inspect presets or Kontakt library internals.
+
+## Build the native VST3
+
+The default CMake build now includes the VST3 plug-in and fetches the pinned Steinberg VST3 SDK on first configure (internet is required once).
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --config Release --parallel
+
+To build only the non-plugin research/tests without downloading the VST3 SDK:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
+
+The current live plug-in target is hms_voice_to_midi.vst3. It accepts mono audio, preserves it at the output, and emits MIDI note events plus pitch bend. Maqam, tonic, interpretation, gate threshold, pitch-bend range, MIDI channel, velocity, note stability, and MIDI bypass are exposed as VST3 parameters. The receiving instrument must honor MIDI RPN 0 / pitch bend for microtonal output. A first-pass Performance Input and Target Instrument selector (44 instrument/role entries with pictograms) is now present as a saved VST parameter/UI scaffold; it is not yet connected to instrument-aware DSP or arrangement scanning. Windows build: [Open latest VST3 workflow and download the Windows artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). Linux build: [Open latest VST3 workflow and download the Linux artifact](https://github.com/elhosenym149-coder/HUMMING-MIDI-STUDIO/actions/workflows/vst3-build.yml). These are CI artifacts, not a tagged production release.
 
 ## Project identity
 - Repository: elhosenym149-coder/HUMMING-MIDI-STUDIO
@@ -31,6 +44,15 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - No cross-project code or dependency transfer without explicit review and approval.
 
 ## Documentation
+ - [Offline Pitch-to-Hypothesis Pipeline](docs/OFFLINE_PITCH_TO_HYPOTHESES_PIPELINE.md)
+- [UI Design System](docs/UI_DESIGN_SYSTEM.md)
+- [Product UI Design Specification](docs/UI_PRODUCT_DESIGN_SPEC.md)
+- [DAW & Plug-in Interoperability](docs/DAW_PLUGIN_INTEROPERABILITY.md)
+- [Host Adapter Registry](config/integrations/host_adapter_registry.json)
+- [VST3 Library Scanner](docs/VST3_LIBRARY_SCANNER.md)
+- [VST3 scanner implementation](tools/vst3_library_scanner.py)
+- [Windows VST3 Installation](docs/INSTALL_WINDOWS_VST3.md)
+- [Windows Virtual MIDI Keyboard Routing](docs/host-guides/Virtual-MIDI-Keyboard.txt)
 - [Project Charter](docs/PROJECT_CHARTER.md)
 - [Product Requirements](docs/REQUIREMENTS.md)
 - [Requirements Traceability](docs/TRACEABILITY_MATRIX.md)
@@ -43,6 +65,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Schema Validator Dependency Review](docs/SCHEMA_VALIDATOR_DEPENDENCIES.md)
 - [Engineering Loop Report — 2026-11-28](docs/ENGINEERING_LOOP_2026-11-28.md)
 - [Technology Assessment](docs/TECHNOLOGY_ASSESSMENT.md)
+- [ML Model Inventory & Integration](docs/ML_MODEL_INVENTORY_AND_INTEGRATION.md)
+- [Machine-Readable ML Model Registry](config/ml/model_registry.json)
 - [Evaluation Plan](docs/EVALUATION_PLAN.md)
 - [First Vertical Slice Plan](docs/VERTICAL_SLICE_PLAN.md)
 - [C++17 Toolchain Spike](docs/TOOLCHAIN_SPIKE.md)
@@ -54,7 +78,7 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Note Hypothesis Experiment](docs/NOTE_HYPOTHESIS_EXPERIMENT.md)
 - [MIDI Projection Experiment](docs/MIDI_PROJECTION_EXPERIMENT.md)
 - [Experimental Pipeline Report](docs/EXPERIMENTAL_PIPELINE_REPORT.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Intelligent Performer VST specification](docs/VST_INTELLIGENT_PERFORMER_SPEC.md)\n- [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)\n- [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)\n- [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)\n- [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
 - [Decision Log](docs/DECISION_LOG.md)
@@ -66,3 +90,17 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 A previously supplied prototype archive was inspected as a reference. It reportedly contains a JUCE/C++ prototype with YIN-style monophonic pitch tracking, basic MIDI output, a small fixed maqam set, interpretation modes, and pitch-bend configuration. Its documentation indicated build and DAW testing had not yet occurred. It is not accepted as the production architecture and its capabilities are not considered verified.
 
 This repository starts as a clean foundation. No MAI source code is included.
+
+
+## Intelligent Performer VST specification
+
+The expanded product/build specification is maintained in [docs/VST_INTELLIGENT_PERFORMER_SPEC.md](docs/VST_INTELLIGENT_PERFORMER_SPEC.md). It defines humming, singing, instrument imitation, percussion, maqam locking, instrument-aware reconstruction, candidate interpretations, DAW routing, library inspection, and phased acceptance gates. The specification is a target, not a claim that these capabilities are already implemented.
+
+
+## Universal instrument scope and first experimental release
+
+HMS's long-term target is support for **all musical instruments and instrument traditions worldwide**, including regional/traditional, orchestral, plucked, bowed, wind, brass, percussion, keyboard, electronic, sampled, hybrid and user-defined instruments. The instrument registry is extensible and has no fixed 44-instrument ceiling. Recognition, transcription, articulation, expression, arrangement and playback are separate capabilities; each must have its own evidence.
+
+The first experimental VST3 build is intentionally narrower: live monophonic audio-to-MIDI with maqam/tonic interpretation and pitch-bend output, plus only those capture/take/export/routing workflows that pass the current build and host tests. The 44 initial selector entries are UI/profile scaffolding, not 44 completed instrument engines. Current take export is lead-only; the offline arrangement engine is an early foundation, not a verified universal multi-track arranger.
+
+See [Universal instrument requirements](docs/REQUIREMENTS.md), [active staged roadmap](docs/ROADMAP.md), [project charter](docs/PROJECT_CHARTER.md), [instrument catalog](docs/INSTRUMENT_ICON_CATALOG.md), and [requirements traceability](docs/TRACEABILITY_MATRIX.md). Never treat CI success alone as real-DAW or instrument-recognition verification.

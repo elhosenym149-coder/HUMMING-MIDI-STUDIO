@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vstgui-ui-description version="1">
+  <colors>
+    <color name="Canvas" rgba="#10141BFF"/>
+    <color name="Panel" rgba="#171E28FF"/>
+    <color name="PanelRaised" rgba="#202A37FF"/>
+    <color name="Field" rgba="#111923FF"/>
+    <color name="Text" rgba="#F2F5F8FF"/>
+    <color name="Muted" rgba="#91A0B2FF"/>
+    <color name="Accent" rgba="#E8B45BFF"/>
+    <color name="AccentSoft" rgba="#59472AFF"/>
+    <color name="Teal" rgba="#58C7B5FF"/>
+    <color name="Line" rgba="#344151FF"/>
+  </colors>
+  <fonts>
+    <font name="Brand" font-name="Arial" size="19" bold="true"/>
+    <font name="Section" font-name="Arial" size="11" bold="true"/>
+    <font name="Body" font-name="Arial" size="12" bold="false"/>
+    <font name="Small" font-name="Arial" size="10" bold="false"/>
+    <font name="Value" font-name="Arial" size="12" bold="true"/>
+  </fonts>
+  <template background-color="Canvas" background-color-draw-style="filled" class="CViewContainer" mouse-enabled="true" name="view" origin="0, 0" size="620, 860" transparent="false">
+    <!-- Brand header -->
+    <view back-color="Canvas" class="CTextLabel" font="Brand" font-color="Accent" origin="24, 17" size="280, 30" style-no-frame="true" title="HMS  /  HUMMING MIDI STUDIO" transparent="true"/>
+    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Teal" origin="420, 23" size="176, 18" style-no-frame="true" text-alignment="right" title="●  LIVE VOICE ENGINE" transparent="true"/>
+    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="25, 50" size="570, 18" style-no-frame="true" title="VOICE PERFORMANCE  →  EXPRESSIVE MICROTONAL MIDI" transparent="true"/>
+    <view background-color="Line" background-color-draw-style="filled" class="CViewContainer" origin="24, 78" size="572, 1" transparent="false"/>
+
+    <!-- Maqam identity -->
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 94" size="580, 142" transparent="false">
+      <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="250, 18" style-no-frame="true" title="01   MAQAM &amp; TONIC" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 39" size="250, 16" style-no-frame="true" title="Choose the musical identity for interpretation" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 70" size="78, 20" style-no-frame="true" title="MAQAM" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Maqam" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 94" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 70" size="78, 20" style-no-frame="true" title="TONIC" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Tonic" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 94" size="250, 30" transparent="false"/>
+    </view>
+
+    <!-- Interpretation and capture -->
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 248" size="580, 238" transparent="false">
+      <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="300, 18" style-no-frame="true" title="02   PERFORMANCE &amp; CAPTURE" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="PERFORMANCE INPUT" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Performance Input" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="TARGET INSTRUMENT" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Target Instrument" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 101" size="250, 18" style-no-frame="true" title="TEMPO  /  20–300 BPM" transparent="true"/>
+      <view class="CSlider" control-tag="Manual Tempo" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 123" size="250, 20" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Host Tempo Sync" font="Small" font-color="Teal" frame-color="Line" frame-width="1" origin="302, 149" size="250, 22" title="FOLLOW DAW TEMPO" transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Interpretation" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 140" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 175" size="250, 18" style-no-frame="true" title="NOTE STABILITY" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Note Stability" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 198" size="250, 28" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Capture Take" font="Body" font-color="Accent" frame-color="Line" frame-width="1" origin="18, 198" size="250, 28" title="RECORD TAKE" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 175" size="250, 16" style-no-frame="true" title="Current engine: monophonic pitch tracking" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Small" font-color="Muted" origin="18, 113" size="250, 18" style-no-frame="true" title="INTERPRETATION MODE" transparent="true"/>
+    </view>
+
+    <!-- MIDI expression -->
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 500" size="580, 168" transparent="false">
+      <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 13" size="300, 18" style-no-frame="true" title="03   MIDI EXPRESSION" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 43" size="250, 18" style-no-frame="true" title="PITCH BEND RANGE" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Pitch Bend Range" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 67" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 43" size="250, 18" style-no-frame="true" title="MIDI CHANNEL" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="MIDI Channel" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="302, 67" size="250, 30" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="18, 111" size="250, 18" style-no-frame="true" title="VELOCITY" transparent="true"/>
+      <view class="CSlider" control-tag="MIDI Velocity" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Teal" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="18, 134" size="250, 18" transparent="false"/>
+      <view back-color="Panel" class="CTextLabel" control-tag="MIDI Velocity" font="Value" font-color="Teal" origin="230, 111" size="38, 18" style-no-frame="true" text-alignment="right" transparent="true"/>
+      <view back-color="Panel" class="CTextLabel" font="Body" font-color="Text" origin="302, 113" size="250, 18" style-no-frame="true" title="INPUT GATE" transparent="true"/>
+      <view class="CSlider" control-tag="Gate Threshold" draw-back="true" draw-frame="true" draw-value="true" draw-back-color="Line" draw-value-color="Accent" frame-color="Line" frame-width="1" mode="free click" orientation="horizontal" origin="302, 140" size="250, 20" transparent="false"/>
+    </view>
+
+    <!-- Completed takes and MIDI export -->
+    <view background-color="Panel" background-color-draw-style="filled" class="CViewContainer" origin="20, 680" size="580, 128" transparent="false">
+      <view back-color="Panel" class="CTextLabel" font="Section" font-color="Accent" origin="18, 10" size="300, 18" style-no-frame="true" title="04   TAKES &amp; MIDI EXPORT" transparent="true"/>
+      <view back-color="Field" class="COptionMenu" control-tag="Take Selection" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="18, 36" size="250, 28" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Refresh Takes" font="Small" font-color="Teal" frame-color="Line" frame-width="1" origin="302, 36" size="250, 28" title="REFRESH TAKE LIST" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Export Selected MIDI" font="Small" font-color="Accent" frame-color="Line" frame-width="1" origin="18, 78" size="250, 28" title="EXPORT SELECTED TAKE..." transparent="false"/>
+      <view back-color="Field" class="COptionMenu" control-tag="MIDI Export Status" font="Small" font-color="Text" frame-color="Line" frame-width="1" origin="302, 78" size="150, 28" transparent="false"/>
+      <view back-color="Panel" class="CCheckBox" control-tag="Check Export Status" font="Small" font-color="Teal" frame-color="Line" frame-width="1" origin="462, 78" size="90, 28" title="CHECK" transparent="false"/>
+    </view>
+
+    <!-- Footer / bypass -->
+    <view back-color="Canvas" class="CTextLabel" font="Small" font-color="Muted" origin="24, 817" size="250, 18" style-no-frame="true" title="MONOPHONIC  •  QUARTER-TONE PITCH BEND" transparent="true"/>
+    <view back-color="Canvas" class="CCheckBox" control-tag="Virtual MIDI Keyboard" font="Body" font-color="Teal" frame-color="Line" frame-width="1" origin="274, 814" size="154, 25" title="VIRTUAL MIDI OUT" transparent="false"/>
+    <view back-color="Canvas" class="CCheckBox" control-tag="Bypass" font="Body" font-color="Text" frame-color="Line" frame-width="1" origin="438, 814" size="158, 25" title="MIDI BYPASS" transparent="false"/>
+    <view back-color="Canvas" class="CTextLabel" control-tag="Virtual MIDI Status" font="Small" font-color="Teal" origin="24, 838" size="572, 15" style-no-frame="true" text-alignment="center" transparent="true"/>
+  </template>
+  <control-tags>
+    <control-tag name="Maqam" tag="1000"/>
+    <control-tag name="Tonic" tag="1001"/>
+    <control-tag name="Interpretation" tag="1002"/>
+    <control-tag name="Gate Threshold" tag="1003"/>
+    <control-tag name="Pitch Bend Range" tag="1004"/>
+    <control-tag name="Bypass" tag="1005"/>
+    <control-tag name="MIDI Channel" tag="1006"/>
+    <control-tag name="MIDI Velocity" tag="1007"/>
+    <control-tag name="Note Stability" tag="1008"/>
+    <control-tag name="Performance Input" tag="1009"/>
+    <control-tag name="Target Instrument" tag="1010"/>
+    <control-tag name="Virtual MIDI Keyboard" tag="1011"/>
+    <control-tag name="Virtual MIDI Status" tag="1012"/>
+    <control-tag name="Capture Take" tag="1013"/>
+    <control-tag name="Manual Tempo" tag="1014"/>
+    <control-tag name="Host Tempo Sync" tag="1015"/>
+    <control-tag name="Take Selection" tag="1016"/>
+    <control-tag name="Refresh Takes" tag="1017"/>
+    <control-tag name="Export Selected MIDI" tag="1018"/>
+    <control-tag name="MIDI Export Status" tag="1019"/>
+    <control-tag name="Check Export Status" tag="1020"/>
+  </control-tags>
+</vstgui-ui-description>

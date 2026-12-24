@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HMS VST3 Inventory",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scan_mode",
+    "roots_scanned",
+    "bundles",
+    "errors",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "scanner": {
+      "type": "string"
+    },
+    "scan_mode": {
+      "const": "read_only_metadata_only"
+    },
+    "roots_scanned": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bundles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "bundle_path",
+          "moduleinfo_path",
+          "name",
+          "classes",
+          "profile_match",
+          "profile_match_status",
+          "evidence_state",
+          "binary_loaded"
+        ],
+        "properties": {
+          "bundle_path": {
+            "type": "string"
+          },
+          "moduleinfo_path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "category"
+              ],
+              "properties": {
+                "class_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "vendor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "sub_categories": {
+                  "type": "array"
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "profile_match": {
+            "type": "null"
+          },
+          "profile_match_status": {
+            "const": "unknown_manual_mapping_required"
+          },
+          "evidence_state": {
+            "const": "discovered_public_metadata"
+          },
+          "binary_loaded": {
+            "const": false
+          }
+        }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "error"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "bundles_found",
+        "errors",
+        "profile_templates_loaded"
+      ],
+      "properties": {
+        "bundles_found": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profile_templates_loaded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}\n

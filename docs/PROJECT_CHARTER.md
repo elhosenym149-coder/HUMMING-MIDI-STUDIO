@@ -65,3 +65,25 @@ HMS transforms human vocal gestures, especially humming, and visual musical gest
 The project maintainer approves scope, architecture, dependency adoption, and releases. Changes must be assessed against the complete system, interfaces, data contracts, tests, and roadmap.
 
 Success is measured by reproducible transcription quality, expressive fidelity, maqam/microtonal correctness, stable live behavior, useful drawing interpretation, editable MIDI, and verified DAW workflows—not by feature labels alone.
+
+
+## Universal instrument scope and staged delivery (2026-12-25)
+
+**Long-term product scope:** HMS is intended to support musical performance across the world's instrument traditions, not only the initial selector list. The scope includes acoustic, electric, electronic, sampled and synthesized instruments; solo and ensemble variants; regional, folk, classical, contemporary and experimental instruments; and future user-defined instruments. The taxonomy is extensible and must not be treated as a closed list.
+
+Instrument families to cover include:
+- Voice and vocal ensembles.
+- Plucked strings (guitars, basses, oud, qanun, harp, zither, lute families and regional variants).
+- Bowed strings (violin-family instruments, regional bowed instruments and ensembles).
+- Keyboard and struck-pitch instruments (acoustic/electric piano, organ, celesta, harpsichord, mallet instruments and related traditions).
+- Woodwinds, flutes, reed instruments and regional breath instruments.
+- Brass and other lip-reed instruments.
+- Membranophones, idiophones, hand percussion, drum sets, orchestral percussion and regional percussion.
+- Electronic instruments, synthesizers, samplers, drum machines, controllers and hybrid instruments.
+- Instrument families and variants not yet catalogued; the registry must permit new entries without code redesign.
+
+**Instrument support is a capability ladder, not a checkbox.** Each instrument/profile must declare separately whether HMS supports detection, monophonic or polyphonic transcription, register/range, articulation/technique recognition, expression extraction, performance-to-MIDI mapping, arrangement generation and tested library/DAW playback. Unknown or unsupported dimensions remain explicit.
+
+**First experimental release:** deliver only the capabilities and instrument paths implemented in the current VST3 slice and verified by its build/tests. The current live path is mono audio input to monophonic pitch tracking and MIDI note/pitch-bend output with maqam/tonic controls. Instrument selectors/profile templates are intent/UI scaffolding, not proof of instrument recognition or instrument-specific reconstruction. The current offline arrangement engine is an early role-based foundation; current take exporter exports the captured lead only. Do not advertise universal instrument support in the first release.
+
+**Expansion policy:** after user testing of the first build, expand instrument families in measured phases using reviewed profiles, representative annotated recordings, technique-specific tests and real playback validation. Keep every family in the long-term requirements and roadmap while marking its implementation state honestly.

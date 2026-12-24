@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "product": "HUMMING MIDI STUDIO",
+  "evidence_states": [
+    "unknown",
+    "planned",
+    "prototype",
+    "host_observed",
+    "midi_verified",
+    "production_verified"
+  ],
+  "adapters": [
+    {
+      "id": "fl_studio",
+      "name": "FL Studio",
+      "edition_scope": "Supported editions subject to host test",
+      "adapter_type": "python_midi_scripting_plus_piano_roll_importer",
+      "status": "prototype",
+      "read": [
+        "Channel Rack channel names",
+        "exposed generator plugin names",
+        "Mixer assignments and names"
+      ],
+      "write": [
+        "append MIDI notes to currently open Piano Roll via offline script"
+      ],
+      "limitations": [
+        "not executed inside user's FL Studio installation",
+        "destination key is best-effort and not a host GUID",
+        "no live MIDI streaming from importer",
+        "does not read existing note contents or proprietary patch state"
+      ]
+    },
+    {
+      "id": "ableton_live_lite",
+      "name": "Ableton Live Lite",
+      "edition_scope": "Live Lite",
+      "adapter_type": "vst3_midi_and_standard_midi_file_interchange",
+      "status": "planned",
+      "read": [
+        "host-reported plug-in identity where exposed"
+      ],
+      "write": [
+        "MIDI file import",
+        "MIDI port output only after verification"
+      ],
+      "limitations": [
+        "Max for Live and Live Object Model are not assumed available",
+        "MIDI Remote scripts are not a general project inspection API",
+        "Live Lite-specific MIDI event routing must be tested"
+      ]
+    },
+    {
+      "id": "cubase_ai_16",
+      "name": "Cubase AI 16",
+      "edition_scope": "Cubase AI 16",
+      "adapter_type": "midi_track_routing_and_standard_midi_file_interchange",
+      "status": "planned",
+      "read": [
+        "host-reported plug-in identity and MIDI ports where exposed"
+      ],
+      "write": [
+        "MIDI track input/output routing",
+        "MIDI file import/export"
+      ],
+      "limitations": [
+        "MIDI Remote API is for controller surfaces, not arbitrary project introspection",
+        "project scanner capability not yet proven for this edition"
+      ]
+    },
+    {
+      "id": "kontakt_8",
+      "name": "Native Instruments Kontakt 8",
+      "edition_scope": "Kontakt 8 VST3 hosted by a supported DAW",
+      "adapter_type": "host_midi_destination_plus_optional_ksp_metadata_bridge",
+      "status": "planned",
+      "write": [
+        "standard MIDI notes",
+        "pitch bend and CC",
+        "keyswitch/articulation messages only when mapped"
+      ],
+      "limitations": [
+        "no universal external access to private NKI/NKX/NICNT/NKC internals",
+        "KSP metadata handshake is opt-in and author/library dependent",
+        "unknown keyswitches must never be guessed"
+      ]
+    },
+    {
+      "id": "generic_vst3",
+      "name": "Generic VST3 instruments",
+      "edition_scope": "VST3 plug-ins with public metadata or host inventory",
+      "adapter_type": "module_metadata_and_host_inventory_catalogue",
+      "status": "planned",
+      "read": [
+        "public plug-in identity and descriptors where present",
+        "host-reported parameters, buses, programs and routing where exposed"
+      ],
+      "write": [
+        "standard MIDI/event output supported by host and plug-in"
+      ],
+      "limitations": [
+        "a plug-in cannot enumerate peer plug-ins unless host API exposes them",
+        "metadata does not reveal hidden sample layers or proprietary articulations",
+        "VST2/proprietary formats require host inventory or manual profile"
+      ]
+    }
+  ]
+}

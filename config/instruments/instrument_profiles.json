@@ -1,0 +1,1512 @@
+{
+  "schema_version": "1.0.0",
+  "project": "HUMMING MIDI STUDIO",
+  "status": "draft_profile_templates_not_production_knowledge",
+  "description": "Machine-readable instrument profile templates aligned with the VST selector. Performance vocabulary is a target taxonomy; detection and MIDI mapping are not implemented or validated by this file.",
+  "profiles": [
+    {
+      "id": "auto",
+      "label": "🔎 Auto / infer role",
+      "icon": "🔎",
+      "family": "recognition",
+      "expected_behavior": "adaptive",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "ranked_hypotheses",
+        "confidence",
+        "alternatives"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "lead_voice",
+      "label": "🎤 Lead voice",
+      "icon": "🎤",
+      "family": "voice",
+      "expected_behavior": "monophonic_or_layered",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "pitch_curve",
+        "vibrato",
+        "portamento",
+        "syllable_onsets"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "acoustic_guitar",
+      "label": "🎸 Acoustic guitar",
+      "icon": "🎸",
+      "family": "plucked_strings",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "pick_attack",
+        "strum",
+        "palm_mute",
+        "slides",
+        "bends",
+        "hammer_on",
+        "pull_off",
+        "harmonics"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "electric_guitar",
+      "label": "🎸 Electric guitar",
+      "icon": "🎸",
+      "family": "plucked_strings",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "pick_attack",
+        "palm_mute",
+        "slides",
+        "bends",
+        "hammer_on",
+        "pull_off",
+        "vibrato",
+        "whammy"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "classical_guitar",
+      "label": "🎸 Classical / nylon guitar",
+      "icon": "🎸",
+      "family": "plucked_strings",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "finger_pluck",
+        "arpeggio",
+        "rasgueado",
+        "legato",
+        "slides",
+        "grace_notes"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "bass_guitar",
+      "label": "🎸 Bass guitar",
+      "icon": "🎸",
+      "family": "bass",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "fingerstyle",
+        "pick",
+        "slap",
+        "pop",
+        "slides",
+        "muting",
+        "repeated_notes"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "acoustic_bass",
+      "label": "🎸 Acoustic bass",
+      "icon": "🎸",
+      "family": "bass",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "fingerstyle",
+        "bow_if_supported",
+        "slides",
+        "muting"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "synth_bass",
+      "label": "🎛 Synth bass",
+      "icon": "🎛",
+      "family": "electronic",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "sustain",
+        "glide",
+        "filter_expression",
+        "envelope"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "piano",
+      "label": "🎹 Piano",
+      "icon": "🎹",
+      "family": "keys",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "chords",
+        "arpeggios",
+        "velocity",
+        "sustain",
+        "pedal_release"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "electric_piano",
+      "label": "🎹 Electric piano",
+      "icon": "🎹",
+      "family": "keys",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "chords",
+        "velocity",
+        "sustain",
+        "tremolo",
+        "release"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "organ",
+      "label": "🎹 Organ",
+      "icon": "🎹",
+      "family": "keys",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "chords",
+        "sustain",
+        "registration",
+        "layering"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "synthesizer",
+      "label": "🎛 Synthesizer",
+      "icon": "🎛",
+      "family": "electronic",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "glide",
+        "legato",
+        "modulation",
+        "filter_expression",
+        "layering"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "violin",
+      "label": "🎻 Violin",
+      "icon": "🎻",
+      "family": "bowed_strings",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "legato",
+        "staccato",
+        "spiccato",
+        "tremolo",
+        "vibrato",
+        "pizzicato",
+        "slides"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "viola",
+      "label": "🎻 Viola",
+      "icon": "🎻",
+      "family": "bowed_strings",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "legato",
+        "staccato",
+        "spiccato",
+        "tremolo",
+        "vibrato",
+        "pizzicato"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "cello",
+      "label": "🎻 Cello",
+      "icon": "🎻",
+      "family": "bowed_strings",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "legato",
+        "staccato",
+        "spiccato",
+        "tremolo",
+        "vibrato",
+        "pizzicato",
+        "slides"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "double_bass",
+      "label": "🎻 Double bass",
+      "icon": "🎻",
+      "family": "bowed_strings",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "arco",
+        "pizzicato",
+        "slides",
+        "vibrato"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "string_section",
+      "label": "🎻 String section",
+      "icon": "🎻",
+      "family": "orchestral_strings",
+      "expected_behavior": "section_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "legato",
+        "staccato",
+        "tremolo",
+        "pizzicato",
+        "sustain",
+        "section_divisi"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "flute_piccolo",
+      "label": "🪈 Flute / piccolo",
+      "icon": "🪈",
+      "family": "woodwinds",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "legato",
+        "staccato",
+        "vibrato",
+        "register_change"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "clarinet",
+      "label": "🪈 Clarinet",
+      "icon": "🪈",
+      "family": "woodwinds",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "legato",
+        "staccato",
+        "vibrato",
+        "register_change"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "oboe",
+      "label": "🪈 Oboe",
+      "icon": "🪈",
+      "family": "woodwinds",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "legato",
+        "staccato",
+        "vibrato"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "bassoon",
+      "label": "🪈 Bassoon",
+      "icon": "🪈",
+      "family": "woodwinds",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "legato",
+        "staccato",
+        "register_change"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "saxophone",
+      "label": "🎷 Saxophone",
+      "icon": "🎷",
+      "family": "woodwinds",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "legato",
+        "growl",
+        "bends",
+        "vibrato",
+        "altissimo"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "trumpet",
+      "label": "🎺 Trumpet",
+      "icon": "🎺",
+      "family": "brass",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "slur",
+        "staccato",
+        "vibrato",
+        "mute_if_known"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "trombone",
+      "label": "🎺 Trombone",
+      "icon": "🎺",
+      "family": "brass",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "glissando",
+        "slur",
+        "staccato"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "french_horn",
+      "label": "🎺 French horn",
+      "icon": "🎺",
+      "family": "brass",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "slur",
+        "staccato",
+        "mute_if_known"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "tuba",
+      "label": "🎺 Tuba",
+      "icon": "🎺",
+      "family": "brass",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "tonguing",
+        "slur",
+        "staccato",
+        "register_change"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "oud",
+      "label": "🪕 Oud",
+      "icon": "🪕",
+      "family": "regional_plucked",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "risha_attack",
+        "tremolo",
+        "slides",
+        "ornaments",
+        "maqam_inflection"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "qanun",
+      "label": "🪕 Qanun",
+      "icon": "🪕",
+      "family": "regional_plucked",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "plectrum_attack",
+        "tremolo",
+        "glissando",
+        "mandal_tuning",
+        "maqam_inflection"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "ney",
+      "label": "🪈 Ney",
+      "icon": "🪈",
+      "family": "regional_wind",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "ornament",
+        "glissando",
+        "vibrato",
+        "maqam_inflection"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "nay_kawala",
+      "label": "🪈 Nay / kawala",
+      "icon": "🪈",
+      "family": "regional_wind",
+      "expected_behavior": "monophonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "breath_phrase",
+        "ornament",
+        "glissando",
+        "vibrato",
+        "maqam_inflection"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "buzuq",
+      "label": "🪕 Buzuq",
+      "icon": "🪕",
+      "family": "regional_plucked",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "pick_attack",
+        "tremolo",
+        "slides",
+        "ornaments"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "saz_baglama",
+      "label": "🪕 Saz / bağlama",
+      "icon": "🪕",
+      "family": "regional_plucked",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "pick_attack",
+        "tremolo",
+        "slides",
+        "ornaments",
+        "open_strings"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "sitar",
+      "label": "🪕 Sitar",
+      "icon": "🪕",
+      "family": "plucked_strings",
+      "expected_behavior": "monophonic_or_polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "meend",
+        "bend",
+        "ornaments",
+        "drone",
+        "pluck"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "harp",
+      "label": "🪕 Harp",
+      "icon": "🪕",
+      "family": "plucked_strings",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "arpeggio",
+        "glissando",
+        "rolled_chords",
+        "pedal_or_lever_changes"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "mandolin",
+      "label": "🪕 Mandolin",
+      "icon": "🪕",
+      "family": "plucked_strings",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "tremolo",
+        "pick_attack",
+        "alternate_picking",
+        "slides"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "banjo",
+      "label": "🪕 Banjo",
+      "icon": "🪕",
+      "family": "plucked_strings",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "roll_patterns",
+        "pick_attack",
+        "slides",
+        "hammer_on",
+        "pull_off"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "drum_kit",
+      "label": "🥁 Drum kit",
+      "icon": "🥁",
+      "family": "percussion",
+      "expected_behavior": "multi_event_percussion",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "kick",
+        "snare",
+        "hi_hat",
+        "cymbal",
+        "tom",
+        "flam",
+        "roll",
+        "accent"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "darbuka",
+      "label": "🥁 Darbuka",
+      "icon": "🥁",
+      "family": "percussion",
+      "expected_behavior": "multi_event_percussion",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "dum",
+        "tak",
+        "slap",
+        "roll",
+        "ornament",
+        "accent"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "tabla",
+      "label": "🥁 Tabla",
+      "icon": "🥁",
+      "family": "percussion",
+      "expected_behavior": "multi_event_percussion",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "bol_vocabulary",
+        "stroke_dynamics",
+        "roll",
+        "ornament"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "riq",
+      "label": "🥁 Riq",
+      "icon": "🥁",
+      "family": "percussion",
+      "expected_behavior": "multi_event_percussion",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "dum",
+        "tak",
+        "teks",
+        "riq_jingles",
+        "roll",
+        "accent"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "frame_drum",
+      "label": "🥁 Frame drum",
+      "icon": "🥁",
+      "family": "percussion",
+      "expected_behavior": "multi_event_percussion",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "bass_tone",
+        "slap",
+        "finger_roll",
+        "shake",
+        "accent"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "hand_percussion",
+      "label": "🥁 Hand percussion",
+      "icon": "🥁",
+      "family": "percussion",
+      "expected_behavior": "multi_event_percussion",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "hit_classification",
+        "stroke_dynamics",
+        "roll",
+        "accent"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "chord_accompaniment",
+      "label": "🎼 Chord accompaniment",
+      "icon": "🎼",
+      "family": "arrangement_role",
+      "expected_behavior": "polyphonic",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "chord_candidates",
+        "voicing",
+        "arpeggiation",
+        "rhythm_layer"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    },
+    {
+      "id": "custom",
+      "label": "🎛 Custom instrument profile",
+      "icon": "🎛",
+      "family": "user_defined",
+      "expected_behavior": "user_defined",
+      "pitch_range_midi": null,
+      "range_status": "requires_reviewed_instrument_source",
+      "performance_vocabulary": [
+        "user_defined"
+      ],
+      "technique_detection_status": "planned_not_implemented",
+      "midi_mapping": {
+        "notes": true,
+        "velocity": true,
+        "pitch_bend": "when_supported",
+        "cc": "profile_defined",
+        "keyswitches": "only_from_verified_library_metadata"
+      },
+      "evidence": {
+        "status": "profile_template_only",
+        "confidence": null,
+        "source": null,
+        "reviewer": null
+      },
+      "limitations": [
+        "No technique is claimed as detected until per-profile annotated benchmarks pass.",
+        "Do not infer library keyswitches or pitch range without verified metadata."
+      ]
+    }
+  ]
+}

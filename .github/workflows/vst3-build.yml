@@ -1,0 +1,94 @@
+name: HMS VST3 Build
+
+on:
+  push:
+    branches:
+      - feature/live-vst3-voice-to-midi
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_installer:
+        description: "Build the Windows installer only after DAW integration is verified"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hms-vst3-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vst3:
+    name: VST3 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Checkout HMS
+        uses: actions/checkout@v4
+
+      - name: Set up Python for offline integration tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=ON
+
+      - name: Build plugin and native tests
+        run: cmake --build build --config Release --parallel
+
+      - name: Run native tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Validate VSTGUI editor descriptor
+        run: python tests/test_vstgui_descriptor.py
+
+      - name: Run offline pitch pipeline tests
+        run: python -m unittest tests/test_hms_pitch_consensus.py tests/test_hms_consensus_to_hypotheses.py tests/test_fl_studio_integration_scripts.py tests/test_vst3_library_scanner.py -v
+
+      - name: Locate VST3 bundle
+        shell: bash
+        run: |
+          find build -type d -name '*.vst3' -print
+          find build -type f \( -name '*.vst3' -o -name '*.so' -o -name '*.dll' \) -print
+
+      - name: Validate packaged VSTGUI editor descriptor (Windows VSTGUI bundle)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          descriptor=$(find build -path '*/Contents/Resources/hms.uidesc' -type f -print -quit)
+          test -n "$descriptor"
+          python tests/test_vstgui_descriptor.py --descriptor "$descriptor"
+
+      - name: Build branded Windows installer
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch' && inputs.build_installer == true
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" installer/HMS-Setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload Windows Setup.exe
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch' && inputs.build_installer == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-windows-installer
+          path: dist/HMS-Voice-to-MIDI-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload VST3 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-vst3-${{ matrix.os }}
+          path: build/VST3/
+          if-no-files-found: error
+          retention-days: 14

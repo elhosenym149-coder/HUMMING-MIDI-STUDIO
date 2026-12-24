@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HMS FL Studio Arrangement Inventory",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "producer",
+    "host",
+    "inventory_kind",
+    "read_only",
+    "channels",
+    "mixer_tracks",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "producer": {
+      "type": "string"
+    },
+    "host": {
+      "const": "FL Studio"
+    },
+    "inventory_kind": {
+      "const": "channel_rack_and_mixer"
+    },
+    "read_only": {
+      "const": true
+    },
+    "tempo_bpm": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "channel_index",
+          "channel_name",
+          "channel_type",
+          "plugin_valid",
+          "plugin_name",
+          "mixer_track_index",
+          "mixer_track_name",
+          "instrument_hint"
+        ],
+        "properties": {
+          "channel_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "channel_name": {
+            "type": "string"
+          },
+          "channel_type": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "plugin_valid": {
+            "type": "boolean"
+          },
+          "plugin_name": {
+            "type": "string"
+          },
+          "mixer_track_index": {
+            "type": "integer",
+            "minimum": -1
+          },
+          "mixer_track_name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "solo": {
+            "type": "boolean"
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "instrument_hint": {
+            "type": "object",
+            "required": [
+              "icon",
+              "family_hint",
+              "basis"
+            ],
+            "properties": {
+              "icon": {
+                "type": "string"
+              },
+              "family_hint": {
+                "type": "string"
+              },
+              "basis": {
+                "enum": [
+                  "explicit_name_match",
+                  "no_name_match"
+                ]
+              }
+            }
+          },
+          "destination_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "destination_key_basis": {
+            "type": "string"
+          },
+          "destination_key_stability": {
+            "enum": [
+              "best_effort_not_host_guid"
+            ]
+          }
+        }
+      }
+    },
+    "mixer_tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "mixer_track_index",
+          "mixer_track_name"
+        ],
+        "properties": {
+          "mixer_track_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mixer_track_name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "solo": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}
