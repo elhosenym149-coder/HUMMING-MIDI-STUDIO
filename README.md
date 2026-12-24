@@ -95,3 +95,12 @@ This repository starts as a clean foundation. No MAI source code is included.
 ## Intelligent Performer VST specification
 
 The expanded product/build specification is maintained in [docs/VST_INTELLIGENT_PERFORMER_SPEC.md](docs/VST_INTELLIGENT_PERFORMER_SPEC.md). It defines humming, singing, instrument imitation, percussion, maqam locking, instrument-aware reconstruction, candidate interpretations, DAW routing, library inspection, and phased acceptance gates. The specification is a target, not a claim that these capabilities are already implemented.
+
+
+## Universal instrument scope and first experimental release
+
+HMS's long-term target is support for **all musical instruments and instrument traditions worldwide**, including regional/traditional, orchestral, plucked, bowed, wind, brass, percussion, keyboard, electronic, sampled, hybrid and user-defined instruments. The instrument registry is extensible and has no fixed 44-instrument ceiling. Recognition, transcription, articulation, expression, arrangement and playback are separate capabilities; each must have its own evidence.
+
+The first experimental VST3 build is intentionally narrower: live monophonic audio-to-MIDI with maqam/tonic interpretation and pitch-bend output, plus only those capture/take/export/routing workflows that pass the current build and host tests. The 44 initial selector entries are UI/profile scaffolding, not 44 completed instrument engines. Current take export is lead-only; the offline arrangement engine is an early foundation, not a verified universal multi-track arranger.
+
+See [Universal instrument requirements](docs/REQUIREMENTS.md), [active staged roadmap](docs/ROADMAP.md), [project charter](docs/PROJECT_CHARTER.md), [instrument catalog](docs/INSTRUMENT_ICON_CATALOG.md), and [requirements traceability](docs/TRACEABILITY_MATRIX.md). Never treat CI success alone as real-DAW or instrument-recognition verification.
