@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <vector>
 
 int main() {
@@ -147,6 +148,34 @@ int main() {
     }
     if (resetAtShortEnd || !resetAtLongEnd)
         return fail("shared bend was reset before the final overlapping note ended");
+
+    // A dynamic bend at a moment with two sounding notes would retune
+    // both notes on a shared MIDI channel; reject instead of corrupting harmony.
+    PerformanceTake dynamicConflict;
+    dynamicConflict.sampleRate = 48000.0;
+    PerformanceEvent first = note;
+    first.pitchCents = 6000.0;
+    PerformanceEvent second = first;
+    second.pitchCents = 6400.0;
+    second.samplePosition = 12000;
+    second.durationSamples = 24000;
+    PerformanceEvent bendFrame = pitch;
+    bendFrame.samplePosition = 18000;
+    if (!dynamicConflict.append(first) || !dynamicConflict.append(second) ||
+        !dynamicConflict.append(bendFrame))
+        return fail("could not build dynamic bend overlap test");
+    if (MidiExpressionProjector::project(dynamicConflict, midi, summary, config))
+        return fail("dynamic bend affecting multiple active notes was accepted");
+
+    PerformanceTake overflowTake;
+    overflowTake.sampleRate = 48000.0;
+    PerformanceEvent overflowNote = note;
+    overflowNote.samplePosition = std::numeric_limits<std::int64_t>::max() - 10;
+    overflowNote.durationSamples = 1000.0;
+    if (!overflowTake.append(overflowNote))
+        return fail("could not build overflowing note-end test");
+    if (MidiExpressionProjector::project(overflowTake, midi, summary, config))
+        return fail("note end overflow was accepted");
 
     MidiProjectionConfig invalid = config;
     invalid.pitchBendRangeSemitones = 0;
