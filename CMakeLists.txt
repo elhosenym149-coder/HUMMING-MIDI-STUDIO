@@ -27,6 +27,26 @@ target_include_directories(hms_maqam_interpreter PUBLIC ${CMAKE_CURRENT_SOURCE_D
 target_compile_features(hms_maqam_interpreter PUBLIC cxx_std_17)
 set_target_properties(hms_maqam_interpreter PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 
+# Shared non-real-time capture engine used by native tests and the VST3 target.
+# The host audio callback only enqueues fixed-size events; session processing
+# and note segmentation remain on the worker thread.
+add_library(hms_performance_capture
+    src/core/PerformanceCaptureWorker.cpp
+    src/core/PreRecordSessionEngine.cpp
+    src/core/PerformanceQuantizer.cpp
+    src/core/NoteSegmenter.cpp)
+target_include_directories(hms_performance_capture PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(hms_performance_capture PUBLIC cxx_std_17)
+target_link_libraries(hms_performance_capture PUBLIC Threads::Threads)
+set_target_properties(hms_performance_capture PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+    POSITION_INDEPENDENT_CODE ON)
+if(MSVC)
+    target_compile_options(hms_performance_capture PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms_performance_capture PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 # OS MIDI output bridge. The Windows implementation uses WinMM so that
 # virtual endpoints created by a MIDI port provider are visible to HMS.
 add_library(hms_virtual_midi_output src/bridge/VirtualMidiOutput.cpp src/bridge/VirtualMidiWorker.cpp)
@@ -125,14 +145,10 @@ if(BUILD_TESTING)
     add_test(NAME hms_performance_event_queue COMMAND hms_performance_event_queue_test)
 
     add_executable(hms_performance_capture_worker_test
-        tests/performance_capture_worker_test.cpp
-        src/core/PerformanceCaptureWorker.cpp
-        src/core/PreRecordSessionEngine.cpp
-        src/core/PerformanceQuantizer.cpp
-        src/core/NoteSegmenter.cpp)
+        tests/performance_capture_worker_test.cpp)
     target_include_directories(hms_performance_capture_worker_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_features(hms_performance_capture_worker_test PRIVATE cxx_std_17)
-    target_link_libraries(hms_performance_capture_worker_test PRIVATE Threads::Threads)
+    target_link_libraries(hms_performance_capture_worker_test PRIVATE hms_performance_capture)
     set_target_properties(hms_performance_capture_worker_test PROPERTIES
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_performance_capture_worker COMMAND hms_performance_capture_worker_test)
@@ -220,7 +236,7 @@ if(HMS_BUILD_VST3)
         target_include_directories(hms_vst3_processor_event_test PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3 ${vst3sdk_SOURCE_DIR}
             ${vst3sdk_SOURCE_DIR}/public.sdk ${vst3sdk_SOURCE_DIR}/pluginterfaces)
-        target_link_libraries(hms_vst3_processor_event_test PRIVATE sdk hms_pitch_tracker hms_maqam_interpreter hms_virtual_midi_output)
+        target_link_libraries(hms_vst3_processor_event_test PRIVATE sdk hms_pitch_tracker hms_maqam_interpreter hms_virtual_midi_output hms_performance_capture)
         target_compile_features(hms_vst3_processor_event_test PRIVATE cxx_std_17)
         set_target_properties(hms_vst3_processor_event_test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
         add_test(NAME hms_vst3_processor_midi_event_integration COMMAND hms_vst3_processor_event_test)
