@@ -7,6 +7,7 @@
 #include "bridge/VirtualMidiWorker.h"
 #include "core/PerformanceCaptureWorker.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
+#include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "pluginterfaces/base/ibstream.h"
 
 #include <array>
@@ -61,6 +62,9 @@ private:
     hms::dsp::PitchTracker pitchTracker_{};
     hms::dsp::PercussionOnsetDetector percussionDetector_{};
     double sampleRateHz_{44100.0};
+    double manualTempoBpm_{120.0};
+    double activeTempoBpm_{120.0};
+    bool hostTempoSync_{false};
     int percussionNoteSamplesRemaining_{0};
     // Profiles are built once on construction; the audio callback only reads
     // immutable entries and never allocates or copies profile strings/vectors.
