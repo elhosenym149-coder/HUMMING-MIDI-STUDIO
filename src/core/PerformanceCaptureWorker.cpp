@@ -2,6 +2,7 @@
 #include "core/NoteSegmenter.h"
 #include "core/InstrumentProfileCatalog.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <stdexcept>
