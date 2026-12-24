@@ -92,3 +92,7 @@ Support is capability-specific: identification, monophonic/polyphonic transcript
 The first build for user testing is intentionally limited to the capabilities actually implemented and passing platform CI. It must be labelled experimental. Before calling it ready, confirm Windows CI and inspect the exact artifact; then test editor opening, live MIDI reception, capture and lead-only export in at least one real DAW. A build artifact is not a host-verified product.
 
 The earlier audit table and its original "no integrated production engine" statements describe the 2026-11-29 baseline only; use this addendum for the later branch state.
+
+
+### Multi-track MIDI export addendum (2026-12-25)
+The core exporter now exposes `encodeArrangement()` for a completed set of generated `ArrangementTrack` lanes. It uses the existing multi-track projector and Type-1 writer and has regression coverage for separate Lead, Bass and Percussion tracks. This does **not** change the first-release Take UI: its worker/button still exports only the captured Lead. UI/worker integration and real-DAW playback verification remain open.
