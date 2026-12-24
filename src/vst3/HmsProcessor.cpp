@@ -108,12 +108,34 @@ Steinberg::tresult PLUGIN_API HmsProcessor::notify(Steinberg::Vst::IMessage* mes
         reply->setMessageID("HMS_TAKE_LIST");
         if (auto* data = reply->getAttributes()) {
             (void)data->setInt("count", static_cast<Steinberg::int64>(takes.size()));
+            static constexpr const char* maqamNames[] = {
+                "Rast", "Bayati", "Hijaz", "Nahawand",
+                "Saba", "Sikah", "Kurd", "Ajam"
+            };
+            static constexpr const char* tonicNames[] = {
+                "C", "C#", "D", "D#", "E", "F",
+                "F#", "G", "G#", "A", "A#", "B"
+            };
             for (std::size_t i = 0; i < takes.size(); ++i) {
-                const auto& name = takes[i].refinedTake.name;
+                const auto& take = takes[i];
+                const auto& name = take.refinedTake.name;
                 const std::string fallback = "HMS Take " + std::to_string(i + 1);
                 const auto& safeName = name.empty() ? fallback : name;
+                const auto maqam = (take.config.maqamIndex >= 0 && take.config.maqamIndex < 8)
+                    ? maqamNames[take.config.maqamIndex] : "Unknown maqam";
+                const auto tonic = (take.config.tonic >= 0 && take.config.tonic < 12)
+                    ? tonicNames[take.config.tonic] : "?";
+                const auto instrument = take.config.instruments.empty()
+                    ? std::string("Unassigned")
+                    : take.config.instruments.front().displayName;
+                const auto tempo = static_cast<int>(std::lround(take.config.tempoBpm));
+                const std::string label = safeName + " | " + std::to_string(tempo) +
+                    " BPM | " + maqam + " " + tonic + " | " + instrument;
                 const auto key = "take" + std::to_string(i);
-                (void)data->setBinary(key.c_str(), safeName.data(),
+                const auto fileKey = "takeFileName" + std::to_string(i);
+                (void)data->setBinary(key.c_str(), label.data(),
+                    static_cast<Steinberg::uint32>(label.size()));
+                (void)data->setBinary(fileKey.c_str(), safeName.data(),
                     static_cast<Steinberg::uint32>(safeName.size()));
             }
         }
