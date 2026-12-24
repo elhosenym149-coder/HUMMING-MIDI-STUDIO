@@ -58,3 +58,21 @@ Each versioned profile should declare, where known:
 - Gate C: inference is benchmarked per family and unsupported techniques are surfaced honestly.
 - Gate D: DAW adapter proves read-only track inventory and selected-track MIDI continuation in a real project.
 - Gate E: library metadata mapping is verified against supported plugins/formats.
+
+
+## Global taxonomy direction (2026-12-25)
+
+The 44 IDs in the initial JSON registry are **starter selector entries**, not the full instrument universe and not a product limit. The long-term HMS taxonomy must remain open-ended and cover instruments across world music traditions, historical periods and modern electronic production.
+
+Extend the registry in layers:
+1. **Family** — voice, plucked strings, bowed strings, struck/keyboard, woodwind, brass, percussion, electronic/sampled, hybrid and future/custom.
+2. **Instrument and regional variant** — preserve local names, transliterations, aliases and alternate spellings; do not collapse distinct instruments merely because they share a broad family.
+3. **Performance model** — monophonic/polyphonic behavior, range, tuning, transposition, articulation vocabulary, expression controls and playable constraints.
+4. **Capability evidence** — separate detection, transcription, technique recognition, expression extraction, arrangement generation and playback validation.
+5. **Library/patch mapping** — plugin, patch, articulation/keyswitch and provenance metadata only when actually exposed and verified.
+
+The taxonomy must be extensible without a fixed maximum. Add missing instruments as researched profiles, not as unverified promises. Regional and traditional instruments are first-class entries, not aliases forced into Western orchestral categories. Electronic instruments and user-designed synthesis patches are also in scope.
+
+## Initial release truth-in-labeling
+
+The first experimental VST build does not support all listed instruments as independent recognition/reconstruction engines. The current Performance Input and Target Instrument selectors are persisted intent/UI scaffolding; they do not yet switch the analysis engine into a specialized guitar, piano, oud, ney, drum or other instrument recognizer. The active live analysis path is monophonic pitch tracking. Treat profile templates and technique vocabulary as planned metadata until a detector and its tests exist.
