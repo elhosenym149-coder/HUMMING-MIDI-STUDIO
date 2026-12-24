@@ -114,7 +114,8 @@ The older stage checklist above is retained as historical research planning, but
 - [x] Maqam/tonic and interpretation controls exist in the VST3 parameter/UI layer.
 - [x] Capture worker and take management foundation exist.
 - [x] Lead-only SMF export worker and save/export bridge exist in code.
-- [x] Early offline multi-instrument arrangement foundation includes explicit harmony segments, bass roots, chordal/arp roles and rhythm-pattern percussion.\n- [x] Add tempo-derived Maqsum 4/4, Saidi 4/4, Malfuf 2/4, Wahda 4/4 and Straight Pop 4/4 groove presets with configurable percussion MIDI note maps; automated tests added. These are starter programmed grooves, not a complete humanized rhythm library.
+- [x] Early offline multi-instrument arrangement foundation includes explicit harmony segments, bass roots, chordal/arp roles and rhythm-pattern percussion.
+- [x] Add cents offsets to explicit harmony tones and preserve static microtonal pitch through MIDI pitch-bend events; reject incompatible overlapping bends on one channel and reject microtones for profiles without pitch-bend support. This is a single-channel safety foundation, not MPE or full microtonal chord playback.\n- [x] Add tempo-derived Maqsum 4/4, Saidi 4/4, Malfuf 2/4, Wahda 4/4 and Straight Pop 4/4 groove presets with configurable percussion MIDI note maps; automated tests added. These are starter programmed grooves, not a complete humanized rhythm library.
 - [x] FL Studio bridge scripts and host setup documentation exist as scaffolding.
 - [ ] Finish Windows CI for the current head and inspect the exact artifact.
 - [ ] Verify the packaged Windows VSTGUI editor descriptor and actual editor opening in a real host.
