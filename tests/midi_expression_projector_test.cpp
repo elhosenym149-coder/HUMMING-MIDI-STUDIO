@@ -74,8 +74,8 @@ int main() {
     if (!MidiExpressionProjector::project(take, midi, summary, config))
         return fail("base projection rejected valid take/config");
 
-    if (summary.notes != 1 || summary.pitchBends != 1 ||
-        summary.controlChanges != 3 || midi.size() != 6) {
+    if (summary.notes != 1 || summary.pitchBends != 3 ||
+        summary.controlChanges != 3 || midi.size() != 8) {
         std::cerr << "base counts: notes=" << summary.notes
                   << " bends=" << summary.pitchBends
                   << " CC=" << summary.controlChanges
@@ -100,6 +100,28 @@ int main() {
     if (!foundBend || !foundExpression || !foundVibrato)
         return fail("missing pitch bend, expression, or vibrato CC");
 
+    bool staticBendAtOnset = false, bendResetAtEnd = false;
+    for (const auto& event : midi) {
+        if (event.kind != MidiProjectionKind::PitchBend) continue;
+        if (event.samplePosition == 1000 && event.data2 != 8192)
+            staticBendAtOnset = true;
+        if (event.samplePosition == 49000 && event.data2 == 8192)
+            bendResetAtEnd = true;
+    }
+    if (!staticBendAtOnset || !bendResetAtEnd)
+        return fail("static microtonal note bend or end reset missing");
+
+    PerformanceTake conflicting;
+    conflicting.sampleRate = 48000.0;
+    PerformanceEvent quarterTone = note;
+    quarterTone.pitchCents = 6050.0;
+    PerformanceEvent equalTone = note;
+    equalTone.pitchCents = 6000.0;
+    if (!conflicting.append(quarterTone) || !conflicting.append(equalTone))
+        return fail("could not build overlapping bend-conflict test");
+    if (MidiExpressionProjector::project(conflicting, midi, summary, config))
+        return fail("overlapping notes with incompatible channel bends were accepted");
+
     MidiProjectionConfig invalid = config;
     invalid.pitchBendRangeSemitones = 0;
     if (MidiExpressionProjector::project(take, midi, summary, invalid))
@@ -123,7 +145,7 @@ int main() {
     if (!MidiExpressionProjector::project(take, profile, midi, summary))
         return fail("profile-aware projection rejected valid profile/take");
 
-    if (summary.notes != 1 || summary.pitchBends != 1 ||
+    if (summary.notes != 1 || summary.pitchBends != 3 ||
         summary.controlChanges != 4) {
         std::cerr << "profile counts: notes=" << summary.notes
                   << " bends=" << summary.pitchBends
