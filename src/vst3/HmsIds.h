@@ -26,7 +26,12 @@ enum HmsParameterId : Steinberg::Vst::ParamID {
     kVirtualMidiStatusParameter = 1012,
     kCaptureEnabledParameter = 1013,
     kManualTempoParameter = 1014,
-    kHostTempoSyncParameter = 1015
+    kHostTempoSyncParameter = 1015,
+    kTakeSelectionParameter = 1016,
+    kRefreshTakesParameter = 1017,
+    kExportMidiParameter = 1018,
+    kExportStatusParameter = 1019,
+    kCheckExportStatusParameter = 1020
 };
 
 } // namespace hms::vst3
