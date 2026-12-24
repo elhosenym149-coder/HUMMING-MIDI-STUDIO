@@ -20,6 +20,20 @@ std::uint16_t bendValue(double cents, int note, int range) noexcept {
         std::lround(8192.0 + normalized * 8191.0), 0L, 16383L));
 }
 
+bool safeEventEnd(const PerformanceEvent& event, std::int64_t& end,
+                  bool minimumOneSample) noexcept {
+    const long double rounded = std::round(
+        static_cast<long double>(event.durationSamples));
+    const long double minimum = minimumOneSample ? 1.0L : 0.0L;
+    const long double duration = std::max(minimum, rounded);
+    const long double maximum = static_cast<long double>(
+        std::numeric_limits<std::int64_t>::max());
+    if (duration > maximum - static_cast<long double>(event.samplePosition))
+        return false;
+    end = event.samplePosition + static_cast<std::int64_t>(duration);
+    return true;
+}
+
 int priority(MidiProjectionKind kind) noexcept {
     switch (kind) {
     case MidiProjectionKind::NoteOff: return 0;
@@ -53,9 +67,11 @@ bool MidiExpressionProjector::project(
         if (event.kind == EventKind::Note || event.kind == EventKind::PercussionHit) {
             const int note = nearestNote(event.pitchCents);
             if (note < 0 || note > 127) continue;
-            const auto duration = static_cast<std::int64_t>(
-                std::llround(event.durationSamples));
-            const auto end = event.samplePosition + std::max<std::int64_t>(1, duration);
+            std::int64_t end = 0;
+            if (!safeEventEnd(event, end, true)) {
+                summary = {};
+                return false;
+            }
             const auto staticBend = bendValue(event.pitchCents, note,
                 cfg.pitchBendRangeSemitones);
             notes.push_back({event.samplePosition, end, note, staticBend, event.confidence});
@@ -76,6 +92,22 @@ bool MidiExpressionProjector::project(
             const bool overlap = notes[i].start < notes[j].end &&
                                  notes[j].start < notes[i].end;
             if (overlap && notes[i].staticBend != notes[j].staticBend) return false;
+        }
+    }
+
+    // A channel-wide expressive bend cannot belong to one note while
+    // another note is sounding on that same channel. Reject ambiguous overlap.
+    for (const auto& event : take.events) {
+        if (event.kind != EventKind::Pitch ||
+            event.confidence < cfg.minimumConfidence) continue;
+        std::size_t activeNotes = 0;
+        for (const auto& note : notes) {
+            if (event.samplePosition >= note.start &&
+                event.samplePosition < note.end) ++activeNotes;
+        }
+        if (activeNotes > 1) {
+            summary = {};
+            return false;
         }
     }
 
@@ -123,8 +155,11 @@ bool MidiExpressionProjector::project(
             projected.push_back({MidiProjectionKind::ControlChange, event.samplePosition,
                 cfg.channel, cfg.vibratoController, value, event.confidence});
             ++summary.controlChanges;
-            const auto end = event.samplePosition +
-                static_cast<std::int64_t>(std::llround(event.durationSamples));
+            std::int64_t end = 0;
+            if (!safeEventEnd(event, end, false)) {
+                summary = {};
+                return false;
+            }
             projected.push_back({MidiProjectionKind::ControlChange, end,
                 cfg.channel, cfg.vibratoController, 0, event.confidence});
             ++summary.controlChanges;
@@ -209,8 +244,11 @@ bool MidiExpressionProjector::project(
             route->value, sourceEvent.confidence};
         compatible.push_back(start);
         if (sourceEvent.durationSamples > 0.0) {
-            const auto end = sourceEvent.samplePosition +
-                static_cast<std::int64_t>(std::llround(sourceEvent.durationSamples));
+            std::int64_t end = 0;
+            if (!safeEventEnd(sourceEvent, end, false)) {
+                summary = {};
+                return false;
+            }
             compatible.push_back({MidiProjectionKind::ControlChange, end,
                 instrument.midiChannel, route->controller, 0, sourceEvent.confidence});
         }
