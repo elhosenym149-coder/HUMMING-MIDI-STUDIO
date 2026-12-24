@@ -124,6 +124,15 @@ int main() {
     assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
         GroovePreset::Malfuf2_4, 44100.0, 120.0, 1, arabicMap, malfuf));
     assert(malfuf.size() == 4 && malfuf.back().offsetSamples == 33075);
+    std::vector<RhythmPatternStep> saidi;
+    assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::Saidi4_4, 44100.0, 120.0, 1, arabicMap, saidi));
+    assert(saidi.size() == 6 && saidi[0].midiNote == 60 &&
+        saidi[2].midiNote == 60);
+    std::vector<RhythmPatternStep> wahda;
+    assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::Wahda4_4, 44100.0, 120.0, 1, arabicMap, wahda));
+    assert(wahda.size() == 2 && wahda[1].offsetSamples == 88200);
     std::vector<RhythmPatternStep> pop;
     assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
         GroovePreset::StraightPop4_4, 44100.0, 120.0, 1, {}, pop));
@@ -132,6 +141,10 @@ int main() {
     std::vector<RhythmPatternStep> invalidGroove{{1,1,1,1}};
     assert(!MultiInstrumentArrangementEngine::buildRhythmPattern(
         GroovePreset::Maqsum4_4, 44100.0, 0.0, 1, {}, invalidGroove));
+    assert(invalidGroove.empty());
+    PercussionNoteMap invalidMap; invalidMap.tek = 128;
+    assert(!MultiInstrumentArrangementEngine::buildRhythmPattern(
+        GroovePreset::Maqsum4_4, 44100.0, 120.0, 1, invalidMap, invalidGroove));
     assert(invalidGroove.empty());
 
     TrackPlan generatedDarbuka; generatedDarbuka.role = TrackRole::Percussion;
