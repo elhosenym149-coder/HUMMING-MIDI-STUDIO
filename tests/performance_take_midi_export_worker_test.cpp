@@ -57,6 +57,50 @@ int main() {
     assert(bytes.size() > 40);
     assert(bytes[0] == 'M' && bytes[1] == 'T' && bytes[2] == 'h' && bytes[3] == 'd');
 
+    // Multi-lane export uses the same worker and produces independent tracks.
+    InstrumentProfile lead;
+    lead.id = "lead"; lead.displayName = "Lead";
+    lead.lowestMidiNote = 24; lead.highestMidiNote = 100;
+    lead.midiChannel = 0;
+    InstrumentProfile bass;
+    bass.id = "bass"; bass.displayName = "Bass";
+    bass.lowestMidiNote = 24; bass.highestMidiNote = 70;
+    bass.midiChannel = 1;
+    ArrangementTrack leadTrack;
+    leadTrack.role = TrackRole::Lead;
+    leadTrack.instrument = lead;
+    PerformanceEvent leadNote;
+    leadNote.kind = EventKind::Note; leadNote.samplePosition = 0;
+    leadNote.durationSamples = 12000; leadNote.pitchCents = 6700.0;
+    leadNote.velocity = 100; leadNote.confidence = 0.99;
+    leadTrack.events.push_back(leadNote);
+    ArrangementTrack bassTrack;
+    bassTrack.role = TrackRole::Bass;
+    bassTrack.instrument = bass;
+    PerformanceEvent bassNote = leadNote;
+    bassNote.pitchCents = 4300.0;
+    bassNote.samplePosition = 12000;
+    bassTrack.events.push_back(bassNote);
+
+    const auto arrangementDestination = dir / "hms-async-arrangement-test.mid";
+    std::filesystem::remove(arrangementDestination, ignored);
+    assert(worker.startArrangement({leadTrack, bassTrack}, 48000.0,
+        110.0, arrangementDestination));
+    assert(worker.wait());
+    const auto arrangementSnapshot = worker.poll();
+    assert(arrangementSnapshot.state == MidiExportState::Succeeded);
+    assert(arrangementSnapshot.summary.tracks == 3); // tempo + two lanes
+    assert(arrangementSnapshot.summary.notes == 2);
+    std::ifstream arrangementInput(arrangementDestination, std::ios::binary);
+    const std::vector<unsigned char> arrangementBytes(
+        (std::istreambuf_iterator<char>(arrangementInput)),
+        std::istreambuf_iterator<char>());
+    assert(arrangementBytes.size() > 80);
+    assert(arrangementBytes[0] == 'M' && arrangementBytes[1] == 'T' &&
+        arrangementBytes[2] == 'h' && arrangementBytes[3] == 'd');
+    assert(arrangementBytes[8] == 0 && arrangementBytes[9] == 1);
+    assert(arrangementBytes[10] == 0 && arrangementBytes[11] == 3);
+
     auto invalid = makeTake();
     invalid.refinedTake.events.clear();
     assert(worker.start(std::move(invalid), destination));
