@@ -14,6 +14,8 @@ public:
                        double minimumConfidence = 0.0);
     // Writes on a worker/UI thread, never from the VST3 audio callback.
     // The destination is replaced only after a complete temporary file exists.
+    // Its parent directory must already exist; callers should obtain the path
+    // from a save dialog or a user-configured export location.
     static bool writeFileAtomically(const std::filesystem::path& destination,
                                     const std::vector<std::uint8_t>& bytes);
 };
