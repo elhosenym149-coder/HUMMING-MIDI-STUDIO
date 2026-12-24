@@ -23,6 +23,12 @@ PerformanceCaptureWorker::~PerformanceCaptureWorker() {
     }
 }
 
+std::vector<PreRecordSessionResult>
+PerformanceCaptureWorker::snapshotCompletedTakes() const {
+    std::lock_guard<std::mutex> lock(completedTakesMutex_);
+    return completedTakes_;
+}
+
 bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
                                      double sampleRate, std::string takeName,
                                      bool initiallyCapturing) {
@@ -43,7 +49,10 @@ bool PerformanceCaptureWorker::start(const PreRecordSessionConfig& config,
     commandWrite_.store(initiallyCapturing ? 1u : 0u, std::memory_order_relaxed);
     if (initiallyCapturing) commands_[0] = 1u;
     result_ = {};
-    completedTakes_.clear();
+    {
+        std::lock_guard<std::mutex> lock(completedTakesMutex_);
+        completedTakes_.clear();
+    }
     state_.store(initiallyCapturing ? PerformanceCaptureWorkerState::Starting
                                     : PerformanceCaptureWorkerState::Idle,
                  std::memory_order_release);
@@ -83,9 +92,6 @@ bool PerformanceCaptureWorker::requestCapture(bool enabled) noexcept {
         failed_.store(true, std::memory_order_release);
         return false;
     }
-    // Publish the requested state before making the command visible to the
-    // worker. This prevents a fast consumer from observing stale desiredCapture_
-    // and overwriting a newer Starting/Stopping state after it handles the command.
     desiredCapture_.store(enabled, std::memory_order_relaxed);
     state_.store(enabled ? PerformanceCaptureWorkerState::Starting
                          : PerformanceCaptureWorkerState::Stopping,
@@ -141,7 +147,7 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
         double appliedTempoBpm = config.tempoBpm;
 
         auto beginTake = [&]() {
-            queue_.reset(); // No producer is admitted while state is Starting.
+            queue_.reset();
             const double tempo = requestedTempoBpm_.load(std::memory_order_acquire);
             config.tempoBpm = tempo;
             config.quantize.tempoBpm = tempo;
@@ -188,7 +194,10 @@ void PerformanceCaptureWorker::run(PreRecordSessionConfig config, double sampleR
             } else {
                 completed.droppedEventCount = queue_.droppedEvents();
                 result_ = completed;
-                completedTakes_.push_back(std::move(completed));
+                {
+                    std::lock_guard<std::mutex> lock(completedTakesMutex_);
+                    completedTakes_.push_back(std::move(completed));
+                }
             }
             sessionActive = false;
             if (!shutdownRequested_.load(std::memory_order_acquire)) {

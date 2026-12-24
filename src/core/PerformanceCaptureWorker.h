@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -44,6 +45,9 @@ public:
     [[nodiscard]] bool failed() const noexcept {
         return failed_.load(std::memory_order_acquire);
     }
+    // UI/controller threads may take a consistent copy while the service is
+    // active. This method is never called by the audio process callback.
+    [[nodiscard]] std::vector<PreRecordSessionResult> snapshotCompletedTakes() const;
     // Read only after stop() has joined the worker thread.
     [[nodiscard]] const std::vector<PreRecordSessionResult>& completedTakes() const noexcept {
         return completedTakes_;
@@ -68,6 +72,7 @@ private:
     std::atomic<std::uint32_t> commandRead_{0};
     std::atomic<std::uint32_t> commandWrite_{0};
     PreRecordSessionResult result_{};
+    mutable std::mutex completedTakesMutex_{};
     std::vector<PreRecordSessionResult> completedTakes_{};
 };
 

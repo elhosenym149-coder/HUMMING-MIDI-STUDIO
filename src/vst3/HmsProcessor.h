@@ -24,7 +24,9 @@ public:
 
     Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) SMTG_OVERRIDE;
     [[nodiscard]] const hms::core::PreRecordSessionResult& lastCaptureResult() const noexcept { return lastCaptureResult_; }
-    [[nodiscard]] const std::vector<hms::core::PreRecordSessionResult>& capturedTakes() const noexcept { return captureWorker_.completedTakes(); }
+    [[nodiscard]] std::vector<hms::core::PreRecordSessionResult> capturedTakesSnapshot() const {
+        return captureWorker_.snapshotCompletedTakes();
+    }
     Steinberg::tresult PLUGIN_API setupProcessing(Steinberg::Vst::ProcessSetup& setup) SMTG_OVERRIDE;
     Steinberg::tresult PLUGIN_API setActive(Steinberg::TBool state) SMTG_OVERRIDE;
     Steinberg::tresult PLUGIN_API process(Steinberg::Vst::ProcessData& data) SMTG_OVERRIDE;
@@ -67,8 +69,6 @@ private:
     double activeTempoBpm_{120.0};
     bool hostTempoSync_{false};
     int percussionNoteSamplesRemaining_{0};
-    // Profiles are built once on construction; the audio callback only reads
-    // immutable entries and never allocates or copies profile strings/vectors.
     std::vector<hms::core::InstrumentProfile> instrumentProfiles_{};
     double minimumRms_{0.008};
     int maqamIndex_{0};

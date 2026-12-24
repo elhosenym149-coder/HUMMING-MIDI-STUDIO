@@ -74,7 +74,6 @@ int main() {
     assert(result.rawTake.events[1].samplePosition == 2500);
     assert(result.droppedEventCount == 0);
 
-    // A stream of pitch frames is segmented into note events on the worker.
     assert(worker.start(config, 48000.0, "Pitch take"));
     for (int i = 0; i < 1000 && worker.state() == PerformanceCaptureWorkerState::Starting; ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -110,7 +109,7 @@ int main() {
 
     assert(worker.start(config, 44100.0, "Second take"));
     for (int i = 0; i < 1000 &&
-         worker.state() == PerformanceCaptureWorkerState::Starting; ++i)
+         worker.state() != PerformanceCaptureWorkerState::Recording; ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     assert(worker.state() == PerformanceCaptureWorkerState::Recording);
     PreRecordSessionResult second;
@@ -118,8 +117,6 @@ int main() {
     assert(second.rawTake.name == "Second take");
     assert(second.rawTake.events.empty());
 
-    // A single service thread must support multiple independently finalized
-    // takes without stopping/restarting the worker or touching the audio thread.
     PerformanceCaptureWorker multiTakeWorker;
     assert(multiTakeWorker.start(config, 48000.0, "Multi take", false));
     assert(multiTakeWorker.state() == PerformanceCaptureWorkerState::Idle);
@@ -144,6 +141,11 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     assert(multiTakeWorker.state() == PerformanceCaptureWorkerState::Idle);
 
+    const auto firstSnapshot = multiTakeWorker.snapshotCompletedTakes();
+    assert(firstSnapshot.size() == 1);
+    assert(firstSnapshot.front().rawTake.name == "Multi take");
+    assert(firstSnapshot.front().config.tempoBpm == 110.0);
+
     assert(multiTakeWorker.setTempoBpm(98.0));
     assert(multiTakeWorker.requestCapture(true));
     for (int i = 0; i < 1000 &&
@@ -153,6 +155,16 @@ int main() {
     PerformanceEvent secondTakeNote = firstTakeNote;
     secondTakeNote.samplePosition = 900;
     assert(multiTakeWorker.enqueue(secondTakeNote));
+    assert(multiTakeWorker.requestCapture(false));
+    for (int i = 0; i < 1000 &&
+         multiTakeWorker.state() != PerformanceCaptureWorkerState::Idle; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
+    const auto secondSnapshot = multiTakeWorker.snapshotCompletedTakes();
+    assert(secondSnapshot.size() == 2);
+    assert(secondSnapshot[0].rawTake.name == "Multi take");
+    assert(secondSnapshot[1].rawTake.name == "Multi take 2");
+    assert(secondSnapshot[1].config.tempoBpm == 98.0);
 
     PreRecordSessionResult finalTake;
     assert(multiTakeWorker.stop(finalTake));
