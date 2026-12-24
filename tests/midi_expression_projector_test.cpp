@@ -262,6 +262,48 @@ int main() {
     if (!articulationMapped || !articulationReset)
         return fail("note articulation route or reset was not emitted");
 
+    // Notes rejected by the selected profile's playable range must not
+    // leave pitch bends or receiver RPN setup behind.
+    PerformanceTake outOfRangeTake;
+    outOfRangeTake.sampleRate = 48000.0;
+    PerformanceEvent outOfRangeNote = note;
+    outOfRangeNote.pitchCents = 6050.0;
+    if (!outOfRangeTake.append(outOfRangeNote))
+        return fail("could not build out-of-range profile test");
+    InstrumentProfile narrowProfile = profile;
+    narrowProfile.lowestMidiNote = 72;
+    narrowProfile.highestMidiNote = 80;
+    if (!MidiExpressionProjector::project(outOfRangeTake, narrowProfile,
+                                           midi, summary) ||
+        summary.notes != 0 || summary.pitchBends != 0 || !midi.empty())
+        return fail("out-of-range note left orphan MIDI events");
+
+    // A dropped overlapping note must not postpone the surviving note's bend reset.
+    PerformanceTake partialRangeTake;
+    partialRangeTake.sampleRate = 48000.0;
+    PerformanceEvent inRange = note;
+    inRange.pitchCents = 6050.0;
+    inRange.samplePosition = 1000;
+    inRange.durationSamples = 12000;
+    PerformanceEvent droppedOverlap = inRange;
+    droppedOverlap.pitchCents = 6250.0;
+    droppedOverlap.samplePosition = 6000;
+    droppedOverlap.durationSamples = 36000;
+    if (!partialRangeTake.append(inRange) ||
+        !partialRangeTake.append(droppedOverlap))
+        return fail("could not build partial-range overlap test");
+    if (!MidiExpressionProjector::project(partialRangeTake, narrowProfile,
+                                            midi, summary))
+        return fail("partial-range overlap projection failed");
+    bool survivingReset = false;
+    for (const auto& event : midi) {
+        if (event.kind == MidiProjectionKind::PitchBend &&
+            event.data2 == 8192 && event.samplePosition == 13000)
+            survivingReset = true;
+    }
+    if (summary.notes != 1 || !survivingReset)
+        return fail("dropped note incorrectly held the surviving bend");
+
     InstrumentProfile noBendProfile = profile;
     noBendProfile.supportsPitchBend = false;
     if (MidiExpressionProjector::project(take, noBendProfile, midi, summary))
