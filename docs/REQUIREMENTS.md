@@ -109,3 +109,8 @@ Release acceptance must identify each item as **Implemented**, **CI-verified**, 
 ### Microtonal MIDI compatibility constraints (current core foundation)
 
 Explicit harmony tones may carry cents offsets. For MIDI 1.0 output, the projector uses channel-wide pitch bend and must send Registered Parameter Number 0,0 (pitch-bend sensitivity) before any bend-dependent note so the receiver uses the same semitone range as the projector. Bend reset must wait until the final overlapping note using that bend ends. A dynamic pitch frame is rejected when more than one note is active on the same channel. Simultaneous notes requiring incompatible static bends are rejected. Profiles without pitch-bend support reject microtonal notes and do not receive bend-range RPN setup. Independent simultaneous bends require a future MPE or multi-channel allocator.
+
+
+### Independent-note MIDI channel allocation / future MPE
+
+The current MIDI 1.0 projector is channel-wide and must reject overlapping notes when their bend requirements conflict. A future MPE-capable path must be a separate, explicitly selected projection mode until verified. Its acceptance contract includes: a declared MPE zone and member-channel count; RPN 6 zone configuration; RPN 0,0 bend sensitivity on each member channel; one active note per member channel; per-note note-on/off and bend routing; bend reset before channel reuse; deterministic allocation and explicit channel-exhaustion failure; and tests for simultaneous distinct bends, same-time note starts/ends, channel reuse, and malformed/ambiguous expression identity. Dynamic expression without a reliable note association must be rejected rather than assigned by guesswork.
