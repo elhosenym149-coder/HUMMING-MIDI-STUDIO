@@ -63,6 +63,47 @@ int main() {
     std::error_code ignored;
     std::filesystem::remove(destination,ignored);
 
+
+    // Multi-track arrangement export is a separate API from first-release
+    // lead-only Take export. Each generated role becomes its own SMF track.
+    auto makeProfile = [](const char* id, int low, int high, int channel) {
+        InstrumentProfile p;
+        p.id = id; p.displayName = id; p.lowestMidiNote = low;
+        p.highestMidiNote = high; p.midiChannel = static_cast<std::uint8_t>(channel);
+        return p;
+    };
+    std::vector<ArrangementSourceNote> source{{0, 22050, 72, 100, 0, 0.98},
+                                               {22050, 22050, 74, 96, 0, 0.97}};
+    ArrangementHarmonySegment harmonyA{0, 22050, 48, {0, 4, 7}};
+    ArrangementHarmonySegment harmonyB{22050, 22050, 53, {0, 4, 7}};
+    TrackPlan leadPlan; leadPlan.role = TrackRole::Lead;
+    leadPlan.instrument = makeProfile("Lead Voice", 48, 96, 0);
+    TrackPlan bassPlan; bassPlan.role = TrackRole::Bass;
+    bassPlan.instrument = makeProfile("Bass", 28, 55, 1);
+    bassPlan.harmony = {harmonyA, harmonyB};
+    bassPlan.bassOctaveOffset = -12;
+    TrackPlan drumPlan; drumPlan.role = TrackRole::Percussion;
+    drumPlan.instrument = makeProfile("Drum Kit", 35, 81, 9);
+    drumPlan.rhythmPattern = {{0, 1000, 36, 100}, {11025, 1000, 38, 85}};
+    std::vector<ArrangementTrack> arrangement;
+    ArrangementSummary arrangementSummary;
+    assert(MultiInstrumentArrangementEngine::render(source,
+        {leadPlan, bassPlan, drumPlan}, arrangement, arrangementSummary));
+    std::vector<std::uint8_t> arrangedMidi;
+    StandardMidiFileSummary arrangedSummary;
+    assert(PerformanceTakeMidiExporter::encodeArrangement(arrangement, 44100.0,
+        98.0, arrangedMidi, arrangedSummary));
+    assert(arrangedSummary.tracks == 4); // tempo map + three instrument tracks
+    assert(arrangedSummary.notes == 6);  // two lead + two bass + two drum notes
+    assert(contains(arrangedMidi, {'L','e','a','d',' ','V','o','i','c','e'}));
+    assert(contains(arrangedMidi, {'B','a','s','s'}));
+    assert(contains(arrangedMidi, {'D','r','u','m',' ','K','i','t'}));
+    assert(arrangedMidi[8] == 0 && arrangedMidi[9] == 1);
+    auto unchangedArrangementMidi = arrangedMidi;
+    assert(!PerformanceTakeMidiExporter::encodeArrangement({}, 44100.0,
+        98.0, arrangedMidi, arrangedSummary));
+    assert(arrangedMidi == unchangedArrangementMidi);
+
     auto unchanged=midi;
     result.refinedTake.events.clear();
     assert(!PerformanceTakeMidiExporter::encode(result,midi,summary));
