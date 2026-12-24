@@ -74,6 +74,41 @@ int main() {
     TrackPlan invalidArpeggio = arp; invalidArpeggio.arpeggioStepSamples = 0;
     assert(!MultiInstrumentArrangementEngine::render(source, {invalidArpeggio}, tracks, summary));
 
+    // Explicit harmony produces independent accompaniment, not a copy of the lead.
+    std::vector<ArrangementSourceNote> melody{{0, 22050, 72, 100, 0, 0.98},
+                                               {22050, 22050, 74, 96, 0, 0.97}};
+    ArrangementHarmonySegment cMajor{0, 44100, 48, {0, 4, 7}};
+    ArrangementHarmonySegment fMajor{44100, 44100, 53, {0, 4, 7}};
+    TrackPlan harmonicBass; harmonicBass.role = TrackRole::Bass;
+    harmonicBass.instrument = profile("harmonic-bass", 28, 55, 1);
+    harmonicBass.harmony = {cMajor, fMajor};
+    TrackPlan piano; piano.role = TrackRole::Chordal;
+    piano.instrument = profile("piano", 48, 88, 2);
+    piano.harmony = {cMajor, fMajor};
+    TrackPlan drums; drums.role = TrackRole::Percussion;
+    drums.instrument = profile("gm-drums", 35, 81, 9);
+    drums.rhythmPattern = {{0, 3000, 36, 100}, {11025, 3000, 38, 85},
+                           {22050, 3000, 42, 70}, {33075, 3000, 38, 85}};
+    assert(MultiInstrumentArrangementEngine::render(melody,
+        {harmonicBass, piano, drums}, tracks, summary));
+    assert(tracks.size() == 3);
+    assert(tracks[0].events.size() == 2);
+    assert(tracks[0].events[0].pitchCents == 3600.0); // C2 from C3 root
+    assert(tracks[0].events[1].pitchCents == 4100.0); // F2 from F3 root
+    assert(tracks[1].events.size() == 6);
+    assert(tracks[1].events[0].pitchCents == 4800.0);
+    assert(tracks[1].events[1].pitchCents == 5200.0);
+    assert(tracks[1].events[2].pitchCents == 5500.0);
+    assert(tracks[2].events.size() == 4);
+    assert(tracks[2].events[0].pitchCents == 3600.0);
+    assert(tracks[2].events[1].pitchCents == 3800.0);
+    assert(tracks[2].events[0].samplePosition == 0);
+    assert(tracks[2].events[1].samplePosition == 11025);
+    assert(summary.generatedNotes == 12);
+    // A supplied drum pattern is independent of both lead pitches and lead timing.
+    assert(tracks[2].events[2].samplePosition == 22050);
+    assert(tracks[2].events[2].pitchCents == 4200.0);
+
     source[0].durationSamples = 0;
     assert(!MultiInstrumentArrangementEngine::render(source, {lead}, tracks, summary));
     return 0;
