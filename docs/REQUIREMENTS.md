@@ -37,6 +37,8 @@
 |---|---|---|---|
 | HMS-REQ-020 | P0 | Export editable MIDI from the first offline slice. | Export parses correctly and preserves expected event timing and pitch approximation. |
 | HMS-REQ-021 | P1 | Preserve supported pitch-expression data using a documented MIDI compatibility strategy. | MIDI inspection and playback tests in supported target configurations. |
+
+**Current microtonal MIDI constraint (experimental core support):** explicit harmony tones may carry cents offsets. Static offsets are represented by channel pitch-bend at note onset and reset after the final overlapping note sharing that bend. Standard MIDI 1.0 pitch bend is channel-wide; simultaneous notes on one channel that require different bend values are rejected. Instruments without pitch-bend support reject microtonal note output. Independent bends per simultaneous note require a future MPE or multi-channel allocator and must not be claimed as complete.
 | HMS-REQ-022 | P1 | Make FL Studio the first DAW workflow target. | Installation, import/playback, timing, and expression tests in a recorded FL Studio version. |
 | HMS-REQ-023 | P2 | Allow additional DAW adapters without changing core musical inference. | Adapter contract and independent host test suites. |
 
