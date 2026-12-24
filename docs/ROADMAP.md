@@ -139,6 +139,7 @@ The older stage checklist above is retained as historical research planning, but
 - [x] Add a core `encodeArrangement()` API that converts generated lanes to named SMF Type 1 tracks; regression test added.\n- [x] Add `PerformanceTakeMidiExportWorker::startArrangement()` so completed lanes are encoded and written on a background thread; worker regression test added.
 - [ ] Connect a real arrangement planner to the worker and expose a separate VST UI action. The existing Take export remains Lead-only.
 - [ ] Validate track identity, timing, expression and playback in a real DAW.
+- [x] Configure MIDI 1.0 pitch-bend sensitivity with RPN 0,0 before bend-dependent notes; reject dynamic bend frames that would retune multiple active notes on one channel. This does not implement MPE.
 - Keep accompaniment separate from the source/transcribed lead and expose editing/preview.
 
 ### Release 3 — universal instrument coverage
