@@ -206,12 +206,32 @@ bool MidiExpressionProjector::project(
 
     if (!instrument.supportsPitchBend) {
         for (const auto& event : take.events) {
-            if ((event.kind != EventKind::Note && event.kind != EventKind::PercussionHit) ||
-                event.confidence < minimumConfidence ||
-                event.pitchCents < -49.0 || event.pitchCents > 12749.0)
-                continue;
-            const double nearestCents = std::round(event.pitchCents / 100.0) * 100.0;
-            if (std::abs(event.pitchCents - nearestCents) > 0.5) return false;
+            if ((event.kind == EventKind::Note ||
+                 event.kind == EventKind::PercussionHit) &&
+                event.confidence >= minimumConfidence &&
+                event.pitchCents >= -49.0 && event.pitchCents <= 12749.0) {
+                const double nearestCents = std::round(event.pitchCents / 100.0) * 100.0;
+                if (std::abs(event.pitchCents - nearestCents) > 0.5) return false;
+            }
+            if (event.kind == EventKind::Pitch &&
+                event.confidence >= minimumConfidence) {
+                const auto active = std::find_if(take.events.begin(), take.events.end(),
+                    [&](const PerformanceEvent& note) {
+                        if ((note.kind != EventKind::Note &&
+                             note.kind != EventKind::PercussionHit) ||
+                            note.confidence < minimumConfidence ||
+                            note.pitchCents < -49.0 || note.pitchCents > 12749.0)
+                            return false;
+                        std::int64_t end = 0;
+                        return safeEventEnd(note, end, true) &&
+                            event.samplePosition >= note.samplePosition &&
+                            event.samplePosition < end;
+                    });
+                if (active != take.events.end() &&
+                    bendValue(event.pitchCents, nearestNote(active->pitchCents),
+                              instrument.pitchBendRangeSemitones) != 8192)
+                    return false;
+            }
         }
     }
 
@@ -271,9 +291,6 @@ bool MidiExpressionProjector::project(
                 continue;
             }
             event.data1 = static_cast<std::uint8_t>(mapped);
-        } else if (event.kind == MidiProjectionKind::PitchBend &&
-                   !instrument.supportsPitchBend) {
-            continue;
         } else if (event.kind == MidiProjectionKind::ControlChange) {
             if (!instrument.supportsPitchBend &&
                 (event.data1 == 101 || event.data1 == 100 ||
