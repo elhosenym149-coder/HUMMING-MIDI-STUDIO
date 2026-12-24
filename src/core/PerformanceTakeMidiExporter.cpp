@@ -47,6 +47,39 @@ bool PerformanceTakeMidiExporter::encode(
     return true;
 }
 
+
+bool PerformanceTakeMidiExporter::encodeArrangement(
+    const std::vector<ArrangementTrack>& arrangement, double sampleRate,
+    double tempoBpm, std::vector<std::uint8_t>& output,
+    StandardMidiFileSummary& summary, std::uint16_t ticksPerQuarter,
+    double minimumConfidence) {
+    if (arrangement.empty() || !std::isfinite(sampleRate) ||
+        sampleRate < 8000.0 || sampleRate > 384000.0 ||
+        !std::isfinite(tempoBpm) || tempoBpm < 20.0 || tempoBpm > 300.0 ||
+        !std::isfinite(minimumConfidence) || minimumConfidence < 0.0 ||
+        minimumConfidence > 1.0)
+        return false;
+
+    std::vector<TrackMidiProjection> projected;
+    MultiTrackMidiProjectionSummary projectionSummary;
+    if (!MultiTrackMidiProjector::project(arrangement, sampleRate, projected,
+            projectionSummary, minimumConfidence) || projected.empty())
+        return false;
+
+    StandardMidiFileOptions options;
+    options.sampleRate = sampleRate;
+    options.tempoBpm = tempoBpm;
+    options.ticksPerQuarter = ticksPerQuarter;
+    std::vector<std::uint8_t> encoded;
+    StandardMidiFileSummary encodedSummary;
+    if (!StandardMidiFileWriter::encode(projected, options, encoded, encodedSummary))
+        return false;
+
+    output.swap(encoded);
+    summary = encodedSummary;
+    return true;
+}
+
 bool PerformanceTakeMidiExporter::writeFileAtomically(
     const std::filesystem::path& destination,
     const std::vector<std::uint8_t>& bytes) {
