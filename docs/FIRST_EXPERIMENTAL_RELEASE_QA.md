@@ -68,7 +68,7 @@ Record before testing:
 
 - Instrument selector/profile entries are not instrument-specific audio recognition engines.
 - Live analysis is monophonic; polyphonic and mixed-source transcription are not claimed.
-- The current take exporter writes the captured lead only, not the full arrangement.
+- The VST Take UI currently exports the captured lead only. A separate background-worker API can export explicitly generated arrangement lanes, but no arrangement planner or VST UI action is connected to it yet.
 - The offline arrangement engine is an early foundation and is not a complete style-aware universal arranger.
 - Global instrument coverage is the long-term requirement and will be implemented in phases after first-build testing.
 
