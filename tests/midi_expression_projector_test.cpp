@@ -122,6 +122,31 @@ int main() {
     if (MidiExpressionProjector::project(conflicting, midi, summary, config))
         return fail("overlapping notes with incompatible channel bends were accepted");
 
+    PerformanceTake sharedBend;
+    sharedBend.sampleRate = 48000.0;
+    PerformanceEvent longer = note;
+    longer.pitchCents = 6050.0;
+    longer.samplePosition = 1000;
+    longer.durationSamples = 48000;
+    PerformanceEvent shorter = longer;
+    shorter.samplePosition = 12000;
+    shorter.durationSamples = 12000;
+    if (!sharedBend.append(longer) || !sharedBend.append(shorter))
+        return fail("could not build shared-bend overlap test");
+    if (!MidiExpressionProjector::project(sharedBend, midi, summary, config))
+        return fail("overlapping notes with the same bend were rejected");
+    bool resetAtShortEnd = false, resetAtLongEnd = false;
+    for (const auto& event : midi) {
+        if (event.kind == MidiProjectionKind::PitchBend &&
+            event.data2 == 8192 && event.samplePosition == 24000)
+            resetAtShortEnd = true;
+        if (event.kind == MidiProjectionKind::PitchBend &&
+            event.data2 == 8192 && event.samplePosition == 49000)
+            resetAtLongEnd = true;
+    }
+    if (resetAtShortEnd || !resetAtLongEnd)
+        return fail("shared bend was reset before the final overlapping note ended");
+
     MidiProjectionConfig invalid = config;
     invalid.pitchBendRangeSemitones = 0;
     if (MidiExpressionProjector::project(take, midi, summary, invalid))
