@@ -1,5 +1,6 @@
 #include "core/PerformanceTakeMidiExportWorker.h"
 
+#include <cmath>
 #include <utility>
 
 namespace hms::core {
