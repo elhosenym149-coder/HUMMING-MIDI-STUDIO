@@ -95,6 +95,16 @@ int main() {
     assert(tracks.size() == 1 && tracks[0].events.size() == 1);
     assert(tracks[0].events[0].samplePosition == nearEnd);
 
+    // Legacy arpeggio notes must never spill beyond the source note's duration.
+    std::vector<ArrangementSourceNote> shortArpSource{{0, 1000, 60, 90, 0, 1.0}};
+    TrackPlan shortArp = arp;
+    shortArp.arpeggioStepSamples = 5000;
+    assert(MultiInstrumentArrangementEngine::render(shortArpSource,
+        {shortArp}, tracks, summary));
+    assert(tracks.size() == 1 && tracks[0].events.size() == 1);
+    assert(tracks[0].events[0].samplePosition == 0);
+    assert(tracks[0].events[0].durationSamples == 1000.0);
+
     // Explicit harmony produces independent accompaniment, not a copy of the lead.
     std::vector<ArrangementSourceNote> melody{{0, 22050, 72, 100, 0, 0.98},
                                                {22050, 22050, 74, 96, 0, 0.97}};
