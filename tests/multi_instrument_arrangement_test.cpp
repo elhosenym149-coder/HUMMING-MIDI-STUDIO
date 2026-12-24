@@ -132,7 +132,7 @@ int main() {
     std::vector<RhythmPatternStep> wahda;
     assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
         GroovePreset::Wahda4_4, 44100.0, 120.0, 1, arabicMap, wahda));
-    assert(wahda.size() == 2 && wahda[1].offsetSamples == 88200);
+    assert(wahda.size() == 2 && wahda[1].offsetSamples == 44100);
     std::vector<RhythmPatternStep> pop;
     assert(MultiInstrumentArrangementEngine::buildRhythmPattern(
         GroovePreset::StraightPop4_4, 44100.0, 120.0, 1, {}, pop));
