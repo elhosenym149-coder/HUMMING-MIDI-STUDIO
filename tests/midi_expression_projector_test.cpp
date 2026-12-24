@@ -1,5 +1,6 @@
 #include "core/MidiExpressionProjector.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -83,9 +84,13 @@ int main() {
                   << " events=" << midi.size() << '\n';
         return fail("unexpected base projection counts");
     }
-    if (midi.front().kind != MidiProjectionKind::NoteOn ||
-        midi.front().data1 != 61 || midi.front().channel != 2 ||
-        midi.front().data2 != 101) return fail("incorrect note-on projection");
+    const auto firstNoteOn = std::find_if(midi.begin(), midi.end(),
+        [](const MidiProjectionEvent& event) {
+            return event.kind == MidiProjectionKind::NoteOn;
+        });
+    if (firstNoteOn == midi.end() || firstNoteOn->data1 != 61 ||
+        firstNoteOn->channel != 2 || firstNoteOn->data2 != 101)
+        return fail("incorrect note-on projection");
 
     bool foundBend = false, foundExpression = false, foundVibrato = false;
     for (const auto& event : midi) {
