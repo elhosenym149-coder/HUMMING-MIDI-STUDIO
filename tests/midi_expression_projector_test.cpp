@@ -270,15 +270,19 @@ int main() {
     outOfRangeNote.pitchCents = 6050.0;
     if (!outOfRangeTake.append(outOfRangeNote))
         return fail("could not build out-of-range profile test");
-    InstrumentProfile narrowProfile = profile;
-    narrowProfile.lowestMidiNote = 72;
-    narrowProfile.highestMidiNote = 80;
-    if (!MidiExpressionProjector::project(outOfRangeTake, narrowProfile,
+    InstrumentProfile outOfRangeProfile = profile;
+    outOfRangeProfile.lowestMidiNote = 78;
+    outOfRangeProfile.highestMidiNote = 80;
+    if (!MidiExpressionProjector::project(outOfRangeTake, outOfRangeProfile,
                                            midi, summary) ||
         summary.notes != 0 || summary.pitchBends != 0 || !midi.empty())
         return fail("out-of-range note left orphan MIDI events");
 
     // A dropped overlapping note must not postpone the surviving note's bend reset.
+    InstrumentProfile narrowProfile = profile;
+    narrowProfile.octaveTranspose = 0;
+    narrowProfile.lowestMidiNote = 60;
+    narrowProfile.highestMidiNote = 62;
     PerformanceTake partialRangeTake;
     partialRangeTake.sampleRate = 48000.0;
     PerformanceEvent inRange = note;
