@@ -46,6 +46,14 @@ bool PreRecordSessionEngine::append(const PerformanceEvent& event) {
     return take_.append(event);
 }
 
+bool PreRecordSessionEngine::setTempoBpm(double tempoBpm) noexcept {
+    if (state_ != PreRecordSessionState::Recording || !std::isfinite(tempoBpm) ||
+        tempoBpm < 20.0 || tempoBpm > 300.0) return false;
+    config_.tempoBpm = tempoBpm;
+    config_.quantize.tempoBpm = tempoBpm;
+    return true;
+}
+
 bool PreRecordSessionEngine::finish(PreRecordSessionResult& result) {
     if (state_ != PreRecordSessionState::Recording) return false;
 
