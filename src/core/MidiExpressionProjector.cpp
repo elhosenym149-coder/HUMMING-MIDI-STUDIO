@@ -226,9 +226,40 @@ bool MidiExpressionProjector::project(
     MidiProjectionSummary localSummary;
     if (!project(take, projected, localSummary, config)) return false;
 
+    struct MappedNoteSpan {
+        std::int64_t start{0};
+        std::int64_t end{0};
+        int sourceNote{0};
+        std::uint16_t staticBend{8192};
+    };
+    std::vector<MappedNoteSpan> mappedNotes;
+    mappedNotes.reserve(take.events.size());
+    for (const auto& sourceEvent : take.events) {
+        if ((sourceEvent.kind != EventKind::Note &&
+             sourceEvent.kind != EventKind::PercussionHit) ||
+            sourceEvent.confidence < minimumConfidence ||
+            sourceEvent.pitchCents < -49.0 || sourceEvent.pitchCents > 12749.0)
+            continue;
+        const int sourceNote = nearestNote(sourceEvent.pitchCents);
+        int mappedNote = 0;
+        if (sourceNote < 0 || sourceNote > 127 ||
+            !instrument.mapNote(sourceNote, mappedNote)) continue;
+        std::int64_t end = 0;
+        if (!safeEventEnd(sourceEvent, end, true)) {
+            summary = {};
+            return false;
+        }
+        mappedNotes.push_back({sourceEvent.samplePosition, end, sourceNote,
+            bendValue(sourceEvent.pitchCents, sourceNote,
+                      instrument.pitchBendRangeSemitones)});
+    }
+
     std::vector<MidiProjectionEvent> compatible;
-    compatible.reserve(projected.size());
+    compatible.reserve(projected.size() + mappedNotes.size() * 2);
     for (auto event : projected) {
+        // Rebuild bends from the notes that survived profile range mapping.
+        // This prevents orphan bends and resets being held by notes that were dropped.
+        if (event.kind == MidiProjectionKind::PitchBend) continue;
         if (event.kind == MidiProjectionKind::NoteOn ||
             event.kind == MidiProjectionKind::NoteOff) {
             int mapped = 0;
@@ -252,6 +283,59 @@ bool MidiExpressionProjector::project(
         }
         event.channel = instrument.midiChannel;
         compatible.push_back(event);
+    }
+
+    if (instrument.supportsPitchBend) {
+        for (const auto& note : mappedNotes) {
+            if (note.staticBend == 8192) continue;
+            compatible.push_back({MidiProjectionKind::PitchBend, note.start,
+                instrument.midiChannel, 0, note.staticBend, 1.0});
+            const bool sameBendContinues = std::any_of(
+                mappedNotes.begin(), mappedNotes.end(), [&](const MappedNoteSpan& active) {
+                    return active.staticBend == note.staticBend &&
+                        active.start < note.end && active.end > note.end;
+                });
+            if (!sameBendContinues) {
+                compatible.push_back({MidiProjectionKind::PitchBend, note.end,
+                    instrument.midiChannel, 0, 8192, 1.0});
+            }
+        }
+        for (const auto& sourceEvent : take.events) {
+            if (sourceEvent.kind != EventKind::Pitch ||
+                sourceEvent.confidence < minimumConfidence) continue;
+            const auto active = std::find_if(mappedNotes.begin(), mappedNotes.end(),
+                [&](const MappedNoteSpan& note) {
+                    return sourceEvent.samplePosition >= note.start &&
+                           sourceEvent.samplePosition < note.end;
+                });
+            if (active == mappedNotes.end()) continue;
+            compatible.push_back({MidiProjectionKind::PitchBend,
+                sourceEvent.samplePosition, instrument.midiChannel, 0,
+                bendValue(sourceEvent.pitchCents, active->sourceNote,
+                          instrument.pitchBendRangeSemitones),
+                sourceEvent.confidence});
+        }
+    }
+
+    const bool hasCompatibleBend = std::any_of(
+        compatible.begin(), compatible.end(), [](const MidiProjectionEvent& event) {
+            return event.kind == MidiProjectionKind::PitchBend;
+        });
+    if (!hasCompatibleBend) {
+        // Remove only the exact RPN 0,0 setup sequence injected by the base projector.
+        const std::uint8_t controllers[] = {101, 100, 6, 38, 101, 100};
+        const std::uint16_t values[] = {0, 0,
+            instrument.pitchBendRangeSemitones, 0, 127, 127};
+        std::size_t match = 0;
+        compatible.erase(std::remove_if(compatible.begin(), compatible.end(),
+            [&](const MidiProjectionEvent& event) {
+                if (event.kind != MidiProjectionKind::ControlChange ||
+                    event.samplePosition != 0 || match >= 6 ||
+                    event.data1 != controllers[match] || event.data2 != values[match])
+                    return false;
+                ++match;
+                return true;
+            }), compatible.end());
     }
 
     // Translate explicit articulation events through the selected instrument's
