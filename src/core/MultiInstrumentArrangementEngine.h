@@ -126,6 +126,36 @@ class MultiInstrumentArrangementEngine {
         return true;
     }
 
+    static bool validatePlan(const TrackPlan& plan,
+                             std::int64_t arrangementStart) noexcept {
+        const bool harmonyRole = plan.role == TrackRole::Bass ||
+            plan.role == TrackRole::Chordal || plan.role == TrackRole::Pad ||
+            plan.role == TrackRole::Arpeggio;
+        if (!plan.instrument.isValid() || plan.velocityScale > 200 ||
+            static_cast<std::uint8_t>(plan.role) >
+                static_cast<std::uint8_t>(TrackRole::Percussion) ||
+            (plan.role == TrackRole::Arpeggio && plan.arpeggioStepSamples <= 0) ||
+            (harmonyRole && !plan.harmony.empty() && !validateHarmony(plan.harmony)) ||
+            (harmonyRole && plan.harmony.empty() &&
+                (plan.role == TrackRole::Chordal || plan.role == TrackRole::Pad ||
+                 plan.role == TrackRole::Arpeggio) && plan.chordIntervals.empty()) ||
+            (plan.role == TrackRole::Bass &&
+                (plan.bassOctaveOffset < -48 || plan.bassOctaveOffset > 0)))
+            return false;
+        for (const auto& step : plan.rhythmPattern) {
+            if (step.offsetSamples < 0 || step.durationSamples <= 0 ||
+                step.midiNote < 0 || step.midiNote > 127 ||
+                step.velocityScale > 200 ||
+                arrangementStart > std::numeric_limits<std::int64_t>::max() - step.offsetSamples ||
+                arrangementStart + step.offsetSamples >
+                    std::numeric_limits<std::int64_t>::max() - step.durationSamples)
+                return false;
+        }
+        for (auto offset : plan.strumOffsetsSamples)
+            if (offset < 0) return false;
+        return true;
+    }
+
 public:
     // Builds a tempo-derived groove independently of lead note positions/pitches.
     static bool buildRhythmPattern(GroovePreset preset, double sampleRate,
@@ -224,31 +254,17 @@ public:
         if (!source.empty()) arrangementStart = source.front().samplePosition;
         for (const auto& note : source) arrangementStart = std::min(arrangementStart, note.samplePosition);
 
+        // Validate every lane before generating any output. This makes render()
+        // transactional: a bad later lane cannot leave a partial arrangement behind.
         for (const auto& plan : plans) {
-            const bool harmonyRole = plan.role == TrackRole::Bass ||
-                plan.role == TrackRole::Chordal || plan.role == TrackRole::Pad ||
-                plan.role == TrackRole::Arpeggio;
-            if (!plan.instrument.isValid() || plan.velocityScale > 200 ||
-                static_cast<std::uint8_t>(plan.role) > static_cast<std::uint8_t>(TrackRole::Percussion) ||
-                (plan.role == TrackRole::Arpeggio && plan.arpeggioStepSamples <= 0) ||
-                (harmonyRole && !plan.harmony.empty() && !validateHarmony(plan.harmony)) ||
-                (harmonyRole && plan.harmony.empty() &&
-                    (plan.role == TrackRole::Chordal || plan.role == TrackRole::Pad ||
-                     plan.role == TrackRole::Arpeggio) && plan.chordIntervals.empty()) ||
-                (plan.role == TrackRole::Bass && (plan.bassOctaveOffset < -48 || plan.bassOctaveOffset > 0)))
+            if (!validatePlan(plan, arrangementStart)) {
+                output.clear();
+                summary = {};
                 return false;
-            for (const auto& step : plan.rhythmPattern) {
-                if (step.offsetSamples < 0 || step.durationSamples <= 0 ||
-                    step.midiNote < 0 || step.midiNote > 127 ||
-                    step.velocityScale > 200 ||
-                    arrangementStart > std::numeric_limits<std::int64_t>::max() - step.offsetSamples ||
-                    arrangementStart + step.offsetSamples >
-                        std::numeric_limits<std::int64_t>::max() - step.durationSamples)
-                    return false;
             }
-            for (auto offset : plan.strumOffsetsSamples)
-                if (offset < 0) return false;
+        }
 
+        for (const auto& plan : plans) {
             ArrangementTrack track;
             track.role = plan.role;
             track.instrument = plan.instrument;
