@@ -117,6 +117,10 @@ Steinberg::tresult PLUGIN_API HmsProcessor::setActive(Steinberg::TBool state) {
         }
         profile.midiChannel = static_cast<std::uint8_t>(midiChannel_);
         config.instruments.push_back(std::move(profile));
+        const int captureSource = inputMode_ == 1 ? 0 : inputMode_ == 3 ? 2 :
+            inputMode_ == 4 ? 3 : inputMode_ == 5 ? 4 : 1;
+        captureWorker_.setNextTakeOptions(maqamIndex_, tonic_, interpretationMode_,
+            captureSource, targetInstrument_, midiChannel_);
         (void)captureWorker_.start(config, sampleRateHz_, "HMS Live Take", false);
     } else {
         captureEnabled_ = false;
@@ -397,6 +401,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
                 event.confidence = 1.0;
                 event.velocity = static_cast<std::uint8_t>(hit.velocity);
                 event.channel = static_cast<std::uint8_t>(midiChannel_);
+                event.velocity = static_cast<std::uint8_t>(midiVelocity_);
                 (void)captureWorker_.enqueue(event);
             }
             percussionNoteSamplesRemaining_ = std::max(1, static_cast<int>(sampleRateHz_ * 0.06));
@@ -440,6 +445,7 @@ void HmsProcessor::processSample(double sample, Steinberg::int32 sampleOffset,
         event.confidence = pitch.confidence;
         event.rms = pitch.rms;
         event.channel = static_cast<std::uint8_t>(midiChannel_);
+        event.velocity = static_cast<std::uint8_t>(midiVelocity_);
         (void)captureWorker_.enqueue(event);
     }
     int note = static_cast<int>(std::lround(
@@ -615,6 +621,10 @@ void HmsProcessor::updateParametersAtOffset(
                 continue;
             }
 
+            const int captureSource = inputMode_ == 1 ? 0 : inputMode_ == 3 ? 2 :
+                inputMode_ == 4 ? 3 : inputMode_ == 5 ? 4 : 1;
+            captureWorker_.setNextTakeOptions(maqamIndex_, tonic_, interpretationMode_,
+                captureSource, targetInstrument_, midiChannel_);
             const auto eventOffset = std::max<Steinberg::int32>(0, sampleOffset);
             if (virtualMidiEnabled_ != oldVirtualMidi && activeNote_ >= 0) {
                 closeActiveNote(events, eventOffset);
