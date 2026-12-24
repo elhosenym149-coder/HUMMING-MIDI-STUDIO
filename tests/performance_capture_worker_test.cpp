@@ -40,6 +40,7 @@ int main() {
          worker.state() == PerformanceCaptureWorkerState::Starting; ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     assert(worker.state() == PerformanceCaptureWorkerState::Recording);
+    assert(worker.setTempoBpm(96.0));
 
     PerformanceEvent note{};
     note.kind = EventKind::Note;
@@ -63,7 +64,8 @@ int main() {
     assert(worker.stop(result));
     assert(worker.state() == PerformanceCaptureWorkerState::Finished);
     assert(!worker.failed());
-    assert(result.config.tempoBpm == 120.0);
+    assert(result.config.tempoBpm == 96.0);
+    assert(result.config.quantize.tempoBpm == 96.0);
     assert(result.config.maqamIndex == 1);
     assert(result.config.tonic == 2);
     assert(result.rawTake.name == "HMS Take");
