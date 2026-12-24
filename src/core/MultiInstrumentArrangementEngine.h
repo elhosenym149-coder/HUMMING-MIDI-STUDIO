@@ -43,6 +43,20 @@ struct RhythmPatternStep {
     std::uint8_t velocityScale{100};
 };
 
+enum class GroovePreset : std::uint8_t {
+    Maqsum4_4, Saidi4_4, Malfuf2_4, Wahda4_4, StraightPop4_4
+};
+
+// MIDI note mapping is configurable because Arabic percussion libraries do not
+// share one universal note map. Defaults are GM-style placeholders.
+struct PercussionNoteMap {
+    int dum{36};
+    int tek{38};
+    int kick{36};
+    int snare{38};
+    int closedHat{42};
+};
+
 struct TrackPlan {
     TrackRole role{TrackRole::Lead};
     InstrumentProfile instrument;
