@@ -13,6 +13,46 @@
 #include <cmath>
 #include <cstring>
 
+namespace {
+void copyUtf8ToVstString128(const std::string& input, Steinberg::Vst::String128& output) {
+    std::size_t i = 0;
+    std::size_t written = 0;
+    while (i < input.size() && written < 127) {
+        const auto lead = static_cast<unsigned char>(input[i]);
+        std::uint32_t codepoint = 0;
+        std::size_t length = 0;
+        if (lead < 0x80) { codepoint = lead; length = 1; }
+        else if ((lead & 0xE0) == 0xC0) { codepoint = lead & 0x1F; length = 2; }
+        else if ((lead & 0xF0) == 0xE0) { codepoint = lead & 0x0F; length = 3; }
+        else if ((lead & 0xF8) == 0xF0) { codepoint = lead & 0x07; length = 4; }
+        else { output[written++] = static_cast<Steinberg::char16>('?'); ++i; continue; }
+        if (i + length > input.size()) { output[written++] = static_cast<Steinberg::char16>('?'); break; }
+        bool valid = true;
+        for (std::size_t j = 1; j < length; ++j) {
+            const auto continuation = static_cast<unsigned char>(input[i + j]);
+            if ((continuation & 0xC0) != 0x80) { valid = false; break; }
+            codepoint = (codepoint << 6) | (continuation & 0x3F);
+        }
+        if (!valid || codepoint > 0x10FFFF ||
+            (codepoint >= 0xD800 && codepoint <= 0xDFFF)) {
+            output[written++] = static_cast<Steinberg::char16>('?');
+            ++i;
+            continue;
+        }
+        if (codepoint <= 0xFFFF) {
+            output[written++] = static_cast<Steinberg::char16>(codepoint);
+        } else {
+            if (written + 2 > 127) break;
+            codepoint -= 0x10000;
+            output[written++] = static_cast<Steinberg::char16>(0xD800 + (codepoint >> 10));
+            output[written++] = static_cast<Steinberg::char16>(0xDC00 + (codepoint & 0x3FF));
+        }
+        i += length;
+    }
+    output[written] = 0;
+}
+}
+
 namespace hms::vst3 {
 
 Steinberg::FUnknown* HmsController::createInstance(void*) {
@@ -300,7 +340,10 @@ void HmsController::beginMidiExport() {
         VSTGUI::UTF8String("Standard MIDI"), VSTGUI::UTF8String("mid"),
         VSTGUI::UTF8String("audio/midi"));
     selector->setTitle("Export HMS Performance as MIDI");
-    selector->setDefaultSaveName(takeNames_[static_cast<std::size_t>(selected)] + ".mid");
+    const auto& exportName = static_cast<std::size_t>(selected) < takeFileNames_.size()
+        ? takeFileNames_[static_cast<std::size_t>(selected)]
+        : takeNames_[static_cast<std::size_t>(selected)];
+    selector->setDefaultSaveName(exportName + ".mid");
     selector->addFileExtension(midiExtension);
     selector->setDefaultExtension(midiExtension);
     const bool launched = selector->run([this, selected](VSTGUI::CNewFileSelector* completed) {
@@ -358,27 +401,38 @@ Steinberg::tresult PLUGIN_API HmsController::notify(Steinberg::Vst::IMessage* me
         if (parameter == nullptr) return Steinberg::kResultFalse;
 
         std::vector<std::string> refreshedNames;
+        std::vector<std::string> refreshedFileNames;
         refreshedNames.reserve(static_cast<std::size_t>(count));
+        refreshedFileNames.reserve(static_cast<std::size_t>(count));
         for (std::size_t i = 0; i < static_cast<std::size_t>(count); ++i) {
             const auto key = "take" + std::to_string(i);
+            const auto fileKey = "takeFileName" + std::to_string(i);
             const void* bytes = nullptr;
             Steinberg::uint32 size = 0;
             if (attributes->getBinary(key.c_str(), bytes, size) != Steinberg::kResultTrue ||
                 bytes == nullptr || size == 0 || size > 4096) continue;
             refreshedNames.emplace_back(static_cast<const char*>(bytes), size);
+            const void* fileBytes = nullptr;
+            Steinberg::uint32 fileSize = 0;
+            if (attributes->getBinary(fileKey.c_str(), fileBytes, fileSize) == Steinberg::kResultTrue &&
+                fileBytes != nullptr && fileSize > 0 && fileSize <= 4096) {
+                refreshedFileNames.emplace_back(static_cast<const char*>(fileBytes), fileSize);
+            } else {
+                refreshedFileNames.push_back(refreshedNames.back());
+            }
         }
-        if (refreshedNames != takeNames_) {
+        if (refreshedNames != takeNames_ || refreshedFileNames != takeFileNames_) {
             parameter->clear();
-            // Use the VST parameter's fixed-width UTF-16 string type for list labels.
             Steinberg::Vst::String128 placeholder{};
-            Steinberg::UString(placeholder, 128).fromAscii("Refresh to load takes");
+            copyUtf8ToVstString128("Refresh to load takes", placeholder);
             parameter->appendString(placeholder);
             for (const auto& name : refreshedNames) {
                 Steinberg::Vst::String128 label{};
-                Steinberg::UString(label, 128).fromAscii(name.c_str());
+                copyUtf8ToVstString128(name, label);
                 parameter->appendString(label);
             }
             takeNames_ = std::move(refreshedNames);
+            takeFileNames_ = std::move(refreshedFileNames);
             (void)EditController::setParamNormalized(kTakeSelectionParameter, 0.0);
             if (componentHandler != nullptr)
                 (void)componentHandler->restartComponent(Steinberg::Vst::kParamValuesChanged);
