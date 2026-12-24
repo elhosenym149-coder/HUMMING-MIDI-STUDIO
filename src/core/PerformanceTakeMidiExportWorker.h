@@ -3,6 +3,7 @@
 #include "core/PerformanceTakeMidiExporter.h"
 
 #include <atomic>
+#include <cstdint>
 #include <filesystem>
 #include <thread>
 
