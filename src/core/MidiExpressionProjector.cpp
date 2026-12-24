@@ -37,8 +37,9 @@ bool safeEventEnd(const PerformanceEvent& event, std::int64_t& end,
 int priority(MidiProjectionKind kind) noexcept {
     switch (kind) {
     case MidiProjectionKind::NoteOff: return 0;
-    case MidiProjectionKind::PitchBend: return 1;
-    case MidiProjectionKind::ControlChange: return 2;
+    // Controller setup (including RPN bend sensitivity) must precede pitch bend.
+    case MidiProjectionKind::ControlChange: return 1;
+    case MidiProjectionKind::PitchBend: return 2;
     case MidiProjectionKind::NoteOn: return 3;
     }
     return 4;
@@ -169,6 +170,22 @@ bool MidiExpressionProjector::project(
         }
     }
 
+    const bool hasPitchBend = std::any_of(projected.begin(), projected.end(),
+        [](const MidiProjectionEvent& event) {
+            return event.kind == MidiProjectionKind::PitchBend;
+        });
+    if (hasPitchBend) {
+        // MIDI 1.0 pitch-bend sensitivity is receiver state. Explicitly set
+        // RPN 0,0 so the bend range used by the projector matches the receiver.
+        const std::uint8_t rpnControllers[] = {101, 100, 6, 38, 101, 100};
+        const std::uint16_t rpnValues[] = {0, 0, cfg.pitchBendRangeSemitones, 0, 127, 127};
+        for (std::size_t i = 0; i < 6; ++i) {
+            projected.push_back({MidiProjectionKind::ControlChange, 0,
+                cfg.channel, rpnControllers[i], rpnValues[i], 1.0});
+        }
+        summary.controlChanges += 6;
+    }
+
     std::stable_sort(projected.begin(), projected.end(),
         [](const MidiProjectionEvent& a, const MidiProjectionEvent& b) {
             if (a.samplePosition != b.samplePosition)
@@ -225,6 +242,9 @@ bool MidiExpressionProjector::project(
                    !instrument.supportsPitchBend) {
             continue;
         } else if (event.kind == MidiProjectionKind::ControlChange) {
+            if (!instrument.supportsPitchBend &&
+                (event.data1 == 101 || event.data1 == 100 ||
+                 event.data1 == 6 || event.data1 == 38)) continue;
             if (event.data1 == instrument.expressionController &&
                 !instrument.supportsExpression) continue;
             if (event.data1 == instrument.modulationController &&
