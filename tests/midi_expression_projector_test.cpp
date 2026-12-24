@@ -129,6 +129,7 @@ int main() {
     longer.samplePosition = 1000;
     longer.durationSamples = 48000;
     PerformanceEvent shorter = longer;
+    shorter.pitchCents = 6250.0; // Different key, same -50-cent bend.
     shorter.samplePosition = 12000;
     shorter.durationSamples = 12000;
     if (!sharedBend.append(longer) || !sharedBend.append(shorter))
