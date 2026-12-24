@@ -390,8 +390,7 @@ public:
                         }
                         const auto duration = plan.role == TrackRole::Arpeggio
                             ? std::min(note.durationSamples - offset,
-                                std::max<std::int64_t>(1, note.durationSamples /
-                                    static_cast<std::int64_t>(std::max<std::size_t>(1, tones.size()))))
+                                plan.arpeggioStepSamples)
                             : note.durationSamples;
                         appendNote(track, plan, start, duration, tones[i], note.velocity,
                             note.articulation, note.confidence, summary);
