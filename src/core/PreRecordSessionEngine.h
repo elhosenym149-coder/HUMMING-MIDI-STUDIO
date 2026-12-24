@@ -31,6 +31,7 @@ public:
     bool start(std::int64_t startSamplePosition = 0);
     bool append(const PerformanceEvent& event);
     bool finish(PreRecordSessionResult& result);
+    bool setTempoBpm(double tempoBpm) noexcept;
     bool cancel();
 
     void reset() noexcept;
