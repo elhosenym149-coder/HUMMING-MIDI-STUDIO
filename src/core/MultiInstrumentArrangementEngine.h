@@ -291,8 +291,15 @@ public:
                         const auto start = segment.startSample + strum;
                         const auto remaining = segment.durationSamples - strum;
                         const bool arp = plan.role == TrackRole::Arpeggio;
+                        // Bound the multiplication before evaluating it: malformed
+                        // plans may contain a huge step and segments may start near
+                        // INT64_MAX. Keep every generated arp event inside the segment.
+                        const auto stepIndex = static_cast<std::int64_t>(i);
+                        if (arp && stepIndex > 0 &&
+                            plan.arpeggioStepSamples > (segment.durationSamples - 1) / stepIndex)
+                            continue;
                         const auto arpStart = arp
-                            ? segment.startSample + static_cast<std::int64_t>(i) * plan.arpeggioStepSamples
+                            ? segment.startSample + stepIndex * plan.arpeggioStepSamples
                             : start;
                         if (arp && arpStart >= segment.startSample + segment.durationSamples) continue;
                         const auto duration = arp
@@ -318,10 +325,16 @@ public:
                         default: break;
                     }
                     for (std::size_t i = 0; i < tones.size(); ++i) {
-                        const auto start = note.samplePosition +
-                            (plan.role == TrackRole::Arpeggio
-                                ? static_cast<std::int64_t>(i) * plan.arpeggioStepSamples : 0);
-                        if (start > std::numeric_limits<std::int64_t>::max() - 1) continue;
+                        auto start = note.samplePosition;
+                        if (plan.role == TrackRole::Arpeggio && i > 0) {
+                            const auto stepIndex = static_cast<std::int64_t>(i);
+                            // Avoid signed overflow when an imported plan carries an
+                            // extreme arpeggio step and the source starts late.
+                            if (plan.arpeggioStepSamples >
+                                (std::numeric_limits<std::int64_t>::max() - note.samplePosition) / stepIndex)
+                                continue;
+                            start += stepIndex * plan.arpeggioStepSamples;
+                        }
                         const auto duration = plan.role == TrackRole::Arpeggio
                             ? std::max<std::int64_t>(1, note.durationSamples /
                                 static_cast<std::int64_t>(std::max<std::size_t>(1, tones.size())))
