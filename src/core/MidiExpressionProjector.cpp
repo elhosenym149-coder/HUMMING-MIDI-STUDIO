@@ -65,9 +65,19 @@ bool MidiExpressionProjector::project(
             if (staticBend != 8192) {
                 projected.push_back({MidiProjectionKind::PitchBend,
                     event.samplePosition, cfg.channel, 0, staticBend, event.confidence});
-                projected.push_back({MidiProjectionKind::PitchBend, end,
-                    cfg.channel, 0, 8192, event.confidence});
-                summary.pitchBends += 2;
+                const bool sameBendContinues = std::any_of(
+                    notes.begin(), notes.end(), [&](const NoteSpan& active) {
+                        return active.staticBend == staticBend &&
+                            active.start < end && active.end > end;
+                    });
+                // Do not reset a shared channel bend while another overlapping
+                // note still depends on that same bend value.
+                if (!sameBendContinues) {
+                    projected.push_back({MidiProjectionKind::PitchBend, end,
+                        cfg.channel, 0, 8192, event.confidence});
+                    ++summary.pitchBends;
+                }
+                ++summary.pitchBends;
             }
             projected.push_back({MidiProjectionKind::NoteOn, event.samplePosition,
                 cfg.channel, static_cast<std::uint8_t>(note),
