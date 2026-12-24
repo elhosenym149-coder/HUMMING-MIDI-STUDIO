@@ -134,6 +134,7 @@ The older stage checklist above is retained as historical research planning, but
 
 ### Release 2 — multi-track arrangement and MIDI
 - Infer or accept explicit harmony/chord progression and meter/rhythm patterns.\n- [x] Generate initial tempo-derived percussion groove presets (Maqsum, Saidi, Malfuf, Wahda and Straight Pop) independently of the lead melody.\n- [ ] Add swing/humanization, regional groove variations, percussion articulations and reviewed reference-performance comparisons.
+- [ ] Design and implement a separate MPE/member-channel projection mode: explicit zone setup (RPN 6), per-member bend sensitivity (RPN 0,0), one-note channel ownership, note/bend routing, reset-before-reuse, deterministic exhaustion handling, and ambiguity rejection. Keep the existing single-channel projector as the compatibility path.
 - Build independent style-aware bass, chord, piano/keys, guitar, pad, arpeggio, counter-melody and percussion generators.
 - Add instrument-specific range, voicing, articulation and playable-technique constraints.
 - [x] Add a core `encodeArrangement()` API that converts generated lanes to named SMF Type 1 tracks; regression test added.\n- [x] Add `PerformanceTakeMidiExportWorker::startArrangement()` so completed lanes are encoded and written on a background thread; worker regression test added.
