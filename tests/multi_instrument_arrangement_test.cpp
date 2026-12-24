@@ -3,6 +3,7 @@
 #undef NDEBUG
 #endif
 #include <cassert>
+#include <limits>
 #include <vector>
 
 using namespace hms::core;
@@ -73,6 +74,26 @@ int main() {
 
     TrackPlan invalidArpeggio = arp; invalidArpeggio.arpeggioStepSamples = 0;
     assert(!MultiInstrumentArrangementEngine::render(source, {invalidArpeggio}, tracks, summary));
+
+    // Extreme arpeggio steps must not overflow signed sample positions when
+    // the source/segment begins close to INT64_MAX.
+    const auto nearEnd = std::numeric_limits<std::int64_t>::max() - 100;
+    ArrangementHarmonySegment edgeHarmony{nearEnd, 100, 60, {0, 4, 7}};
+    TrackPlan edgeArp; edgeArp.role = TrackRole::Arpeggio;
+    edgeArp.instrument = profile("edge-arp", 48, 96, 5);
+    edgeArp.harmony = {edgeHarmony};
+    edgeArp.arpeggioStepSamples = std::numeric_limits<std::int64_t>::max();
+    assert(MultiInstrumentArrangementEngine::render({}, {edgeArp}, tracks, summary));
+    assert(tracks.size() == 1 && tracks[0].events.size() == 1);
+    assert(tracks[0].events[0].samplePosition == nearEnd);
+
+    TrackPlan legacyEdgeArp = edgeArp;
+    legacyEdgeArp.harmony.clear();
+    std::vector<ArrangementSourceNote> edgeSource{{nearEnd, 100, 60, 90, 0, 1.0}};
+    assert(MultiInstrumentArrangementEngine::render(edgeSource,
+        {legacyEdgeArp}, tracks, summary));
+    assert(tracks.size() == 1 && tracks[0].events.size() == 1);
+    assert(tracks[0].events[0].samplePosition == nearEnd);
 
     // Explicit harmony produces independent accompaniment, not a copy of the lead.
     std::vector<ArrangementSourceNote> melody{{0, 22050, 72, 100, 0, 0.98},
