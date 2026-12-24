@@ -44,7 +44,7 @@ bool MidiExpressionProjector::project(
 
     std::vector<MidiProjectionEvent> projected;
     projected.reserve(take.events.size() * 2);
-    struct NoteSpan { std::int64_t start; std::int64_t end; int note; };
+    struct NoteSpan { std::int64_t start; std::int64_t end; int note; std::uint16_t staticBend; };
     std::vector<NoteSpan> notes;
     notes.reserve(take.events.size());
 
@@ -56,7 +56,19 @@ bool MidiExpressionProjector::project(
             const auto duration = static_cast<std::int64_t>(
                 std::llround(event.durationSamples));
             const auto end = event.samplePosition + std::max<std::int64_t>(1, duration);
-            notes.push_back({event.samplePosition, end, note});
+            const auto staticBend = bendValue(event.pitchCents, note,
+                cfg.pitchBendRangeSemitones);
+            notes.push_back({event.samplePosition, end, note, staticBend});
+            // A note's own pitch may already be microtonal (e.g. a quarter-tone
+            // harmony tone). Emit its static bend before NoteOn and reset after
+            // NoteOff; pitch-frame events can then add expressive movement.
+            if (staticBend != 8192) {
+                projected.push_back({MidiProjectionKind::PitchBend,
+                    event.samplePosition, cfg.channel, 0, staticBend, event.confidence});
+                projected.push_back({MidiProjectionKind::PitchBend, end,
+                    cfg.channel, 0, 8192, event.confidence});
+                summary.pitchBends += 2;
+            }
             projected.push_back({MidiProjectionKind::NoteOn, event.samplePosition,
                 cfg.channel, static_cast<std::uint8_t>(note),
                 static_cast<std::uint16_t>(event.velocity == 0 ? cfg.velocity : event.velocity),
@@ -64,6 +76,16 @@ bool MidiExpressionProjector::project(
             projected.push_back({MidiProjectionKind::NoteOff, end, cfg.channel,
                 static_cast<std::uint8_t>(note), 0, event.confidence});
             ++summary.notes;
+        }
+    }
+
+    // Pitch bend is channel-wide in standard MIDI. Overlapping notes on
+    // one channel can share a bend only when their static offsets agree.
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        for (std::size_t j = i + 1; j < notes.size(); ++j) {
+            const bool overlap = notes[i].start < notes[j].end &&
+                                 notes[j].start < notes[i].end;
+            if (overlap && notes[i].staticBend != notes[j].staticBend) return false;
         }
     }
 
