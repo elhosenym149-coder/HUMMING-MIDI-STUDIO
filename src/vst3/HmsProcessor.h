@@ -6,11 +6,14 @@
 #include "core/InstrumentProfileCatalog.h"
 #include "bridge/VirtualMidiWorker.h"
 #include "core/PerformanceCaptureWorker.h"
+#include "core/PerformanceTakeMidiExportWorker.h"
+#include "pluginterfaces/vst/ivstmessage.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "pluginterfaces/base/ibstream.h"
 
 #include <array>
+#include <filesystem>
 #include <vector>
 
 namespace hms::vst3 {
@@ -23,6 +26,7 @@ public:
     static Steinberg::FUnknown* createInstance(void*);
 
     Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) SMTG_OVERRIDE;
+    Steinberg::tresult PLUGIN_API notify(Steinberg::Vst::IMessage* message) SMTG_OVERRIDE;
     [[nodiscard]] const hms::core::PreRecordSessionResult& lastCaptureResult() const noexcept { return lastCaptureResult_; }
     [[nodiscard]] std::vector<hms::core::PreRecordSessionResult> capturedTakesSnapshot() const {
         return captureWorker_.snapshotCompletedTakes();
@@ -59,6 +63,7 @@ private:
 
     hms::bridge::VirtualMidiWorker virtualMidiWorker_{};
     hms::core::PerformanceCaptureWorker captureWorker_{};
+    hms::core::PerformanceTakeMidiExportWorker midiExportWorker_{};
     hms::core::PreRecordSessionResult lastCaptureResult_{};
     std::int64_t absoluteSamplePosition_{0};
     std::int64_t currentBlockStartSamplePosition_{0};
