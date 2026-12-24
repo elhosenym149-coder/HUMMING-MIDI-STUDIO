@@ -65,6 +65,9 @@ bool MidiExpressionProjector::project(
     for (const auto& event : take.events) {
         if (event.confidence < cfg.minimumConfidence) continue;
         if (event.kind == EventKind::Note || event.kind == EventKind::PercussionHit) {
+            // Bound before rounding/casting: valid event records may contain
+            // finite but astronomically large pitch values.
+            if (event.pitchCents < -49.0 || event.pitchCents > 12749.0) continue;
             const int note = nearestNote(event.pitchCents);
             if (note < 0 || note > 127) continue;
             std::int64_t end = 0;
@@ -186,7 +189,9 @@ bool MidiExpressionProjector::project(
 
     if (!instrument.supportsPitchBend) {
         for (const auto& event : take.events) {
-            if (event.kind != EventKind::Note && event.kind != EventKind::PercussionHit)
+            if ((event.kind != EventKind::Note && event.kind != EventKind::PercussionHit) ||
+                event.confidence < minimumConfidence ||
+                event.pitchCents < -49.0 || event.pitchCents > 12749.0)
                 continue;
             const double nearestCents = std::round(event.pitchCents / 100.0) * 100.0;
             if (std::abs(event.pitchCents - nearestCents) > 0.5) return false;
