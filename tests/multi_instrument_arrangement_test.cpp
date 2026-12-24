@@ -151,6 +151,28 @@ int main() {
     assert(tracks[2].events[2].samplePosition == 22050);
     assert(tracks[2].events[2].pitchCents == 4200.0);
 
+    // Explicit harmony can carry quarter-tone offsets into the MIDI projector.
+    ArrangementHarmonySegment maqamHarmony{0, 22050, 60, {0, 2, 4}};
+    maqamHarmony.chordIntervalCents = {0, 50, -50};
+    TrackPlan maqamKeys; maqamKeys.role = TrackRole::Chordal;
+    maqamKeys.instrument = profile("maqam-keys", 48, 84, 6);
+    maqamKeys.harmony = {maqamHarmony};
+    assert(MultiInstrumentArrangementEngine::render({}, {maqamKeys}, tracks, summary));
+    assert(tracks.size() == 1 && tracks[0].events.size() == 3);
+    assert(tracks[0].events[0].pitchCents == 6000.0);
+    assert(tracks[0].events[1].pitchCents == 6250.0);
+    assert(tracks[0].events[2].pitchCents == 6350.0);
+
+    // Same-channel simultaneous notes requiring different bends are rejected
+    // by the MIDI projector (standard MIDI pitch bend is channel-wide).
+    assert(!MultiTrackMidiProjector::project(tracks, 44100.0, midiTracks, midiSummary));
+    ArrangementHarmonySegment invalidMaqamHarmony = maqamHarmony;
+    invalidMaqamHarmony.chordIntervalCents = {0, 50};
+    TrackPlan invalidMaqamPlan = maqamKeys;
+    invalidMaqamPlan.harmony = {invalidMaqamHarmony};
+    assert(!MultiInstrumentArrangementEngine::render({}, {invalidMaqamPlan}, tracks, summary));
+    assert(tracks.empty());
+
     // Groove presets create explicit tempo-derived patterns independent of melody.
     PercussionNoteMap arabicMap;
     arabicMap.dum = 60; arabicMap.tek = 62;
