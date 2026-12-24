@@ -135,7 +135,9 @@ The older stage checklist above is retained as historical research planning, but
 - Infer or accept explicit harmony/chord progression and meter/rhythm patterns.
 - Build independent style-aware bass, chord, piano/keys, guitar, pad, arpeggio, counter-melody and percussion generators.
 - Add instrument-specific range, voicing, articulation and playable-technique constraints.
-- [x] Add a core `encodeArrangement()` API that converts generated lanes to named SMF Type 1 tracks; regression test added.\n- [ ] Connect arrangement generation and multi-track encoding to a background export worker and a separate VST UI action.\n- [ ] Validate track identity, timing, expression and playback in a real DAW. The existing Take export remains Lead-only.
+- [x] Add a core `encodeArrangement()` API that converts generated lanes to named SMF Type 1 tracks; regression test added.\n- [x] Add `PerformanceTakeMidiExportWorker::startArrangement()` so completed lanes are encoded and written on a background thread; worker regression test added.
+- [ ] Connect a real arrangement planner to the worker and expose a separate VST UI action. The existing Take export remains Lead-only.
+- [ ] Validate track identity, timing, expression and playback in a real DAW.
 - Keep accompaniment separate from the source/transcribed lead and expose editing/preview.
 
 ### Release 3 — universal instrument coverage
