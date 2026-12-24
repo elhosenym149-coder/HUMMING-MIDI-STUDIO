@@ -312,6 +312,19 @@ int main() {
     noBendProfile.supportsPitchBend = false;
     if (MidiExpressionProjector::project(take, noBendProfile, midi, summary))
         return fail("microtonal note was silently rounded for a no-bend instrument");
+
+    PerformanceTake glidingSemitoneTake;
+    glidingSemitoneTake.sampleRate = 48000.0;
+    PerformanceEvent semitoneNote = note;
+    semitoneNote.pitchCents = 6100.0;
+    PerformanceEvent glide = pitch;
+    glide.pitchCents = 6125.0;
+    if (!glidingSemitoneTake.append(semitoneNote) ||
+        !glidingSemitoneTake.append(glide))
+        return fail("could not build unsupported glide test");
+    if (MidiExpressionProjector::project(glidingSemitoneTake, noBendProfile,
+                                          midi, summary))
+        return fail("dynamic pitch bend was silently discarded for a no-bend instrument");
     std::cout << "MIDI expression projection test passed\n";
     return 0;
 }
