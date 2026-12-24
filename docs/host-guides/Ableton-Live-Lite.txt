@@ -1,8 +1,25 @@
 HUMMING MIDI STUDIO — Ableton Live Lite setup
 
+A. Install and scan HMS
 1. Close Live before installing HMS.
 2. HMS VST3 installs to %LOCALAPPDATA%\Programs\Common\VST3\hms_voice_to_midi.vst3.
 3. Open Live Preferences > Plug-Ins, enable VST3 plug-ins, and rescan.
-4. Find HMS Voice to MIDI in the VST3 browser and insert it as an audio effect on an audio track.
+4. Find HMS Voice to MIDI in the VST3 browser and insert it as an audio effect on the audio track carrying your humming, singing, or instrument recording.
 
-Limitations: This is an audio-effect VST3 prototype, not a MIDI effect or instrument. Ableton-specific project scanning, track recognition, direct MIDI routing, and arrangement continuation are not implemented or host-tested. This installer option adds this guide only.
+B. Route live MIDI to an instrument track (Windows)
+HMS can send MIDI to a Windows MIDI output endpoint named exactly "HMS Virtual MIDI". The endpoint must be created by a separate virtual MIDI port utility; HMS does not create the Windows port itself.
+1. Install a virtual MIDI port utility such as loopMIDI.
+2. Create one output port and name it exactly: HMS Virtual MIDI.
+3. In HMS, enable "Virtual MIDI Keyboard". Its status should change from "Searching for HMS Virtual MIDI" to "Connected".
+4. In Live Preferences > Link, Tempo & MIDI, locate the HMS Virtual MIDI input. Enable Track for that input.
+5. Create a MIDI track and load a receiving instrument (for example, Kontakt 8) on it.
+6. Set the MIDI track input to HMS Virtual MIDI, choose the desired channel or All Channels, and set Monitor to In for the first test.
+7. Play humming or singing into the audio track. Confirm that the MIDI track receives note-on and note-off events. Test pitch-bend separately with an instrument preset configured for the same bend range selected in HMS.
+
+C. Troubleshooting
+- If HMS remains on "Searching", confirm the virtual port exists and the name matches exactly; then toggle Virtual MIDI Keyboard Off/On.
+- If Live sees the port but receives no notes, check that the audio reaches HMS, Bypass is Off, the input gate is appropriate, and the MIDI track is monitoring the HMS input.
+- If notes arrive but Arabic quarter-tone bends sound wrong, configure the receiving instrument's pitch-bend range to match HMS.
+
+Limitations
+This is an audio-effect VST3 prototype with a Windows virtual MIDI output path. The VST3 event output and Windows virtual-port route are separate mechanisms. Ableton-specific project scanning, track recognition, direct MIDI clip writing, and arrangement continuation are not implemented or host-tested. The installer option adds this guide only. Actual end-to-end Ableton validation remains pending.
