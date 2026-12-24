@@ -381,3 +381,12 @@ The goal is broad compatibility through standards and adapters, not a claim that
 Every UI field carries one of these provenance states. Missing information remains unknown; it is never silently filled with guesses.
 
 **Acceptance gate:** for each host/version, scan or manually select a real project, identify a destination, send or import a known MIDI fixture, verify notes and pitch expression at the destination, and confirm existing project material remains unchanged. Save a test report and exact host/plugin versions.
+
+
+## Universal instrument scope and phased support (2026-12-25)
+
+The intended product scope is every musical instrument and instrument tradition worldwide, including acoustic, electric, electronic, sampled, synthesized, hybrid, regional, folk, historical, orchestral, contemporary, ensemble and user-defined instruments. The taxonomy must remain open-ended; the initial selector list is not exhaustive and must never impose a fixed maximum.
+
+For each instrument, support is declared independently for identity recognition, monophonic/polyphonic transcription, range/tuning, articulation and ornament detection, expression extraction, MIDI mapping, arrangement behavior and named sound-library playback. Each capability requires family-specific test recordings and evidence. Unknown instruments must be handled through explicit uncertainty and optional user-authored profiles, not guessed identities.
+
+The initial experimental VST release remains a limited monophonic live voice/pitch-to-MIDI slice. Instrument selection is currently a target/prior UI parameter and does not mean an instrument-specific recognition model exists. Universal instrument coverage is a later staged objective, not a claim about the first build.
