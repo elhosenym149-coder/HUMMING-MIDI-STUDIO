@@ -231,6 +231,7 @@ bool MidiExpressionProjector::project(
         std::int64_t end{0};
         int sourceNote{0};
         std::uint16_t staticBend{8192};
+        double confidence{1.0};
     };
     std::vector<MappedNoteSpan> mappedNotes;
     mappedNotes.reserve(take.events.size());
@@ -251,7 +252,8 @@ bool MidiExpressionProjector::project(
         }
         mappedNotes.push_back({sourceEvent.samplePosition, end, sourceNote,
             bendValue(sourceEvent.pitchCents, sourceNote,
-                      instrument.pitchBendRangeSemitones)});
+                      instrument.pitchBendRangeSemitones),
+            sourceEvent.confidence});
     }
 
     std::vector<MidiProjectionEvent> compatible;
@@ -289,7 +291,7 @@ bool MidiExpressionProjector::project(
         for (const auto& note : mappedNotes) {
             if (note.staticBend == 8192) continue;
             compatible.push_back({MidiProjectionKind::PitchBend, note.start,
-                instrument.midiChannel, 0, note.staticBend, 1.0});
+                instrument.midiChannel, 0, note.staticBend, note.confidence});
             const bool sameBendContinues = std::any_of(
                 mappedNotes.begin(), mappedNotes.end(), [&](const MappedNoteSpan& active) {
                     return active.staticBend == note.staticBend &&
@@ -297,7 +299,7 @@ bool MidiExpressionProjector::project(
                 });
             if (!sameBendContinues) {
                 compatible.push_back({MidiProjectionKind::PitchBend, note.end,
-                    instrument.midiChannel, 0, 8192, 1.0});
+                    instrument.midiChannel, 0, 8192, note.confidence});
             }
         }
         for (const auto& sourceEvent : take.events) {
