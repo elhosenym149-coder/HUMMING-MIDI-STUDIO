@@ -117,5 +117,50 @@ int main() {
     assert(worker.stop(second));
     assert(second.rawTake.name == "Second take");
     assert(second.rawTake.events.empty());
+
+    // A single service thread must support multiple independently finalized
+    // takes without stopping/restarting the worker or touching the audio thread.
+    PerformanceCaptureWorker multiTakeWorker;
+    assert(multiTakeWorker.start(config, 48000.0, "Multi take", false));
+    assert(multiTakeWorker.state() == PerformanceCaptureWorkerState::Idle);
+    assert(multiTakeWorker.setTempoBpm(110.0));
+    assert(multiTakeWorker.requestCapture(true));
+    for (int i = 0; i < 1000 &&
+         multiTakeWorker.state() != PerformanceCaptureWorkerState::Recording; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    assert(multiTakeWorker.state() == PerformanceCaptureWorkerState::Recording);
+    PerformanceEvent firstTakeNote{};
+    firstTakeNote.kind = EventKind::Note;
+    firstTakeNote.samplePosition = 100;
+    firstTakeNote.durationSamples = 2400.0;
+    firstTakeNote.pitchCents = 6000.0;
+    firstTakeNote.rawPitchCents = 5995.0;
+    firstTakeNote.confidence = 0.95;
+    firstTakeNote.velocity = 88;
+    assert(multiTakeWorker.enqueue(firstTakeNote));
+    assert(multiTakeWorker.requestCapture(false));
+    for (int i = 0; i < 1000 &&
+         multiTakeWorker.state() != PerformanceCaptureWorkerState::Idle; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    assert(multiTakeWorker.state() == PerformanceCaptureWorkerState::Idle);
+
+    assert(multiTakeWorker.setTempoBpm(98.0));
+    assert(multiTakeWorker.requestCapture(true));
+    for (int i = 0; i < 1000 &&
+         multiTakeWorker.state() != PerformanceCaptureWorkerState::Recording; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    assert(multiTakeWorker.state() == PerformanceCaptureWorkerState::Recording);
+    PerformanceEvent secondTakeNote = firstTakeNote;
+    secondTakeNote.samplePosition = 900;
+    assert(multiTakeWorker.enqueue(secondTakeNote));
+
+    PreRecordSessionResult finalTake;
+    assert(multiTakeWorker.stop(finalTake));
+    assert(multiTakeWorker.completedTakes().size() == 2);
+    assert(multiTakeWorker.completedTakes()[0].rawTake.name == "Multi take");
+    assert(multiTakeWorker.completedTakes()[1].rawTake.name == "Multi take 2");
+    assert(multiTakeWorker.completedTakes()[0].config.tempoBpm == 110.0);
+    assert(multiTakeWorker.completedTakes()[1].config.tempoBpm == 98.0);
+    assert(finalTake.rawTake.name == "Multi take 2");
     return 0;
 }
