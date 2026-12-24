@@ -127,6 +127,84 @@ class MultiInstrumentArrangementEngine {
     }
 
 public:
+    // Builds a tempo-derived groove independently of lead note positions/pitches.
+    static bool buildRhythmPattern(GroovePreset preset, double sampleRate,
+                                   double tempoBpm, std::uint32_t bars,
+                                   const PercussionNoteMap& noteMap,
+                                   std::vector<RhythmPatternStep>& output) {
+        output.clear();
+        if (!std::isfinite(sampleRate) || sampleRate < 8000.0 ||
+            sampleRate > 384000.0 || !std::isfinite(tempoBpm) ||
+            tempoBpm < 20.0 || tempoBpm > 300.0 || bars == 0 || bars > 256)
+            return false;
+        const int mapNotes[] = {noteMap.dum, noteMap.tek, noteMap.kick,
+                                noteMap.snare, noteMap.closedHat};
+        for (int note : mapNotes)
+            if (note < 0 || note > 127) return false;
+
+        struct Hit { int slot; int note; std::uint8_t velocity; };
+        std::vector<Hit> hits;
+        int beatsPerBar = 4;
+        switch (preset) {
+            case GroovePreset::Maqsum4_4:
+                hits = {{0,noteMap.dum,112},{2,noteMap.tek,82},
+                        {3,noteMap.tek,70},{4,noteMap.dum,104},
+                        {6,noteMap.tek,88},{7,noteMap.tek,68}};
+                break;
+            case GroovePreset::Saidi4_4:
+                hits = {{0,noteMap.dum,116},{2,noteMap.tek,82},
+                        {3,noteMap.dum,92},{4,noteMap.dum,106},
+                        {6,noteMap.tek,88},{7,noteMap.tek,72}};
+                break;
+            case GroovePreset::Malfuf2_4:
+                beatsPerBar = 2;
+                hits = {{0,noteMap.dum,112},{1,noteMap.tek,76},
+                        {2,noteMap.tek,92},{3,noteMap.tek,74}};
+                break;
+            case GroovePreset::Wahda4_4:
+                hits = {{0,noteMap.dum,112},{4,noteMap.tek,78}};
+                break;
+            case GroovePreset::StraightPop4_4:
+                for (int slot = 0; slot < 8; ++slot)
+                    hits.push_back({slot,noteMap.closedHat,
+                        static_cast<std::uint8_t>(slot % 2 == 0 ? 68 : 48)});
+                hits.push_back({0,noteMap.kick,112});
+                hits.push_back({4,noteMap.kick,104});
+                hits.push_back({2,noteMap.snare,96});
+                hits.push_back({6,noteMap.snare,100});
+                break;
+            default: return false;
+        }
+
+        const long double samplesPerBeat =
+            static_cast<long double>(sampleRate) * 60.0L / tempoBpm;
+        const auto beatSamples = static_cast<std::int64_t>(std::llround(samplesPerBeat));
+        if (beatSamples <= 0 || beatSamples > std::numeric_limits<std::int64_t>::max() / 2)
+            return false;
+        const auto eighthSamples = std::max<std::int64_t>(1, beatSamples / 2);
+        const auto barSamples = beatSamples * beatsPerBar;
+        if (barSamples <= 0 || static_cast<std::uint64_t>(barSamples) >
+            static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) / bars)
+            return false;
+        const auto hitDuration = std::max<std::int64_t>(1,
+            static_cast<std::int64_t>(std::llround(sampleRate * 0.09)));
+        output.reserve(static_cast<std::size_t>(bars) * hits.size());
+        for (std::uint32_t bar = 0; bar < bars; ++bar) {
+            const auto barStart = static_cast<std::int64_t>(bar) * barSamples;
+            for (const auto& hit : hits) {
+                if (hit.slot < 0 || hit.slot >= beatsPerBar * 2) return false;
+                const auto offset = barStart +
+                    static_cast<std::int64_t>(hit.slot) * eighthSamples;
+                output.push_back({offset, hitDuration, hit.note, hit.velocity});
+            }
+        }
+        std::stable_sort(output.begin(), output.end(),
+            [](const RhythmPatternStep& a, const RhythmPatternStep& b) {
+                return a.offsetSamples < b.offsetSamples;
+            });
+        return true;
+    }
+
     // Deterministic offline arrangement. Call from a worker/control thread,
     // never from the real-time audio callback.
     static bool render(const std::vector<ArrangementSourceNote>& source,
