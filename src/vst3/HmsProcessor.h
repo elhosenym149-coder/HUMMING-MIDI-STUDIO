@@ -24,6 +24,7 @@ public:
 
     Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown* context) SMTG_OVERRIDE;
     [[nodiscard]] const hms::core::PreRecordSessionResult& lastCaptureResult() const noexcept { return lastCaptureResult_; }
+    [[nodiscard]] const std::vector<hms::core::PreRecordSessionResult>& capturedTakes() const noexcept { return captureWorker_.completedTakes(); }
     Steinberg::tresult PLUGIN_API setupProcessing(Steinberg::Vst::ProcessSetup& setup) SMTG_OVERRIDE;
     Steinberg::tresult PLUGIN_API setActive(Steinberg::TBool state) SMTG_OVERRIDE;
     Steinberg::tresult PLUGIN_API process(Steinberg::Vst::ProcessData& data) SMTG_OVERRIDE;
