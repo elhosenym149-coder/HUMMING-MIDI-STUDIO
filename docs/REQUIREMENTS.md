@@ -106,6 +106,29 @@ The first user-test build is a deliberately limited vertical slice, not the univ
 Release acceptance must identify each item as **Implemented**, **CI-verified**, **Host-verified**, **Experimental**, **Planned** or **Not supported**. A CI pass alone does not establish DAW routing, instrument recognition, real-world transcription accuracy or universal instrument support.
 
 
+
+## Universal composition, knowledge and MIDI transformation requirements
+
+| ID | Priority | Requirement | Acceptance evidence |
+|---|---|---|---|
+| HMS-REQ-080 | P1 | Extend the existing HMS arrangement/performance/MIDI pipeline into one reusable composer engine; do not create a duplicate MIDI writer or parallel arrangement core. | Architecture trace and integration tests showing the existing event, arrangement and MIDI projection path is reused. |
+| HMS-REQ-081 | P1 | Load versioned, provenance-preserving Knowledge Packs derived selectively from `maqam-stream-ai` without a mandatory runtime/network dependency on that repository. | Pack schema/version tests, source-commit manifest, deterministic local import, unknown-field preservation and offline retrieval test. |
+| HMS-REQ-082 | P1 | Import licensed free MIDI collections and user-selected MIDI folders into a local content-indexed knowledge library. | Hash/provenance/license records, content-based indexing, corrupt-file and duplicate tests, original-file immutability. |
+| HMS-REQ-083 | P1 | Analyze source melody/MIDI for maqam, tonic, tuning, register, phrase, rhythm and confidence, while preserving raw observations and alternatives. | Reviewed maqam fixtures, ambiguous cases, raw/interpreted round trips and confidence/evidence reports. |
+| HMS-REQ-084 | P1 | Generate maqam-aware chord candidates, playable voicings/inversions and progressions compatible with a selected melody. | Harmony/voice-leading tests, instrument-range tests and reviewed musical examples. |
+| HMS-REQ-085 | P1 | Generate an independent harmony/counter-melody line with its own contour, rhythm and register; do not merely duplicate the lead or relabel chord tones. | Counter-line independence, consonance/tension policy, phrase and register tests plus musical review. |
+| HMS-REQ-086 | P1 | Generate bass, percussion, pad, arpeggio and other arrangement roles independently using role- and instrument-specific behavior. | Role-specific tests proving lanes are not simple copies of the lead; profile-specific fixtures. |
+| HMS-REQ-087 | P1 | Provide deterministic Regenerate/Variation with a seed, candidate history, A/B comparison and per-dimension locks. | Fixed-seed reproducibility and distinct-candidate tests; locked melody/maqam/tonic/register/tempo constraints remain unchanged. |
+| HMS-REQ-088 | P1 | Transform imported MIDI to a selected maqam/tonic, target melody, register, style or instrument profile without destroying the source. | MIDI parse-transform-export-parse tests, event diff, non-destructive source preservation and explicit conflict reporting. |
+| HMS-REQ-089 | P1 | Allow users to choose maqam/tonic and register before composition; support Auto Detect and user-locked constraints. | Tests across reviewed maqam/tuning fixtures, register boundaries and locked-versus-auto behavior. |
+| HMS-REQ-090 | P1 | Make each generated track editable and role/instrument identified, with supported expression and microtonal data. | Type 1 multi-track parser tests, track identity/timing/expression checks and DAW playback evidence. |
+| HMS-REQ-091 | P1 | Keep detected/source events separate from generated accompaniment and transformed proposals. | UI/data-model tests and provenance inspection showing source/generated/edited origin. |
+| HMS-REQ-092 | P1 | Preserve source MIDI and user edits; preview diffs and require explicit confirmation before replacement or DAW writes. | Immutable-source tests, undo/restore tests and host project diff showing no unrelated changes. |
+| HMS-REQ-093 | P1 | Support an open-ended instrument taxonomy through profile-driven role engines, with per-capability evidence rather than a universal unsupported claim. | Profile extension tests and independent capability status/evaluation for each supported instrument family. |
+| HMS-REQ-094 | P1 | Every imported MIDI/knowledge record must retain source, license, version, confidence and review status; unclear-rights material is quarantined. | License/provenance validation tests and auditable library records. |
+
+
+
 ### Microtonal MIDI compatibility constraints (current core foundation)
 
 Explicit harmony tones may carry cents offsets. For MIDI 1.0 output, the projector uses channel-wide pitch bend and must send Registered Parameter Number 0,0 (pitch-bend sensitivity) before any bend-dependent note so the receiver uses the same semitone range as the projector. Bend reset must wait until the final overlapping note using that bend ends. A dynamic pitch frame is rejected when more than one note is active on the same channel. Simultaneous notes requiring incompatible static bends are rejected. Profiles without pitch-bend support reject microtonal notes and do not receive bend-range RPN setup. Independent simultaneous bends require a future MPE or multi-channel allocator.
