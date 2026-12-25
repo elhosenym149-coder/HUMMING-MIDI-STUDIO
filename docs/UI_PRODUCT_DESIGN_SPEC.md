@@ -52,7 +52,20 @@ Do not use a confidence percentage for a deterministic host-provided fact. Confi
 ## 7. Accessibility
 Maintain strong contrast and minimum 12–13 px body text in the full desktop workspace. Every icon has a text label or accessible name. Support keyboard navigation, visible focus, and 100–200% Windows display scaling. Never rely on color alone for state. Use clear destructive confirmation and undo for any project write.
 
-## 8. Delivery gates
+
+## 8. Composer, Harmony Lab and MIDI Transform
+
+The full HMS Studio companion adds four connected workspaces:
+- **Composer:** source melody/brief, maqam and tonic, tempo/meter/style, register, instrument-role lanes and editable arrangement.
+- **Harmony Lab:** lead melody, chord progression/voicings, independent harmony line, bass and percussion lanes; candidate compare and Regenerate/Variation.
+- **MIDI Transform:** source track selection, target maqam/tonic/melody/register/instrument, preserve/change controls and a before/after event diff.
+- **MIDI Knowledge Library:** local collections, content-derived tags, style/role/meter/tempo filters, source/license/provenance and pattern preview.
+
+The workspaces share one stateful composition brief and selected candidate. Lock controls must be visible for melody, maqam, tonic, register, tempo/meter, chords and user-edited notes. Regenerate changes only unlocked dimensions. Source/detected material, generated proposals and user edits must have distinct lane provenance.
+
+Use dedicated vector icons for Compose, Transform, Harmony, Counter-line, Chords, Bass, Rhythm, Maqam, Knowledge Library, Regenerate, Lock, Compare, Preview and Export. Color-code role lanes while retaining icon and text labels. Long-running scan/generation jobs show progress and cancellation. No control may be decorative: unsupported or unimplemented actions are disabled with an explanation.
+
+## 9. Delivery gates
 - [x] Define shared visual tokens and icon families.
 - [x] Define full Studio information architecture and state transitions.
 - [ ] Implement the desktop Studio shell and reusable component library.
