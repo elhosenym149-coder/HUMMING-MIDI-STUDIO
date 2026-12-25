@@ -21,9 +21,11 @@
 | HMS-14 | Instrument Performance Mapping | Instrument-aware articulation/expression |
 | HMS-15 | UI & Workflow | Capture, editing, visualization, configuration |
 | HMS-16 | Diagnostics & Evaluation | Metrics, logs, benchmarks, regression fixtures |
+| HMS-17 | Knowledge Pack & MIDI Library | Versioned pack import, MIDI collection scanning, local index, provenance, license and review-state enforcement |
+| HMS-18 | Universal Composition & Transformation | Constraint resolver, chord/voice-leading, independent harmony line, role engines, variation and non-destructive MIDI transform |
 
 ## Dependency direction
-Input and analysis produce evidence/features. Musical intelligence interprets them. UMEM is the stable boundary between interpretation and output. Output adapters consume UMEM and do not call analysis internals. Shared contracts remain independent of UI and DAW SDKs.
+Input and analysis produce evidence/features. Musical intelligence interprets them. Knowledge retrieval supplies sourced patterns to the composition planner; it does not overwrite observations. Composition and transformation operate on the canonical event/arrangement contracts. UMEM is the stable boundary between interpretation and output. Output adapters consume canonical events and do not call analysis internals. Knowledge packs, core contracts and output adapters remain independent of UI and DAW SDKs.
 
 ## First vertical slice
 Audio file/microphone input → monophonic pitch estimates with confidence → note-event inference → UMEM → MIDI export → objective evaluation.
