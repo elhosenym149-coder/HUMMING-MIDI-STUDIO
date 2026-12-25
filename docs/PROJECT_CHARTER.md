@@ -4,10 +4,13 @@
 **Status:** Foundational baseline — research and architecture stage
 
 ## Purpose and vision
-HMS transforms human vocal gestures, especially humming, and visual musical gestures into structured, expressive, editable MIDI. It must preserve musical intent rather than merely quantize detected frequencies into equal-tempered notes.
+HMS transforms human vocal gestures, especially humming, visual musical gestures, imported MIDI and musical briefs into structured, expressive, editable MIDI. It must preserve musical intent rather than merely quantize detected frequencies into equal-tempered notes. Its long-term product also includes a universal, instrument-profile-driven MIDI composition and transformation engine.
 
 ## Primary workflows
 - Hum a melody and receive editable MIDI.
+- Compose chords, an independent harmony/counter-line, bass and rhythm around a selected or detected melody.
+- Regenerate controlled variations while keeping the selected maqam, tonic, melody and register locked.
+- Transform existing MIDI to a selected maqam/tonic, target melody, register, style or instrument profile without destroying the source.
 - Use live humming to control a virtual instrument through MIDI.
 - Draw a pitch/time gesture and turn it into a phrase.
 - Select maqam and tonic to guide interpretation.
@@ -25,6 +28,8 @@ HMS transforms human vocal gestures, especially humming, and visual musical gest
 - Live analysis and MIDI output with measured latency.
 - Drawing-to-Music interpretation.
 - Instrument-oriented expressive MIDI output.
+- Local, provenance- and license-aware knowledge packs and free/user MIDI pattern libraries.
+- Universal MIDI composition, variation and non-destructive transformation.
 - Modular DAW integration, beginning with FL Studio.
 
 ### Not part of the initial foundation
@@ -51,6 +56,7 @@ HMS transforms human vocal gestures, especially humming, and visual musical gest
 - Drawing Engine: gestures to time/pitch/expression trajectories.
 - MIDI and DAW I/O: standard MIDI export and host-aware integration.
 - Instrument Performance Mapping: expressive instrument behavior independent of sound-library choice.
+- Universal Composer & Transformer: role-specific multi-track generation, chord/harmony/bass/rhythm engines, seeded variations and MIDI adaptation driven by local reviewed knowledge.
 
 ## Delivery stages
 0. Research, requirements, and architecture.

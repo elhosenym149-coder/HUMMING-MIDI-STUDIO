@@ -11,6 +11,7 @@
 | MIDI and DAW | HMS-REQ-020, 021, 022, 023 | HMS-12, HMS-13, HMS-14 | MIDI parser, playback, host compatibility |
 | Live runtime | HMS-REQ-030, 031, 032 | HMS-01, HMS-03, HMS-07, HMS-09, HMS-12, HMS-16 | Streaming, latency, overload, endurance |
 | Drawing | HMS-REQ-040, 041, 042 | HMS-11, HMS-08 | Deterministic gesture fixtures, usability |
+| Universal composition and MIDI transformation | HMS-REQ-080–094 | HMS-06, HMS-08, HMS-12, HMS-14, HMS-15, HMS-16, HMS-17, HMS-18 | Pack/license validation, MIDI corpus indexing, harmony/voice-leading fixtures, locked-constraint tests, seeded variation, MIDI round-trip, musical review and host playback |
 | Cross-cutting architecture and governance | HMS-REQ-050–055 | HMS-00, HMS-08, HMS-16 and all module boundaries | Dependency review, provenance, QA audit |
 
 ## Current experimental evidence (not requirement completion)

@@ -201,3 +201,32 @@ The system must not treat "instrument support" as one binary property. For each 
 A profile may be supported for one capability and unsupported for another. A detected family must not be treated as proof of exact instrument identity. Isolated-instrument transcription must not be treated as mixed-audio source separation. Every inferred technique must carry confidence/provenance, and the engine must not invent details absent from the recording.
 
 **First user-test release remains limited:** the current live engine is monophonic pitch tracking with maqam/tonic controls and MIDI note/pitch-bend output. The instrument selectors are not instrument recognizers. The current take exporter is lead-only, and the arrangement engine is an offline early foundation rather than a complete universal arranger. Universal coverage is a roadmap target and must be built family by family with annotated data, explicit capability states, tests and playback verification.
+
+
+## Universal MIDI Composer & Transformer
+
+The full feature contract is specified in [UNIVERSAL_MIDI_COMPOSER_ENGINE_SPEC.md](UNIVERSAL_MIDI_COMPOSER_ENGINE_SPEC.md). HMS is not only a performance-to-MIDI converter: it must also compose new multi-role MIDI and transform existing MIDI non-destructively.
+
+### Composer
+- Accept humming/singing, instrument performance, drawn or edited phrases, imported MIDI, and a blank musical brief.
+- Detect or let the user lock maqam/tonic/tuning, melody, register, tempo/meter, style and target instrument.
+- Generate chord progressions and instrument-playable voicings, an independent harmony/counter-line, bass, percussion, pads and other supported roles.
+- Keep source transcription, generated proposals and user edits distinct.
+
+### Regenerate and variation
+- Provide a seedable variation action with candidate history and A/B comparison.
+- Keep user-locked maqam, tonic, melody, register, tempo/meter, chords and selected notes unchanged.
+- Vary only unlocked voicing, inversion, bass motion, counter-line, groove, articulation, ornaments and texture.
+
+### MIDI Transform
+- Import and analyze existing MIDI, then adapt it to a selected maqam/tonic, target melody, register, style or instrument profile.
+- Show a before/after event diff, report conflicts, preserve the original source and apply results to a new take by default.
+- Preserve tempo/rhythm or pitch/contour independently according to explicit user choices.
+
+### Knowledge and library
+- Use versioned local Knowledge Packs derived selectively from `maqam-stream-ai`.
+- Index licensed free MIDI collections and user-selected MIDI folders by musical content, not filename.
+- Preserve source/license/provenance and quarantine unclear-rights material.
+- After pack import, the local engine must work offline; no mandatory runtime dependency on the source repository.
+
+The existing HMS arrangement engine, event model, instrument profiles, multi-track projector and MIDI writer are the starting implementation to extend. This specification does not claim that all these workflows are implemented today.

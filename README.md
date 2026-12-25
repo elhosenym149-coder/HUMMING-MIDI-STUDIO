@@ -34,7 +34,9 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 3. Maqam and musical intelligence: maqam, tonic, quarter-tones/microtones, Strict / Expressive / Raw interpretation.
 4. Drawing-to-Music: points, lines, curves, and gestures mapped to time, pitch, and expression.
 5. Instrument-aware performance mapping.
-6. DAW integration, FL Studio first.
+6. Universal MIDI composition and transformation: maqam-aware chords, independent harmony lines, bass/rhythm roles, controlled variations and non-destructive MIDI adaptation.
+7. Local musical knowledge packs and a license-aware MIDI pattern library.
+8. DAW integration, FL Studio first.
 
 ## Engineering rules
 - Separate inspected facts, reported history, hypotheses, proposals, implementation, and verification.
@@ -78,7 +80,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Note Hypothesis Experiment](docs/NOTE_HYPOTHESIS_EXPERIMENT.md)
 - [MIDI Projection Experiment](docs/MIDI_PROJECTION_EXPERIMENT.md)
 - [Experimental Pipeline Report](docs/EXPERIMENTAL_PIPELINE_REPORT.md)
-- [Intelligent Performer VST specification](docs/VST_INTELLIGENT_PERFORMER_SPEC.md)\n- [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)\n- [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)\n- [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)\n- [Roadmap](docs/ROADMAP.md)
+- [Intelligent Performer VST specification](docs/VST_INTELLIGENT_PERFORMER_SPEC.md)
+- [Universal MIDI Composer & Transformer Engine](docs/UNIVERSAL_MIDI_COMPOSER_ENGINE_SPEC.md)\n- [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)\n- [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)\n- [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)\n- [Roadmap](docs/ROADMAP.md)
 - [Stage 0 Exit Review](docs/STAGE_0_EXIT_REVIEW.md)
 - [Prototype Inventory](docs/PROTOTYPE_INVENTORY.md)
 - [Decision Log](docs/DECISION_LOG.md)
@@ -102,5 +105,7 @@ The expanded product/build specification is maintained in [docs/VST_INTELLIGENT_
 HMS's long-term target is support for **all musical instruments and instrument traditions worldwide**, including regional/traditional, orchestral, plucked, bowed, wind, brass, percussion, keyboard, electronic, sampled, hybrid and user-defined instruments. The instrument registry is extensible and has no fixed 44-instrument ceiling. Recognition, transcription, articulation, expression, arrangement and playback are separate capabilities; each must have its own evidence.
 
 The first experimental VST3 build is intentionally narrower: live monophonic audio-to-MIDI with maqam/tonic interpretation and pitch-bend output, plus only those capture/take/export/routing workflows that pass the current build and host tests. The 44 initial selector entries are UI/profile scaffolding, not 44 completed instrument engines. Current take export is lead-only; the offline arrangement engine is an early foundation, not a verified universal multi-track arranger.
+
+The Universal MIDI Composer specification defines the local knowledge-pack adapter, free/user MIDI library indexing, maqam/tonic/melody/register constraints, chord and independent harmony-line generation, seeded variations, and non-destructive MIDI transformation. It is a target contract; only the capabilities separately marked implemented and verified are part of a usable build.
 
 See [Universal instrument requirements](docs/REQUIREMENTS.md), [active staged roadmap](docs/ROADMAP.md), [project charter](docs/PROJECT_CHARTER.md), [instrument catalog](docs/INSTRUMENT_ICON_CATALOG.md), and [requirements traceability](docs/TRACEABILITY_MATRIX.md). Never treat CI success alone as real-DAW or instrument-recognition verification.

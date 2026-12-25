@@ -173,3 +173,18 @@ The older stage checklist above is retained as historical research planning, but
 - **Experimental:** limited prototype; behavior/accuracy not yet accepted.
 - **Planned:** specified but not implemented.
 - **Not supported:** explicitly outside the stated build.
+
+
+## Stage 7 — Universal MIDI Composer, Knowledge Library & Transformer
+- [ ] Audit and connect the existing `MultiInstrumentArrangementEngine`, instrument profiles, event model, multi-track projector and MIDI writer; do not duplicate these systems.
+- [ ] Define and validate a versioned Knowledge Pack contract for reviewed maqam, rhythm, style, melody, harmony, bass, instrument and arrangement knowledge from `maqam-stream-ai`.
+- [ ] Build local MIDI Knowledge Library ingestion for licensed free collections and user-selected folders; index MIDI contents, hashes, provenance and licenses without modifying originals.
+- [ ] Implement maqam/tonic/melody/register hypotheses and explicit user locks.
+- [ ] Implement chord candidates, voicing/inversion, voice-leading and a genuinely independent harmony/counter-line.
+- [ ] Expand independent bass, percussion, pad, arpeggio and instrument-family role engines.
+- [ ] Add seedable Regenerate/Variation, candidate history, A/B comparison and constraint locks.
+- [ ] Add non-destructive MIDI Transform: maqam fit, target-melody adaptation, register/instrument remapping and optional role generation.
+- [ ] Integrate Composer, Harmony Lab, MIDI Transform and Knowledge Library views using the shared icon and design system.
+- [ ] Verify MIDI round-trip, musical constraints, source preservation, cross-platform CI and real FL Studio workflow.
+
+**Stage 7 exit gate:** approved knowledge-pack/license manifest; repeatable local indexing; musical review of chord and counter-line outputs; deterministic variation with locked-constraint tests; non-destructive MIDI transformation; editable multi-track MIDI verified in the first supported DAW. Universal instrument coverage remains staged by family and is never inferred from a generic engine test.
