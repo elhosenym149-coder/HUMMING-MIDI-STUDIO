@@ -81,6 +81,14 @@
 - **Rationale:** These decisions remove ambiguity in reference resolution, project initialization, confidence semantics, sample boundaries, strict decoding, and provenance execution.
 - **Consequences:** No schema change or implementation is implied by this proposal. Detailed reasoning and current implementation gaps are recorded in UMEM_V0.2_CONTRACT_REVIEW_2026-11-29.md. Accept or revise each rule before freezing UMEM or implementing a contract-conformant C++ codec.
 
+
+## ADR-0015 — Local Knowledge Packs and Universal MIDI Composer
+- **Status:** Accepted direction for specification; implementation and pack schema pending | **Date:** 2026-12-25
+- **Decision:** Extend the existing HMS performance/arrangement/event/MIDI path into one Universal MIDI Composer & Transformer. Consume selected musical knowledge from `maqam-stream-ai` through versioned, portable Knowledge Packs and an HMS-owned adapter/local index. Import free MIDI collections only when their license/source is recorded and compatible.
+- **Rationale:** HMS should reuse the structured maqam, rhythm, style, instrument, melody, harmony and arrangement knowledge already being developed, while remaining self-contained and usable offline after packs are installed. A local content-indexed MIDI library can add real pattern examples without turning random loops into unreviewed musical rules.
+- **Consequences:** No mandatory runtime/network dependency on `maqam-stream-ai`; no automatic transfer of its runtime code, third-party dependencies, models, samples or licenses. Pack schema/version, source commit, provenance, license, confidence and review state are mandatory. Only eligible reviewed records can drive production suggestions; research-only records remain labeled. Existing `MultiInstrumentArrangementEngine`, event contracts, instrument profiles, multi-track projector and MIDI writer are extended rather than duplicated. This ADR specifies direction only; no new composition capability is claimed implemented by this documentation change.
+- **User-visible behavior:** maqam/tonic/melody/register locks, chord and independent harmony-line generation, bass/rhythm roles, deterministic Regenerate/Variation, candidate A/B comparison, and non-destructive MIDI Transform.
+
 ## Pending decisions
 - Formal acceptance/freeze of UMEM v0.2 semantics and JSON schema.
 - Exact audio decoder and file-format support.
