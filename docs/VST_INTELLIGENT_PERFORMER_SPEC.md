@@ -390,3 +390,19 @@ The intended product scope is every musical instrument and instrument tradition 
 For each instrument, support is declared independently for identity recognition, monophonic/polyphonic transcription, range/tuning, articulation and ornament detection, expression extraction, MIDI mapping, arrangement behavior and named sound-library playback. Each capability requires family-specific test recordings and evidence. Unknown instruments must be handled through explicit uncertainty and optional user-authored profiles, not guessed identities.
 
 The initial experimental VST release remains a limited monophonic live voice/pitch-to-MIDI slice. Instrument selection is currently a target/prior UI parameter and does not mean an instrument-specific recognition model exists. Universal instrument coverage is a later staged objective, not a claim about the first build.
+
+
+## Universal MIDI Composer & Transformer extension (2026-12-25)
+
+The full, normative feature contract is now maintained in [Universal MIDI Composer & Transformer Engine](UNIVERSAL_MIDI_COMPOSER_ENGINE_SPEC.md). This extends the existing Intelligent Performer; it does not replace humming, singing, instrument imitation, drawing or the current arrangement/MIDI path.
+
+The added product workflows are:
+- Compose chords/voicings and an independent harmony or counter-melody line around a detected, imported, drawn or manually edited melody.
+- Generate bass, percussion, pads, arpeggios and instrument-role parts using profile-specific performance behavior.
+- Lock maqam, tonic, melody, tempo/meter and register, then create seedable Regenerate/Variation candidates that change only unlocked dimensions.
+- Transform an imported MIDI part to a selected maqam/tonic, target melody, register, style or instrument profile, with a before/after event diff and non-destructive source preservation.
+- Index licensed free MIDI collections and user-selected MIDI folders by their musical contents, with hashes, provenance, license, review state and local search.
+
+The existing `MultiInstrumentArrangementEngine`, instrument profiles, expressive event model, multi-track projector and MIDI writer are the implementation foundation to reuse. The source knowledge in `maqam-stream-ai` is imported through versioned, portable Knowledge Packs; HMS remains self-contained after import and does not require a live runtime dependency on the source repository. Only reviewed/eligible knowledge may drive production generation. Research-only or uncertain records remain explicitly labeled.
+
+This extension is a target specification, not a claim that chord analysis, independent counter-line composition, full MIDI library ingestion, controlled variation or general MIDI transformation are already implemented.
