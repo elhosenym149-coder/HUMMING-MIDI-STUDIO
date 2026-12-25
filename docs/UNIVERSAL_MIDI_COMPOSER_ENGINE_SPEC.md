@@ -218,6 +218,18 @@ Use the established HMS dark studio design system and vector icon family. The ex
 - every enabled control must perform a real action; unavailable capabilities are disabled and explained;
 - use actual patch/instrument icons from the profile catalog, not emoji-only final artwork.
 
+
+### 7.6 Cross-workspace linking and shared musical context
+
+All Studio workspaces use one shared, versioned project/session context rather than isolated copies of settings:
+- Selecting a phrase, note, chord, track or time range in Composer highlights the same object in Harmony Lab, MIDI Transform preview and the piano roll.
+- Selecting a pattern in the Knowledge Library opens it in a preview and offers **Use in Composer** or **Use as Transform Reference**, carrying its source/license/provenance metadata with it.
+- Selecting a maqam/tonic or changing the locked melody updates scale highlighting, chord candidates, counter-line suggestions and transform previews consistently.
+- Clicking a chord or harmony-line candidate focuses its lane and reveals the related lead notes, voice-leading explanation and source knowledge records.
+- Every generated candidate links back to its brief, seed, knowledge records, instrument profiles and parent candidate; every transformed MIDI result links to its immutable source snapshot and event diff.
+- Navigation between these surfaces must preserve the current selection and unsaved edits. Switching workspaces must not silently reset locks, regenerate material or commit a DAW write.
+- Actions such as **Open in Piano Roll**, **Compare A/B**, **Use Pattern**, **Transform Selected Track**, **Send to DAW** and **Export MIDI** must be real, tested actions with clear disabled/error states.
+
 ## 8. Engine architecture
 
 Source adapters (audio / humming / drawing / MIDI / manual brief)
