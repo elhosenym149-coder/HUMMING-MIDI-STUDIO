@@ -65,6 +65,8 @@ The workspaces share one stateful composition brief and selected candidate. Lock
 
 Use dedicated vector icons for Compose, Transform, Harmony, Counter-line, Chords, Bass, Rhythm, Maqam, Knowledge Library, Regenerate, Lock, Compare, Preview and Export. Color-code role lanes while retaining icon and text labels. Long-running scan/generation jobs show progress and cancellation. No control may be decorative: unsupported or unimplemented actions are disabled with an explanation.
 
+All workspaces share the same selected phrase, track, time range and locked musical brief. Cross-navigation from a library pattern, chord, counter-line or transform result opens the corresponding Composer/Harmony/Piano Roll context without losing edits. Generated candidates retain links to their seed, source knowledge and parent candidate; transformed takes retain a link to the immutable source and event diff. Switching views never silently regenerates material or commits DAW changes.
+
 ## 9. Delivery gates
 - [x] Define shared visual tokens and icon families.
 - [x] Define full Studio information architecture and state transitions.
