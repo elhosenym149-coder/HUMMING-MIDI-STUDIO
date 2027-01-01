@@ -115,7 +115,7 @@ class MidiKnowledgeIndexerTests(unittest.TestCase):
 
     def test_format_zero_requires_one_track(self):
         raw = make_fixture()
-        header = raw[:8] + b"\x00\x00\x00\x01" + raw[12:14]
+        header = raw[:8] + b"\x00\x00\x00\x02" + raw[12:14]
         with self.assertRaisesRegex(MidiParseError, "exactly one track"):
             index_midi_bytes(header + raw[14:])
 
