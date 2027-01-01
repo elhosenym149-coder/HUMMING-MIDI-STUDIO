@@ -85,6 +85,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Knowledge Pack Manifest v1](docs/KNOWLEDGE_PACK_FORMAT.md)
 - [Knowledge Pack JSON Schema](schemas/knowledge-pack/knowledge-pack-manifest.schema.json)
 - [Knowledge Pack validator](tools/validate_knowledge_pack.py)
+- [MIDI Knowledge Library Indexer](docs/MIDI_KNOWLEDGE_LIBRARY_INDEXER.md)
+- [MIDI Knowledge Indexer tool](tools/midi_knowledge_indexer.py)
 - [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)
 - [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)
 - [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)

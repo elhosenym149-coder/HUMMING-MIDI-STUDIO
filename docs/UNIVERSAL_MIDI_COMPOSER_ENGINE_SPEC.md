@@ -32,7 +32,7 @@ Do not build a parallel chord/MIDI writer or duplicate the current arrangement e
 
 ## 3. Knowledge engine and free MIDI library ingestion
 
-**Implemented foundation (separate feature branch):** HMS now has a v1 manifest schema and a validator that enforces provenance, review state and explicit license/production-use gates. See [Knowledge Pack Manifest v1](KNOWLEDGE_PACK_FORMAT.md). This validates pack metadata only; local indexing, retrieval and runtime integration remain planned.
+**Implemented foundations (separate feature branches):** HMS has a v1 manifest schema and validator enforcing provenance, review state and explicit license/production-use gates; it also has a read-only MIDI content indexer for user-selected files/folders, with hashes, track/note/rhythm summaries, tempo/meter metadata and duplicate detection. See [Knowledge Pack Manifest v1](KNOWLEDGE_PACK_FORMAT.md) and [MIDI Knowledge Library Indexer](MIDI_KNOWLEDGE_LIBRARY_INDEXER.md). These tools are not yet connected to a local runtime index, retrieval engine or VST UI.
 
 ### 3.1 Knowledge source integration
 
