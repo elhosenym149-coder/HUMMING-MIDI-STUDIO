@@ -32,6 +32,8 @@ Do not build a parallel chord/MIDI writer or duplicate the current arrangement e
 
 ## 3. Knowledge engine and free MIDI library ingestion
 
+**Implemented foundation (separate feature branch):** HMS now has a v1 manifest schema and a validator that enforces provenance, review state and explicit license/production-use gates. See [Knowledge Pack Manifest v1](KNOWLEDGE_PACK_FORMAT.md). This validates pack metadata only; local indexing, retrieval and runtime integration remain planned.
+
 ### 3.1 Knowledge source integration
 
 The musical knowledge being built in `maqam-stream-ai` is the primary structured knowledge source for this capability. HMS should consume it through a **versioned Knowledge Pack adapter**. The target is a self-contained local knowledge engine in HMS after import; ordinary composition must not require a network connection or a live dependency on the other repository.
