@@ -62,6 +62,7 @@ def _read_track(data: bytes, track_number: int) -> dict[str, Any]:
     meter_events: list[dict[str, int]] = []
     key_signature_events: list[dict[str, int]] = []
     orphan_note_offs = 0
+    note_on_count = 0
     ended = False
 
     while pos < end:
@@ -135,8 +136,9 @@ def _read_track(data: bytes, track_number: int) -> dict[str, Any]:
             is_on = event_type == 0x90 and velocity > 0
             key = (channel, note)
             if is_on:
-                if len(notes) + sum(len(v) for v in active.values()) >= MAX_NOTES_PER_TRACK:
+                if note_on_count >= MAX_NOTES_PER_TRACK:
                     raise MidiParseError(f"track {track_number}: note limit exceeded")
+                note_on_count += 1
                 active[key].append((tick, velocity))
             else:
                 if active[key]:
@@ -329,6 +331,8 @@ def index_midi_bytes(raw: bytes, source_name: str = "memory.mid") -> dict[str, A
 
 def index_midi_file(path: Path) -> dict[str, Any]:
     try:
+        if path.stat().st_size > MAX_FILE_BYTES:
+            raise MidiParseError("file exceeds 64 MiB safety limit")
         raw = path.read_bytes()
     except OSError as exc:
         raise MidiParseError(f"cannot read {path}: {exc}") from exc
