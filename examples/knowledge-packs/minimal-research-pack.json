@@ -1,0 +1,34 @@
+{
+  "schema_version": "hms.knowledge_pack.manifest.v1",
+  "pack_id": "hms.example.research-only",
+  "pack_version": "1.0.0",
+  "description": "Schema example only. Contains no production-ready musical rules.",
+  "source": {
+    "repository": "https://github.com/elhosenym149-coder/maqam-stream-ai",
+    "commit": "0000000000000000000000000000000000000000",
+    "exporter_version": "example-only"
+  },
+  "records": [
+    {
+      "record_id": "example.rhythm.research.001",
+      "kind": "rhythm_pattern",
+      "review_state": "research_only",
+      "production_eligible": false,
+      "confidence": 0.25,
+      "provenance": {
+        "source_id": "example:synthetic:001",
+        "evidence_note": "Illustrative placeholder; not a real rhythm pattern."
+      },
+      "license": {
+        "status": "unknown",
+        "production_use_allowed": false,
+        "redistribution_allowed": false,
+        "attribution_required": false
+      },
+      "data": {
+        "label": "Synthetic placeholder only",
+        "steps": []
+      }
+    }
+  ]
+}

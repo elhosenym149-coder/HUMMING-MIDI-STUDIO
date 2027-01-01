@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hms.local/schemas/knowledge-pack/knowledge-pack-manifest.schema.json",
+  "title": "HMS Knowledge Pack Manifest",
+  "description": "Portable, provenance-preserving manifest for musical knowledge imported into HMS.",
+  "type": "object",
+  "required": ["schema_version", "pack_id", "pack_version", "source", "records"],
+  "properties": {
+    "schema_version": { "const": "hms.knowledge_pack.manifest.v1" },
+    "pack_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "pack_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "description": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["repository", "commit"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "minLength": 7, "maxLength": 64 },
+        "exported_at": { "type": "string", "format": "date-time" },
+        "exporter_version": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "kind", "review_state", "production_eligible", "provenance", "license", "data"],
+        "properties": {
+          "record_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "kind": {
+            "enum": [
+              "genre_profile", "rhythm_pattern", "instrument_pattern", "melody_grammar",
+              "maqam_definition", "chord_vocabulary", "progression_profile", "voicing_rule",
+              "bass_pattern", "arrangement_template", "ornament_rule", "phrase_pattern"
+            ]
+          },
+          "review_state": { "enum": ["research_only", "pending_review", "approved", "disputed", "rejected"] },
+          "production_eligible": { "type": "boolean" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "provenance": {
+            "type": "object",
+            "required": ["source_id"],
+            "properties": {
+              "source_id": { "type": "string", "minLength": 1 },
+              "source_uri": { "type": "string" },
+              "source_commit": { "type": "string" },
+              "evidence_note": { "type": "string" }
+            },
+            "additionalProperties": true
+          },
+          "license": {
+            "type": "object",
+            "required": ["status", "production_use_allowed"],
+            "properties": {
+              "status": { "enum": ["verified", "unknown", "restricted"] },
+              "spdx_id": { "type": "string" },
+              "license_ref": { "type": "string" },
+              "source_url": { "type": "string" },
+              "production_use_allowed": { "type": "boolean" },
+              "redistribution_allowed": { "type": "boolean" },
+              "attribution_required": { "type": "boolean" },
+              "attribution_text": { "type": "string" }
+            },
+            "additionalProperties": true
+          },
+          "data": { "type": "object" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "extensions": { "type": "object" }
+  },
+  "additionalProperties": true
+}
