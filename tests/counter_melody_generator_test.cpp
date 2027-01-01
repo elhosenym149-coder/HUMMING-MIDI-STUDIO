@@ -48,12 +48,14 @@ int main() {
     options.lowestMidiNote = 48;
     options.highestMidiNote = 84;
     options.densityPermille = 1000;
+    options.maximumCounterLeapCents = 1200;
     options.seed = 42;
 
     std::vector<ArrangementSourceNote> counter;
     CounterMelodySummary summary;
     assert(CounterMelodyGenerator::generate(
         melody, {harmony}, options, counter, summary));
+    assert(counter.size() == melody.size());
     assert(!counter.empty());
     assert(summary.sourceNotes == melody.size());
     assert(summary.generatedNotes == counter.size());
