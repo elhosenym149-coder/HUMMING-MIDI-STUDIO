@@ -63,7 +63,7 @@ class MidiKnowledgeIndexerTests(unittest.TestCase):
         self.assertEqual(result["midi"]["tempo_map"][0]["microseconds_per_quarter"], 500000)
         piano = result["tracks"][1]
         self.assertEqual(piano["track_name"], "Piano")
-        self.assertEqual(piano["programs"], {"0": 0} if isinstance(piano["programs"], dict) else {0: 0})
+        self.assertEqual(piano["programs"], {0: 0})
         self.assertEqual(piano["note_count"], 3)
         self.assertEqual(piano["pitch_range_midi"], [60, 67])
         self.assertEqual(piano["role_candidate"], "polyphonic_or_chordal_candidate")
