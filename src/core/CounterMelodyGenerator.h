@@ -3,6 +3,7 @@
 #include "core/MultiInstrumentArrangementEngine.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <vector>
