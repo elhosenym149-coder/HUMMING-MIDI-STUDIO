@@ -215,10 +215,19 @@ public:
                     segment.durationSamples ||
                 segment.rootMidi < 0 || segment.rootMidi > 127 ||
                 segment.rootCentsOffset < -99 || segment.rootCentsOffset > 99 ||
-                segment.chordIntervals.empty() ||
+                segment.chordIntervals.empty() || segment.chordIntervals.size() > 16 ||
                 (!segment.chordIntervalCents.empty() &&
                  segment.chordIntervalCents.size() != segment.chordIntervals.size()))
                 return false;
+            for (std::size_t degree = 0; degree < segment.chordIntervals.size(); ++degree) {
+                const int cents = segment.chordIntervalCents.empty()
+                    ? 0 : segment.chordIntervalCents[degree];
+                if (segment.chordIntervals[degree] < -36 || segment.chordIntervals[degree] > 48 ||
+                    cents < -99 || cents > 99 ||
+                    segment.rootCentsOffset + cents < -99 ||
+                    segment.rootCentsOffset + cents > 99)
+                    return false;
+            }
         }
 
         summary.sourceNotes = static_cast<std::uint32_t>(melody.size());
@@ -260,8 +269,10 @@ public:
                 note.midiNote = candidates.front().midiNote;
                 note.pitchCentsOffset = candidates.front().centsOffset;
                 generated.push_back(note);
-                if (summary.skippedForDensity > 0) --summary.skippedForDensity;
-                else if (summary.skippedForNoCandidate > 0) --summary.skippedForNoCandidate;
+                const bool firstWasDensitySkipped =
+                    mix(options.seed) % 1000ULL >= options.densityPermille;
+                if (firstWasDensitySkipped && summary.skippedForDensity > 0)
+                    --summary.skippedForDensity;
             }
         }
 
