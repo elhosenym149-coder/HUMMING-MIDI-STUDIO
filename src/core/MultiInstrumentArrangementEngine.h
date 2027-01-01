@@ -23,6 +23,8 @@ struct ArrangementSourceNote {
     std::uint8_t velocity{96};
     std::uint16_t articulation{0};
     double confidence{1.0};
+    // Optional microtonal residual relative to the nearest MIDI key, in cents.
+    int pitchCentsOffset{0};
 };
 
 // Harmony is explicit, phrase-level material. It is deliberately independent
@@ -69,6 +71,8 @@ struct TrackPlan {
     std::int64_t arpeggioStepSamples{11025};
     std::uint8_t velocityScale{100};
     std::vector<ArrangementHarmonySegment> harmony;
+    // Explicit independently generated line. Empty retains the legacy octave-up fallback.
+    std::vector<ArrangementSourceNote> counterMelodyNotes;
     std::vector<RhythmPatternStep> rhythmPattern;
     int bassOctaveOffset{-24};
     // Optional stagger in samples for chordal/guitar strums; empty = block chord.
@@ -171,6 +175,16 @@ class MultiInstrumentArrangementEngine {
             (plan.role == TrackRole::Bass &&
                 (plan.bassOctaveOffset < -48 || plan.bassOctaveOffset > 0)))
             return false;
+        if (plan.role == TrackRole::CounterMelody) {
+            for (const auto& note : plan.counterMelodyNotes) {
+                if (!validEnd(note.samplePosition, note.durationSamples) ||
+                    note.midiNote < 0 || note.midiNote > 127 ||
+                    note.pitchCentsOffset < -99 || note.pitchCentsOffset > 99 ||
+                    note.velocity > 127 || !std::isfinite(note.confidence) ||
+                    note.confidence < 0.0 || note.confidence > 1.0)
+                    return false;
+            }
+        }
         for (const auto& step : plan.rhythmPattern) {
             if (step.offsetSamples < 0 || step.durationSamples <= 0 ||
                 step.midiNote < 0 || step.midiNote > 127 ||
@@ -299,10 +313,15 @@ public:
             track.instrument = plan.instrument;
 
             if (plan.role == TrackRole::Lead || plan.role == TrackRole::CounterMelody) {
-                for (const auto& note : source) {
-                    const int pitch = note.midiNote + (plan.role == TrackRole::CounterMelody ? 12 : 0);
+                const bool explicitCounter = plan.role == TrackRole::CounterMelody &&
+                    !plan.counterMelodyNotes.empty();
+                const auto& line = explicitCounter ? plan.counterMelodyNotes : source;
+                for (const auto& note : line) {
+                    const int pitch = note.midiNote +
+                        (plan.role == TrackRole::CounterMelody && !explicitCounter ? 12 : 0);
                     appendNote(track, plan, note.samplePosition, note.durationSamples, pitch,
-                               note.velocity, note.articulation, note.confidence, summary);
+                               note.velocity, note.articulation, note.confidence, summary,
+                               false, note.pitchCentsOffset);
                 }
             } else if (plan.role == TrackRole::Percussion) {
                 if (!plan.rhythmPattern.empty()) {
