@@ -93,6 +93,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [Harmony Progression Generator C++ header](src/core/HarmonyProgressionGenerator.h)
 - [Maqam MIDI Transformer](docs/MAQAM_MIDI_TRANSFORMER.md)
 - [Maqam MIDI Transformer C++ header](src/core/MaqamMidiTransformer.h)
+- [Locked Composition Variation Engine](docs/LOCKED_COMPOSITION_VARIATION_ENGINE.md)
+- [Variation Engine C++ header](src/core/CompositionVariationEngine.h)
 - [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)
 - [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)
 - [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)
