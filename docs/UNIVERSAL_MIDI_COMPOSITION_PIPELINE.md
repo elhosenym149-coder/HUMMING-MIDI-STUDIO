@@ -18,7 +18,7 @@ The output is a byte vector. The pipeline does not write to disk; the caller sho
 
 - Runs as an offline worker/control-thread operation, never in the real-time audio callback.
 - Source melody is not modified.
-- Each role uses an explicit instrument profile and MIDI channel.
+- Each role uses an explicit instrument profile and a unique MIDI channel; channel collisions are rejected.
 - Invalid profiles, unsupported parameters or failed generation abort the transaction and clear output bytes.
 - The existing MIDI projector/writer are reused; no parallel MIDI encoding path is introduced.
 
