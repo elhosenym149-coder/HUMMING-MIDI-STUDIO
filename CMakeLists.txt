@@ -257,6 +257,14 @@ if(BUILD_TESTING)
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_standard_midi_file_reader COMMAND hms_standard_midi_file_reader_test)
 
+    add_executable(hms_midi_import_composition_workflow_test
+        tests/midi_import_composition_workflow_test.cpp)
+    target_link_libraries(hms_midi_import_composition_workflow_test PRIVATE hms_midi_export)
+    target_compile_features(hms_midi_import_composition_workflow_test PRIVATE cxx_std_17)
+    set_target_properties(hms_midi_import_composition_workflow_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_midi_import_composition_workflow COMMAND hms_midi_import_composition_workflow_test)
+
     add_executable(hms_instrument_profile_catalog_test tests/instrument_profile_catalog_test.cpp)
     target_include_directories(hms_instrument_profile_catalog_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_features(hms_instrument_profile_catalog_test PRIVATE cxx_std_17)
