@@ -19,7 +19,7 @@ The executable is normally `build\\Release\\hms-midi-compose.exe` on Windows. Th
 .\\build\\Release\\hms-midi-compose.exe --input "C:\\MIDI\\song.mid" --output "C:\\MIDI\\song-HMS.mid" --track 1 --maqam bayati --tonic D
 ```
 
-The track index is zero-based. Use `--help` to see supported options. The CLI supports eight initial maqam-scale presets, twelve tonic pitch classes, five starter groove presets, optional tempo override and switches to disable accompaniment lanes.
+The track index is zero-based. First run `hms-midi-compose --input "C:\\MIDI\\song.mid" --list-tracks` to inspect track names, channels, programs and note counts, then pass the chosen index with `--track N`. Use `--help` to see supported options. The CLI supports eight initial maqam-scale presets, twelve tonic pitch classes, five starter groove presets, optional tempo override and switches to disable accompaniment lanes.
 
 ## Safety and output
 
