@@ -39,17 +39,18 @@ def _eligible(rights: dict[str, Any]) -> bool:
 
 def _tempo_bpm(midi: dict[str, Any]) -> float:
     events = midi.get("tempo_map") or []
-    if not events:
+    event_at_zero = next((event for event in events if event.get("tick") == 0), None)
+    if event_at_zero is None:
         return 120.0
-    micros = events[0].get("microseconds_per_quarter", 500000)
+    micros = event_at_zero.get("microseconds_per_quarter", 500000)
     return 60_000_000.0 / micros if isinstance(micros, int) and micros > 0 else 120.0
 
 
 def _meter(midi: dict[str, Any]) -> tuple[int, int]:
     events = midi.get("meter_map") or []
-    if not events:
+    event = next((item for item in events if item.get("tick") == 0), None)
+    if event is None:
         return (4, 4)
-    event = events[0]
     return (int(event.get("numerator", 4)), int(event.get("denominator", 4)))
 
 
