@@ -94,6 +94,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented MIDI import foundation:** `StandardMidiFileReader` parses SMF Type 0/1 with PPQN timing, track/channel/program metadata, note events, tempo changes, time signatures and raw pitch-bend events. It converts ticks to sample positions using the tempo map and keeps tracks separate for explicit melody selection. It is not yet connected to a UI file picker or full MPE/sustain decoding. See [Standard MIDI File Reader](STANDARD_MIDI_FILE_READER.md).
 
+**Implemented imported-MIDI workflow foundation:** `MidiImportCompositionWorkflow` decodes a Standard MIDI File, requires explicit track selection, optionally applies the maqam transformer, then passes the selected line through the end-to-end composition pipeline and returns a new Type-1 MIDI byte buffer. Source data is not changed. This first adapter composes from one selected note track and does not preserve every original track/controller in the new output. See [MIDI Import Composition Workflow](MIDI_IMPORT_COMPOSITION_WORKFLOW.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
