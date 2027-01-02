@@ -207,6 +207,22 @@ if(BUILD_TESTING)
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_multi_instrument_arrangement COMMAND hms_multi_instrument_arrangement_test)
 
+    add_executable(hms_counter_melody_generator_test
+        tests/counter_melody_generator_test.cpp)
+    target_include_directories(hms_counter_melody_generator_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_counter_melody_generator_test PRIVATE cxx_std_17)
+    set_target_properties(hms_counter_melody_generator_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_counter_melody_generator COMMAND hms_counter_melody_generator_test)
+
+    add_executable(hms_harmony_progression_generator_test
+        tests/harmony_progression_generator_test.cpp)
+    target_include_directories(hms_harmony_progression_generator_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_compile_features(hms_harmony_progression_generator_test PRIVATE cxx_std_17)
+    set_target_properties(hms_harmony_progression_generator_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_harmony_progression_generator COMMAND hms_harmony_progression_generator_test)
+
     add_executable(hms_instrument_profile_catalog_test tests/instrument_profile_catalog_test.cpp)
     target_include_directories(hms_instrument_profile_catalog_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_features(hms_instrument_profile_catalog_test PRIVATE cxx_std_17)

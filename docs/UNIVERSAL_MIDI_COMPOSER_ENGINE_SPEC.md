@@ -82,6 +82,10 @@ Library rules:
 
 The composer queries the local knowledge index using the task brief: style/genre, maqam/tonic, meter/tempo, source melody, instrument family/role, register, section, rhythmic density and desired variation. Retrieval returns candidate patterns with provenance and suitability evidence. It must not simply paste a random MIDI loop: the engine analyzes the candidate, adapts it to the current phrase and constraints, and preserves a link to the source pattern.
 
+**Implemented experimental core slice:** `CounterMelodyGenerator` now creates a separate maqam-constrained line from scale-degree cents and optional chord segments, with deterministic candidate selection, register/interval constraints and contrary-motion scoring. Explicit counter-line notes flow through the existing `MultiInstrumentArrangementEngine`; the old octave-up fallback remains for compatibility. See [Counter-Melody Generator](COUNTER_MELODY_GENERATOR.md). This is a tested rule-based foundation, not a complete style-aware composer or production-ready musical model.
+
+**Implemented experimental chord foundation:** `HarmonyProgressionGenerator` creates deterministic, maqam-scale-derived chord candidates per populated phrase window, searches a configured root register, scores melody compatibility and root movement, and preserves cents offsets in the existing `ArrangementHarmonySegment` contract. Its output is consumed by the existing arrangement engine. It remains a rule-based baseline: non-tertian maqam harmony, style grammar, reviewed Knowledge Pack retrieval and instrument-specific voicing optimization are not yet implemented. See [Harmony Progression Generator](HARMONY_PROGRESSION_GENERATOR.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
