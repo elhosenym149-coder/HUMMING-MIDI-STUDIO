@@ -55,6 +55,7 @@ add_library(hms_midi_export
     src/core/PerformanceTakeMidiExportWorker.cpp
     src/core/PerformanceTakeMidiExporter.cpp
     src/core/StandardMidiFileWriter.cpp
+    src/core/StandardMidiFileReader.cpp
     src/core/MidiExpressionProjector.cpp)
 target_include_directories(hms_midi_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_features(hms_midi_export PUBLIC cxx_std_17)
@@ -247,6 +248,14 @@ if(BUILD_TESTING)
     set_target_properties(hms_universal_midi_composition_pipeline_test PROPERTIES
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_test(NAME hms_universal_midi_composition_pipeline COMMAND hms_universal_midi_composition_pipeline_test)
+
+    add_executable(hms_standard_midi_file_reader_test
+        tests/standard_midi_file_reader_test.cpp)
+    target_link_libraries(hms_standard_midi_file_reader_test PRIVATE hms_midi_export)
+    target_compile_features(hms_standard_midi_file_reader_test PRIVATE cxx_std_17)
+    set_target_properties(hms_standard_midi_file_reader_test PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME hms_standard_midi_file_reader COMMAND hms_standard_midi_file_reader_test)
 
     add_executable(hms_instrument_profile_catalog_test tests/instrument_profile_catalog_test.cpp)
     target_include_directories(hms_instrument_profile_catalog_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
