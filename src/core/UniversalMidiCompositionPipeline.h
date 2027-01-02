@@ -4,6 +4,7 @@
 #include "core/MultiTrackMidiProjector.h"
 #include "core/StandardMidiFileWriter.h"
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -53,7 +54,8 @@ public:
         UniversalMidiCompositionSummary& summary) {
         midiBytes.clear();
         summary = {};
-        if (melody.empty() || request.sampleRate < 8000.0 ||
+        if (melody.empty() || !std::isfinite(request.sampleRate) ||
+            !std::isfinite(request.tempoBpm) || request.sampleRate < 8000.0 ||
             request.sampleRate > 384000.0 || request.tempoBpm < 20.0 ||
             request.tempoBpm > 300.0 || request.ticksPerQuarter < 24 ||
             request.ticksPerQuarter > 9600 ||
