@@ -103,6 +103,21 @@ class MidiKnowledgeRetrieverTests(unittest.TestCase):
         )
         self.assertFalse(result["matches"][0]["production_eligible"])
 
+    def test_tempo_and_meter_changes_after_tick_zero_do_not_override_defaults(self):
+        altered = json.loads(json.dumps(self.index))
+        altered["files"][0]["midi"]["tempo_map"] = [
+            {"tick": 480, "microseconds_per_quarter": 1000000}
+        ]
+        altered["files"][0]["midi"]["meter_map"] = [
+            {"tick": 480, "numerator": 3, "denominator": 4}
+        ]
+        result = search_index(
+            altered, self.query, include_research=True, verify_sources=False
+        )
+        self.assertEqual(result["match_count"], 1)
+        self.assertEqual(result["matches"][0]["tempo_bpm"], 120.0)
+        self.assertEqual(result["matches"][0]["meter"], [4, 4])
+
     def test_source_hash_mismatch_is_skipped(self):
         self.source.write_bytes(b"changed-after-indexing")
         result = search_index(
