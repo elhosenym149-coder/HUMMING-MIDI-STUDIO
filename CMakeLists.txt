@@ -76,6 +76,18 @@ target_link_libraries(hms_virtual_midi_output PUBLIC Threads::Threads)
 set_target_properties(hms_virtual_midi_output PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
     POSITION_INDEPENDENT_CODE ON)
+add_executable(hms-midi-compose src/tools/hms_midi_compose.cpp)
+target_include_directories(hms-midi-compose PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(hms-midi-compose PRIVATE cxx_std_17)
+target_link_libraries(hms-midi-compose PRIVATE hms_midi_export)
+set_target_properties(hms-midi-compose PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+if(MSVC)
+    target_compile_options(hms-midi-compose PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms-midi-compose PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 if(WIN32)
     target_link_libraries(hms_virtual_midi_output PRIVATE winmm)
 endif()
@@ -91,6 +103,10 @@ else()
 endif()
 
 if(BUILD_TESTING)
+    add_test(NAME hms_midi_compose_help COMMAND hms-midi-compose --help)
+    add_test(NAME hms_midi_compose_invalid_args COMMAND hms-midi-compose --unknown)
+    set_tests_properties(hms_midi_compose_invalid_args PROPERTIES WILL_FAIL TRUE)
+
     add_executable(hms_virtual_midi_output_test tests/virtual_midi_output_test.cpp)
     target_link_libraries(hms_virtual_midi_output_test PRIVATE hms_virtual_midi_output)
     target_compile_features(hms_virtual_midi_output_test PRIVATE cxx_std_17)

@@ -57,3 +57,17 @@ jobs:
         run: python tools/test_synthetic_evaluation.py --fixture-dir build/fixtures --annotation-dir build/annotations --output-dir build/evaluation
       - name: Test experimental MIDI projection
         run: python tools/test_midi_projection.py --fixture-dir build/fixtures
+      - name: Upload Windows MIDI Composer CLI
+        if: success() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-midi-compose-windows-x64
+          path: build/Release/hms-midi-compose.exe
+          if-no-files-found: error
+      - name: Upload Linux MIDI Composer CLI
+        if: success() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hms-midi-compose-linux-x64
+          path: build/hms-midi-compose
+          if-no-files-found: error

@@ -103,6 +103,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [MIDI Import Composition C++ header](src/core/MidiImportCompositionWorkflow.h)
 - [Local MIDI Pattern Retrieval](docs/LOCAL_MIDI_PATTERN_RETRIEVAL.md)
 - [MIDI Knowledge Retriever CLI](tools/midi_knowledge_retriever.py)
+- [HMS MIDI Composer CLI](docs/HMS_MIDI_COMPOSER_CLI.md)
+- [Composer CLI source](src/tools/hms_midi_compose.cpp)
 - [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)
 - [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)
 - [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)
