@@ -1,7 +1,10 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
+
+from jsonschema import Draft202012Validator
 
 from tools.midi_knowledge_retriever import (
     INDEX_SCHEMA,
@@ -127,6 +130,54 @@ class MidiKnowledgeRetrieverTests(unittest.TestCase):
             search_index({"schema_version": "bad", "files": []}, self.query)
         with self.assertRaises(RetrievalError):
             search_index(self.index, self.query, limit=0)
+
+    def test_rights_registry_schema_accepts_empty_template_and_verified_record(self):
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads(
+            (root / "schemas/knowledge-pack/midi-rights-registry.v1.schema.json")
+            .read_text(encoding="utf-8")
+        )
+        template = json.loads(
+            (root / "examples/knowledge-packs/midi-rights-registry-template.json")
+            .read_text(encoding="utf-8")
+        )
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+        self.assertEqual(list(validator.iter_errors(template)), [])
+        valid = {
+            "schema_version": RIGHTS_SCHEMA,
+            "records": {
+                "a" * 64: {
+                    "review_state": "approved",
+                    "production_eligible": True,
+                    "license_status": "verified",
+                    "production_use_allowed": True,
+                    "spdx_id": "CC0-1.0",
+                }
+            },
+        }
+        self.assertEqual(list(validator.iter_errors(valid)), [])
+
+    def test_rights_registry_schema_rejects_incomplete_production_claim(self):
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads(
+            (root / "schemas/knowledge-pack/midi-rights-registry.v1.schema.json")
+            .read_text(encoding="utf-8")
+        )
+        validator = Draft202012Validator(schema)
+        invalid = {
+            "schema_version": RIGHTS_SCHEMA,
+            "records": {
+                "b" * 64: {
+                    "review_state": "approved",
+                    "production_eligible": True,
+                    "license_status": "unknown",
+                    "production_use_allowed": True,
+                    "license_ref": "unverified",
+                }
+            },
+        }
+        self.assertNotEqual(list(validator.iter_errors(invalid)), [])
 
 
 if __name__ == "__main__":
