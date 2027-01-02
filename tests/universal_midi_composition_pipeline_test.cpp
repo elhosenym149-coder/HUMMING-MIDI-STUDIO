@@ -81,5 +81,11 @@ int main() {
     assert(!UniversalMidiCompositionPipeline::compose(
         melody, request, bytes, summary));
     assert(bytes.empty());
+
+    request.chordInstrument.displayName = "Piano Chords";
+    request.chordInstrument.midiChannel = request.leadInstrument.midiChannel;
+    assert(!UniversalMidiCompositionPipeline::compose(
+        melody, request, bytes, summary));
+    assert(bytes.empty());
     return 0;
 }
