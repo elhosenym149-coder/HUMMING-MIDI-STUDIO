@@ -92,6 +92,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented experimental end-to-end composition slice:** `UniversalMidiCompositionPipeline` connects melody input, chord progression, independent counter-melody, lead/chord/bass/percussion arrangement lanes, instrument-aware MIDI projection and Type-1 SMF byte encoding. It reuses the existing arrangement, projector and writer paths and runs off the audio thread. It currently uses rule-based generators and is not yet connected to Studio UI, MIDI import, or local Knowledge Pack retrieval. See [Universal MIDI Composition Pipeline](UNIVERSAL_MIDI_COMPOSITION_PIPELINE.md).
 
+**Implemented MIDI import foundation:** `StandardMidiFileReader` parses SMF Type 0/1 with PPQN timing, track/channel/program metadata, note events, tempo changes, time signatures and raw pitch-bend events. It converts ticks to sample positions using the tempo map and keeps tracks separate for explicit melody selection. It is not yet connected to a UI file picker or full MPE/sustain decoding. See [Standard MIDI File Reader](STANDARD_MIDI_FILE_READER.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
