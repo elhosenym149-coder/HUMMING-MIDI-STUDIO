@@ -24,6 +24,7 @@ struct CliOptions {
     std::string groove{"maqsum"};
     double tempo{0.0};
     std::uint32_t bars{4};
+    bool listTracks{false};
     bool transform{true};
     bool chords{true};
     bool counter{true};
@@ -62,6 +63,7 @@ void printUsage() {
         << "HMS MIDI Composer (experimental offline CLI)\n"
         << "Usage: hms-midi-compose --input source.mid --output result.mid [options]\n\n"
         << "Options:\n"
+        << "  --list-tracks         Show track indices, names and note counts\n"
         << "  --track N             Explicit source MIDI track index (default 0)\n"
         << "  --maqam NAME          rast, bayati, hijaz, nahawand, saba, sikah, kurd, ajam\n"
         << "  --tonic NOTE          C, C#, D, D#, E, F, F#, G, G#, A, A#, B\n"
@@ -106,7 +108,7 @@ bool parseArgs(int argc, char** argv, CliOptions& options) {
         else if (arg == "--no-percussion") options.percussion = false;
         else return false;
     }
-    return !options.input.empty() && !options.output.empty();
+    return !options.input.empty() && (options.listTracks || !options.output.empty());
 }
 
 bool maqamDegrees(const std::string& name, std::vector<int>& degrees) {
@@ -213,6 +215,23 @@ int main(int argc, char** argv) {
             sourceBytes, readerOptions, sourceDocument, error)) {
         std::cerr << "MIDI import failed: " << error << "\n";
         return 2;
+    }
+    if (cli.listTracks) {
+        std::cout << "MIDI tracks (zero-based indices):\n";
+        for (std::size_t i = 0; i < sourceDocument.tracks.size(); ++i) {
+            const auto& track = sourceDocument.tracks[i];
+            std::cout << "  [" << i << "] "
+                      << (track.name.empty() ? "(unnamed)" : track.name)
+                      << " | notes: " << track.notes.size() << " | channels:";
+            for (const auto channel : track.channels)
+                std::cout << " " << static_cast<int>(channel + 1);
+            std::cout << " | programs:";
+            for (const auto& program : track.programs)
+                std::cout << " ch" << static_cast<int>(program.first + 1)
+                          << "=" << static_cast<int>(program.second);
+            std::cout << "\n";
+        }
+        return 0;
     }
     if (cli.track >= sourceDocument.tracks.size()) {
         std::cerr << "Selected track index does not exist. Available tracks: "
