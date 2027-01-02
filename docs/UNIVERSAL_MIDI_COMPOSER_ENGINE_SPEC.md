@@ -96,6 +96,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented imported-MIDI workflow foundation:** `MidiImportCompositionWorkflow` decodes a Standard MIDI File, requires explicit track selection, optionally applies the maqam transformer, then passes the selected line through the end-to-end composition pipeline and returns a new Type-1 MIDI byte buffer. Source data is not changed. This first adapter composes from one selected note track and does not preserve every original track/controller in the new output. See [MIDI Import Composition Workflow](MIDI_IMPORT_COMPOSITION_WORKFLOW.md).
 
+**Implemented local MIDI retrieval foundation:** `midi_knowledge_retriever.py` searches content-based index records by role candidate, tempo, meter, pitch range and note count, rechecks source SHA-256 and enforces a separate explicit license/review registry before returning production-eligible matches. Research-only results remain marked non-production. It currently retrieves ranked source-track references, not full pattern note data or Knowledge Pack grammar. See [Local MIDI Pattern Retrieval](LOCAL_MIDI_PATTERN_RETRIEVAL.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
