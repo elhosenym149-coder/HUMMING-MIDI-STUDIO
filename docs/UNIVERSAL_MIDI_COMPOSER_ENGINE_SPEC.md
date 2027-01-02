@@ -86,6 +86,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented experimental chord foundation:** `HarmonyProgressionGenerator` creates deterministic, maqam-scale-derived chord candidates per populated phrase window, searches a configured root register, scores melody compatibility and root movement, and preserves cents offsets in the existing `ArrangementHarmonySegment` contract. Its output is consumed by the existing arrangement engine. It remains a rule-based baseline: non-tertian maqam harmony, style grammar, reviewed Knowledge Pack retrieval and instrument-specific voicing optimization are not yet implemented. See [Harmony Progression Generator](HARMONY_PROGRESSION_GENERATOR.md).
 
+**Implemented experimental MIDI-transform foundation:** `MaqamMidiTransformer` maps note sequences to a selected cents-based scale/maqam while preserving timing, duration, velocity, articulation and confidence in a separate output vector. It supports an optional global first-note alignment to a target melody, output-register limits and a maximum pitch-adjustment gate. This is a note-level mapper, not yet a complete SMF import/export transformer or phrase-aware voice-leading engine. See [Maqam MIDI Transformer](MAQAM_MIDI_TRANSFORMER.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
