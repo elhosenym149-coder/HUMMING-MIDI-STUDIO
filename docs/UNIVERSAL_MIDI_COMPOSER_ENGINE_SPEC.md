@@ -88,6 +88,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented experimental MIDI-transform foundation:** `MaqamMidiTransformer` maps note sequences to a selected cents-based scale/maqam while preserving timing, duration, velocity, articulation and confidence in a separate output vector. It supports an optional global first-note alignment to a target melody, output-register limits and a maximum pitch-adjustment gate. This is a note-level mapper, not yet a complete SMF import/export transformer or phrase-aware voice-leading engine. See [Maqam MIDI Transformer](MAQAM_MIDI_TRANSFORMER.md).
 
+**Implemented experimental Regenerate foundation:** `CompositionVariationEngine` creates deterministic accompaniment candidates while preserving the source melody, maqam, tonic, register, tempo and meter constraints. It reuses the chord-progression and counter-melody generators and supports locking either generated layer. Unsupported unlock requests fail safely. Candidate history, A/B UI, persistence and lead/tempo/meter regeneration remain future integration work. See [Locked Composition Variation Engine](LOCKED_COMPOSITION_VARIATION_ENGINE.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
