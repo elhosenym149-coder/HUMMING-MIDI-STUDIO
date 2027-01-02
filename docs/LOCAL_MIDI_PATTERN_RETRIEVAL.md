@@ -27,7 +27,7 @@ The indexer marks all files as unknown-license and not production-eligible. Prod
 
 Research-only search requires `--include-research`; results remain marked `production_eligible: false` and must not drive production generation. The tool does not infer a license from a free download.
 
-The optional local rights registry uses schema version `hms.midi_rights_registry.v1` and maps source SHA-256 values to reviewed rights records. The source hash is rechecked before a match is returned, so a stale index entry is skipped if the file has changed.
+The optional local rights registry uses schema version `hms.midi_rights_registry.v1`, with its contract in [midi-rights-registry.v1.schema.json](../schemas/knowledge-pack/midi-rights-registry.v1.schema.json) and an empty starter template at [midi-rights-registry-template.json](../examples/knowledge-packs/midi-rights-registry-template.json). It maps source SHA-256 values to reviewed rights records. The source hash is rechecked before a match is returned, so a stale index entry is skipped if the file has changed.
 
 ## Current limitations
 
