@@ -81,13 +81,14 @@ class HarmonyProgressionGenerator {
     }
 
     static Candidate makeCandidate(
-        int degreeIndex, std::int64_t start, std::int64_t duration,
+        int degreeIndex, int rootOctave, std::int64_t start, std::int64_t duration,
         const HarmonyProgressionOptions& o,
         const std::vector<ArrangementSourceNote>& melody,
         int previousRootCents, bool cadence) {
         const auto& degrees = o.scaleDegreesCents;
         const int n = static_cast<int>(degrees.size());
-        const int rootAbsolute = o.tonicMidi * 100 + degrees[degreeIndex];
+        const int rootAbsolute = o.tonicMidi * 100 + rootOctave * 1200 +
+            degrees[degreeIndex];
         Candidate c;
         c.rootDegree = degreeIndex;
         c.segment.startSample = start;
@@ -103,8 +104,12 @@ class HarmonyProgressionGenerator {
             const int absolute = o.tonicMidi * 100 +
                 degrees[degree] + octave * 1200;
             const auto converted = toTone(absolute);
-            c.segment.chordIntervals.push_back(converted.midi - root.midi);
-            c.segment.chordIntervalCents.push_back(converted.cents - root.cents);
+            int interval = converted.midi - root.midi;
+            int cents = converted.cents - root.cents;
+            while (cents > 99) { ++interval; cents -= 100; }
+            while (cents < -99) { --interval; cents += 100; }
+            c.segment.chordIntervals.push_back(interval);
+            c.segment.chordIntervalCents.push_back(cents);
         }
 
         int support = 0;
@@ -189,13 +194,15 @@ public:
             std::vector<Candidate> candidates;
             for (int degree = 0;
                  degree < static_cast<int>(options.scaleDegreesCents.size()); ++degree) {
-                const int root = toTone(options.tonicMidi * 100 +
-                    options.scaleDegreesCents[degree]).midi;
-                if (root < options.lowestRootMidi || root > options.highestRootMidi)
-                    continue;
-                candidates.push_back(makeCandidate(
-                    degree, start, duration, options, melody, previousRoot,
-                    start + duration >= lastEnd));
+                for (int octave = -4; octave <= 4; ++octave) {
+                    const int root = toTone(options.tonicMidi * 100 +
+                        octave * 1200 + options.scaleDegreesCents[degree]).midi;
+                    if (root < options.lowestRootMidi || root > options.highestRootMidi)
+                        continue;
+                    candidates.push_back(makeCandidate(
+                        degree, octave, start, duration, options, melody, previousRoot,
+                        start + duration >= lastEnd));
+                }
             }
             if (candidates.empty()) return false;
             std::stable_sort(candidates.begin(), candidates.end(),
