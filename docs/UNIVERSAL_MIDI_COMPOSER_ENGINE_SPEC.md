@@ -90,6 +90,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented experimental Regenerate foundation:** `CompositionVariationEngine` creates deterministic accompaniment candidates while preserving the source melody, maqam, tonic, register, tempo and meter constraints. It reuses the chord-progression and counter-melody generators and supports locking either generated layer. Unsupported unlock requests fail safely. Candidate history, A/B UI, persistence and lead/tempo/meter regeneration remain future integration work. See [Locked Composition Variation Engine](LOCKED_COMPOSITION_VARIATION_ENGINE.md).
 
+**Implemented experimental end-to-end composition slice:** `UniversalMidiCompositionPipeline` connects melody input, chord progression, independent counter-melody, lead/chord/bass/percussion arrangement lanes, instrument-aware MIDI projection and Type-1 SMF byte encoding. It reuses the existing arrangement, projector and writer paths and runs off the audio thread. It currently uses rule-based generators and is not yet connected to Studio UI, MIDI import, or local Knowledge Pack retrieval. See [Universal MIDI Composition Pipeline](UNIVERSAL_MIDI_COMPOSITION_PIPELINE.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
