@@ -76,6 +76,18 @@ target_link_libraries(hms_virtual_midi_output PUBLIC Threads::Threads)
 set_target_properties(hms_virtual_midi_output PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
     POSITION_INDEPENDENT_CODE ON)
+add_executable(hms-midi-compose src/tools/hms_midi_compose.cpp)
+target_include_directories(hms-midi-compose PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(hms-midi-compose PRIVATE cxx_std_17)
+target_link_libraries(hms-midi-compose PRIVATE hms_midi_export)
+set_target_properties(hms-midi-compose PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+if(MSVC)
+    target_compile_options(hms-midi-compose PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(hms-midi-compose PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 if(WIN32)
     target_link_libraries(hms_virtual_midi_output PRIVATE winmm)
 endif()
