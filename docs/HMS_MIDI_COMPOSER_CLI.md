@@ -11,7 +11,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHMS_BUILD_VST3=OFF
 cmake --build build --config Release --target hms-midi-compose
 ```
 
-The executable is normally `build\\Release\\hms-midi-compose.exe` on Windows.
+The executable is normally `build\\Release\\hms-midi-compose.exe` on Windows. The CI workflow also publishes Windows x64 and Linux x64 CLI binaries as downloadable artifacts after the full native test suite passes.
 
 ## Example
 
