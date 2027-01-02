@@ -4,6 +4,7 @@
 #include "core/MultiTrackMidiProjector.h"
 #include "core/StandardMidiFileWriter.h"
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -62,6 +63,19 @@ public:
             (!request.includeLead && !request.includeChords &&
              !request.includeCounterMelody && !request.includeBass &&
              !request.includePercussion))
+            return false;
+
+        std::array<bool, 16> usedChannels{};
+        const auto reserveProfile = [&usedChannels](const InstrumentProfile& profile) {
+            if (!profile.isValid() || usedChannels[profile.midiChannel]) return false;
+            usedChannels[profile.midiChannel] = true;
+            return true;
+        };
+        if ((request.includeLead && !reserveProfile(request.leadInstrument)) ||
+            (request.includeChords && !reserveProfile(request.chordInstrument)) ||
+            (request.includeCounterMelody && !reserveProfile(request.counterInstrument)) ||
+            (request.includeBass && !reserveProfile(request.bassInstrument)) ||
+            (request.includePercussion && !reserveProfile(request.percussionInstrument)))
             return false;
 
         std::vector<TrackPlan> plans;
