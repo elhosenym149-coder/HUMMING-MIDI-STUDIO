@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hms.local/schemas/midi-rights-registry.v1.schema.json",
+  "title": "HMS MIDI Rights Registry v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "records"],
+  "properties": {
+    "schema_version": { "const": "hms.midi_rights_registry.v1" },
+    "records": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-fA-F0-9]{64}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "review_state",
+          "production_eligible",
+          "license_status",
+          "production_use_allowed"
+        ],
+        "properties": {
+          "review_state": {
+            "enum": ["pending", "research", "approved", "disputed", "rejected"]
+          },
+          "production_eligible": { "type": "boolean" },
+          "license_status": {
+            "enum": ["unknown", "verified", "restricted", "incompatible"]
+          },
+          "production_use_allowed": { "type": "boolean" },
+          "spdx_id": { "type": "string", "minLength": 1 },
+          "license_ref": { "type": "string", "minLength": 1 },
+          "reviewer": { "type": "string" },
+          "review_date": { "type": "string", "format": "date" },
+          "evidence_uri": { "type": "string" },
+          "notes": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "production_eligible": { "const": true } },
+              "required": ["production_eligible"]
+            },
+            "then": {
+              "properties": {
+                "review_state": { "const": "approved" },
+                "license_status": { "const": "verified" },
+                "production_use_allowed": { "const": true }
+              },
+              "anyOf": [
+                { "required": ["spdx_id"] },
+                { "required": ["license_ref"] }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
