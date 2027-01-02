@@ -96,6 +96,10 @@ class HarmonyProgressionGenerator {
         const auto root = toTone(rootAbsolute);
         c.segment.rootMidi = root.midi;
         c.segment.rootCentsOffset = root.cents;
+        // ArrangementHarmonySegment has a legacy default triad; clear it so
+        // the generated scale-stack is the only chord content.
+        c.segment.chordIntervals.clear();
+        c.segment.chordIntervalCents.clear();
 
         for (int tone = 0; tone < o.chordToneCount; ++tone) {
             const int scaleIndex = degreeIndex + tone * 2;
