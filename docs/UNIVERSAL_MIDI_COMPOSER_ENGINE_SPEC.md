@@ -98,6 +98,8 @@ The composer queries the local knowledge index using the task brief: style/genre
 
 **Implemented local MIDI retrieval foundation:** `midi_knowledge_retriever.py` searches content-based index records by role candidate, tempo, meter, pitch range and note count, rechecks source SHA-256 and enforces a separate explicit license/review registry before returning production-eligible matches. Research-only results remain marked non-production. It currently retrieves ranked source-track references, not full pattern note data or Knowledge Pack grammar. See [Local MIDI Pattern Retrieval](LOCAL_MIDI_PATTERN_RETRIEVAL.md).
 
+**Implemented experimental runnable CLI:** `hms-midi-compose` now provides a command-line path from a selected Standard MIDI File track through optional maqam mapping, chord/counter/bass/percussion generation and Type-1 MIDI export. It uses the local C++ pipeline and does not overwrite existing output files. This is an experimental CLI, not yet the polished Studio UI/installer or DAW integration. See [HMS MIDI Composer CLI](HMS_MIDI_COMPOSER_CLI.md).
+
 ## 4. Compose workflow
 
 ### 4.1 User inputs
