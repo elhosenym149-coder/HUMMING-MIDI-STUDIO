@@ -61,7 +61,7 @@ bool parseDouble(const std::string& text, double& value) {
 void printUsage() {
     std::cout
         << "HMS MIDI Composer (experimental offline CLI)\n"
-        << "Usage: hms-midi-compose --input source.mid --output result.mid [options]\n\n"
+        << "Usage: hms-midi-compose --input source.mid (--list-tracks | --output result.mid [options])\n\n"
         << "Options:\n"
         << "  --list-tracks         Show track indices, names and note counts\n"
         << "  --track N             Explicit source MIDI track index (default 0)\n"
