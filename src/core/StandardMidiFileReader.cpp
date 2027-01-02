@@ -60,6 +60,7 @@ bool parseTrack(const std::vector<std::uint8_t>& bytes,
     std::map<std::pair<std::uint8_t, std::uint8_t>,
              std::deque<std::pair<std::uint64_t, std::uint8_t>>> active;
     std::vector<RawNote> notes;
+    std::size_t activeNoteCount = 0;
 
     while (pos < chunkEnd) {
         std::uint32_t delta = 0;
@@ -109,7 +110,6 @@ bool parseTrack(const std::vector<std::uint8_t>& bytes,
                 tempoEvents.push_back({tick, micros});
             } else if (type == 0x58 && length >= 2) {
                 if (bytes[pos + 1] <= 7) {
-                    output.channels.shrink_to_fit();
                     meterEvents.push_back({tick, bytes[pos],
                         static_cast<std::uint8_t>(1u << bytes[pos + 1])});
                 }
@@ -188,19 +188,19 @@ bool parseTrack(const std::vector<std::uint8_t>& bytes,
             const bool noteOn = kind == 0x90 && data2 != 0;
             const auto key = std::make_pair(channel, data1);
             if (noteOn) {
-                std::size_t activeCount = 0;
-                for (const auto& item : active) activeCount += item.second.size();
-                if (notes.size() + activeCount >= options.maximumNotesPerTrack) {
+                if (notes.size() + activeNoteCount >= options.maximumNotesPerTrack) {
                     error = "track " + std::to_string(trackIndex) +
                         ": note safety limit exceeded";
                     return false;
                 }
                 active[key].push_back({tick, data2});
+                ++activeNoteCount;
             } else {
                 auto it = active.find(key);
                 if (it != active.end() && !it->second.empty()) {
                     const auto start = it->second.front();
                     it->second.pop_front();
+                    if (activeNoteCount > 0) --activeNoteCount;
                     notes.push_back({start.first, tick, data1, start.second, channel});
                     if (it->second.empty()) active.erase(it);
                 }
