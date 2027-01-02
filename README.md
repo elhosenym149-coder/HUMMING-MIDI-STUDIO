@@ -89,6 +89,8 @@ Convert humming and drawn musical gestures into expressive MIDI while preserving
 - [MIDI Knowledge Indexer tool](tools/midi_knowledge_indexer.py)
 - [Independent Counter-Melody Generator](docs/COUNTER_MELODY_GENERATOR.md)
 - [Counter-Melody Generator C++ header](src/core/CounterMelodyGenerator.h)
+- [Harmony Progression Generator](docs/HARMONY_PROGRESSION_GENERATOR.md)
+- [Harmony Progression Generator C++ header](src/core/HarmonyProgressionGenerator.h)
 - [Instrument icon and profile catalog](docs/INSTRUMENT_ICON_CATALOG.md)
 - [FL Studio bridge and Piano Roll integration](integrations/fl_studio/README.md)
 - [Machine-readable instrument profile templates](config/instruments/instrument_profiles.json)
