@@ -23,6 +23,8 @@ class RetrievalError(ValueError):
 
 
 def _eligible(rights: dict[str, Any]) -> bool:
+    if not isinstance(rights, dict):
+        return False
     license_ok = (
         rights.get("license_status") == "verified"
         and rights.get("production_use_allowed") is True
@@ -130,9 +132,18 @@ def search_index(
     for entry in files:
         if not isinstance(entry, dict) or "duplicate_of" in entry:
             continue
+        if not isinstance(entry, dict):
+            errors.append({"path": "", "error": "malformed file index entry skipped"})
+            continue
         source = entry.get("source") or {}
+        if not isinstance(source, dict):
+            errors.append({"path": "", "error": "malformed source metadata skipped"})
+            continue
         digest = source.get("sha256", "")
         path_text = source.get("name", "")
+        if not isinstance(path_text, str):
+            errors.append({"path": "", "error": "source path is not a string"})
+            continue
         rights = rights_records.get(digest, {})
         eligible = _eligible(rights)
         if not eligible and not include_research:
@@ -150,7 +161,13 @@ def search_index(
                 continue
 
         midi = entry.get("midi") or {}
-        for track in entry.get("tracks", []):
+        tracks = entry.get("tracks", [])
+        if not isinstance(tracks, list):
+            errors.append({"path": path_text, "error": "track metadata is not an array"})
+            continue
+        for track in tracks:
+            if not isinstance(track, dict):
+                continue
             scored = _score_track(track, midi, query)
             if scored is None:
                 continue
