@@ -103,6 +103,10 @@ else()
 endif()
 
 if(BUILD_TESTING)
+    add_test(NAME hms_midi_compose_help COMMAND hms-midi-compose --help)
+    add_test(NAME hms_midi_compose_invalid_args COMMAND hms-midi-compose --unknown)
+    set_tests_properties(hms_midi_compose_invalid_args PROPERTIES WILL_FAIL TRUE)
+
     add_executable(hms_virtual_midi_output_test tests/virtual_midi_output_test.cpp)
     target_link_libraries(hms_virtual_midi_output_test PRIVATE hms_virtual_midi_output)
     target_compile_features(hms_virtual_midi_output_test PRIVATE cxx_std_17)
